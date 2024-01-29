@@ -3,26 +3,33 @@ spring:
     dynamic: # 多数据源配置
       datasource:
         master:
-          url: jdbc:mysql://10.10.97.67:4000/runmonitor_data?useUnicode=true&characterEncoding=UTF-8&useSSL=true&allowMultiQueries=true&&serverTimezone=GMT%2b8
+          url: jdbc:mysql://192.168.5.163:3306/kl_dt_builder?useUnicode=true&characterEncoding=UTF-8&useSSL=true&allowMultiQueries=true&&serverTimezone=GMT%2b8
           driver-class-name: com.mysql.cj.jdbc.Driver
           username: root
-          password: Jd2022@597
-        dcdgdatainstance: # 模拟从库，可根据自己需要修改 # 模拟从库，可根据自己需要修改
-          url: jdbc:mysql://10.10.97.67:4000/dcdgdatainstance?useUnicode=true&characterEncoding=UTF-8&useSSL=true&allowMultiQueries=true&&serverTimezone=GMT%2b8
+          password: Jd2019
+        slave: # 模拟从库，可根据自己需要修改 # 模拟从库，可根据自己需要修改
+          url: jdbc:mysql://192.168.5.163:3306/kl_dt_builder?useUnicode=true&characterEncoding=UTF-8&useSSL=true&allowMultiQueries=true&&serverTimezone=GMT%2b8
           driver-class-name: com.mysql.cj.jdbc.Driver
           username: root
-          password: Jd2022@597
+          password: Jd2019
   redis:
+    database: 2
+    password: 'zb@123'
+    timeout: 3000
     cluster:
-      nodes: 10.10.97.66:6379,10.10.97.66:6380,10.10.97.66:6381
+      nodes:
+        - 192.168.5.160:6379
+        - 192.168.5.160:6380
+        - 192.168.5.161:6379
+        - 192.168.5.161:6380
+        - 192.168.5.162:6379
+        - 192.168.5.162:6380
     jedis:
       pool:
-        enabled: true
         max-active: 100
+        max-wait: -1
         max-idle: 20
-        min-idle: 5
-    password: Gh@5792022
-    timeout: 1000
+        min-idle: 8
 
 #swagger 开关（生产系统请关闭）
 swagger-show: true
