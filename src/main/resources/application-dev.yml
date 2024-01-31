@@ -33,3 +33,13 @@ spring:
 
 #swagger 开关（生产系统请关闭）
 swagger-show: true
+
+# app config
+app:
+  dolphin:
+    username: admin
+    password: dolphinscheduler123
+  http:
+    dolphin-login-url: http://localhost:12345/dolphinscheduler/login
+    dolphin-release-process-url: http://localhost:12345/dolphinscheduler/digitalThread/addDigitalThread
+    dolphin-start-process-url: http://localhost:12345/dolphinscheduler/digitalThread/onlineDigitalThread
