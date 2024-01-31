@@ -1,0 +1,15 @@
+package com.zb.kl.common;
+
+/**
+ * @author: guo hao
+ * @date: 2024/1/31 10:04
+ * @description: constant
+ */
+public class Constant {
+
+    /**
+     * dolphin session id
+     */
+    public static final String DOLPHIN_SESSION_ID = "Sessionid";
+
+}
