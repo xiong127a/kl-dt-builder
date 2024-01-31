@@ -5,7 +5,7 @@ import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import springfox.documentation.swagger2.annotations.EnableSwagger2;
 
-@MapperScan(basePackages = {"com.zb.kl.busi.demo.mapper"})
+@MapperScan(basePackages = {"com.zb.kl.busi.*.mapper"})
 @SpringBootApplication
 @EnableSwagger2
 public class KlDtBuilderApplication {
