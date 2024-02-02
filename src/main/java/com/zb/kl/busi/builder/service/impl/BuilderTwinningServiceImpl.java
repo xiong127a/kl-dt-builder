@@ -37,7 +37,7 @@ public class BuilderTwinningServiceImpl extends ModelServiceImpl<BuilderTwinning
 
     @Override
     protected BaseModelDefinition toDefinitionObject(String text) {
-        return AspectDefinition.from(text);
+        return TwinningDefinition.from(text);
     }
 
     @Override
