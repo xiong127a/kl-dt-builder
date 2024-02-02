@@ -1,0 +1,107 @@
+package com.zb.kl.busi.builder.manager;
+
+import cn.hutool.core.util.StrUtil;
+import com.zb.kl.kldtcommons.metadata.BaseModelDefinition;
+import com.zb.kl.kldtcommons.metadata.TwinningDefinition;
+import com.zb.kl.parser.TwinningParser;
+import org.springframework.stereotype.Component;
+
+import javax.annotation.Resource;
+import java.util.*;
+
+/**
+ * 孪生体模型管理器
+ *
+ * @author qianyue
+ * @since 2024-01-30
+ */
+@Component
+public class TwinningManager extends BuilderManager {
+
+    @Resource
+    private TwinningParser twinningParser;
+
+    // 能力中心映射到模型定义id
+    protected final Map<String, Set<String>> centre2IdCache = new HashMap<>();
+
+    public TwinningParser getTwinningParser() {
+        return twinningParser;
+    }
+
+    @Override
+    public BaseModelDefinition add(BaseModelDefinition definition) {
+        super.add(definition);
+        Set<String> ids = centre2IdCache.computeIfAbsent(definition.getCentre(), v -> new HashSet<>());
+        ids.add(definition.getId());
+        return definition;
+    }
+
+    public BaseModelDefinition get(String name, String centre) {
+        return idDefinitionCache.get(name2IdCache.get(getLogicName(name, centre)));
+    }
+
+    public List<BaseModelDefinition> listByCentre(String centre) {
+        Set<String> ids = centre2IdCache.get(centre);
+        List<BaseModelDefinition> list = new ArrayList<>();
+        for (String id : ids) {
+            BaseModelDefinition definition = idDefinitionCache.get(id);
+            if (definition != null) {
+                list.add(definition);
+            }
+        }
+        return list;
+    }
+
+    @Override
+    public BaseModelDefinition remove(String id) {
+        BaseModelDefinition definition = super.remove(id);
+        Set<String> ids = centre2IdCache.get(definition.getCentre());
+        if (ids != null) {
+            ids.remove(definition.getId());
+        }
+        return definition;
+    }
+
+    public BaseModelDefinition remove(String name, String centre) {
+        String id = name2IdCache.get(getLogicName(name, centre));
+        return this.remove(id);
+    }
+
+    @Override
+    public String getName(BaseModelDefinition definition) {
+        return definition.getName() + "_" + definition.getCentre();
+    }
+
+    @Override
+    public BaseModelDefinition build(BaseModelDefinition currDefinition) {
+        TwinningDefinition definition = (TwinningDefinition) currDefinition;
+        if (StrUtil.isNotEmpty(definition.getParentId())) {
+            // 获取缓存孪生体
+            TwinningDefinition parentDefinition = (TwinningDefinition) this.get(definition.getParentId());
+            if (parentDefinition == null) {
+                // 获取内置孪生体
+                parentDefinition = twinningParser.getCacheMap().get(definition.getParentId());
+            }
+            return definition.build(parentDefinition);
+        }
+        return definition;
+    }
+
+    /**
+     * eg. 孪生体名字_能力中心id
+     * @return 固定格式
+     */
+    public String getLogicName(BaseModelDefinition definition) {
+        return definition.getName() + "_" + definition.getCentre();
+    }
+
+    /**
+     * 统一名字格式  eg.   DigitalTwin_孪生体名字_能力中心id
+     * @param name 模型名字（唯一）
+     * @param centre 能力中心id
+     * @return 固定格式名称
+     */
+    public String getLogicName(String name, String centre) {
+        return name + "_" + centre;
+    }
+}

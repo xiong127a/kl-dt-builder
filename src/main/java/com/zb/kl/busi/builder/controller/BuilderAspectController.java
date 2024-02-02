@@ -10,6 +10,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
+import java.util.List;
 
 /**
  * <p>
@@ -20,24 +21,44 @@ import javax.annotation.Resource;
  * @since 2024-01-26 16:57:49
  */
 @Slf4j
-@Api(value = "构建-数字模型",tags = "构建-数字模型控制器")
+@Api(value = "构建-数字模型",tags = "构建-数字模型")
 @RestController
-@RequestMapping("/builderAspect")
+@RequestMapping("/aspect")
 public class BuilderAspectController {
 
     @Resource
     private BuilderAspectServiceImpl aspectService;
 
-    @ApiOperation(value = "构建", notes = "构建数字模型")
+    @ApiOperation(value = "发布", notes = "发布（数字模型）")
     @ApiImplicitParams(value = {
             @ApiImplicitParam(paramType = "query", name = "text", value = "模型定义", required = true, dataType = "String")
     })
-    @GetMapping(value = "/build")
-    public APIResponse<Boolean> build(@RequestParam("text") String text) {
-        return aspectService.build(text);
+    @PostMapping(value = "/release")
+    public APIResponse<Boolean> release(@RequestBody String text) {
+        return aspectService.release(text);
     }
 
+    @ApiOperation(value = "数字模型列表", notes = "数字模型列表")
+    @GetMapping(value = "/listModels")
+    public APIResponse<Object> listModels() {
+        return APIResponse.success(aspectService.listModels());
+    }
 
-   
+    @ApiOperation(value = "模型查询", notes = "根据id查询数字模型定义")
+    @ApiImplicitParams(value = {
+            @ApiImplicitParam(paramType = "query", name = "id", value = "模型id", required = true, dataType = "String")
+    })
+    @GetMapping(value = "/getModelById")
+    public APIResponse<Object> getModelById(@RequestParam("id") String id) {
+        return APIResponse.success(aspectService.getModelById(id));
+    }
 
+    @ApiOperation(value = "模型查询（多）", notes = "根据id集合查询数字模型定义集合")
+    @ApiImplicitParams(value = {
+            @ApiImplicitParam(paramType = "query", name = "ids", value = "模型id集合", required = true, dataType = "String")
+    })
+    @GetMapping(value = "/listModelsByIds")
+    public APIResponse<Object> listModelsByIds(@RequestParam("ids") List<String> ids) {
+        return APIResponse.success(aspectService.listModelsByIds(ids));
+    }
 }

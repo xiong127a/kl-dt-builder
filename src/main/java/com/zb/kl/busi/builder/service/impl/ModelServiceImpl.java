@@ -4,6 +4,7 @@ import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.zb.kl.busi.builder.manager.BuilderManager;
+import com.zb.kl.busi.builder.service.IModelService;
 import com.zb.kl.common.APIResponse;
 import com.zb.kl.kldtcommons.metadata.BaseModelDefinition;
 import com.zb.kl.kldtcommons.types.ModelType;
@@ -22,12 +23,9 @@ import javax.annotation.Resource;
 @Slf4j
 @Component
 @Transactional
-public abstract class ModelServiceImpl<M extends BaseMapper<T>, T> extends ServiceImpl<M, T> {
+public abstract class ModelServiceImpl<M extends BaseMapper<T>, T> extends ServiceImpl<M, T> implements IModelService {
 
-    @Resource
-    protected BuilderManager builderManager;
-
-    public APIResponse<Boolean> build(String text) {
+    public APIResponse<Boolean> release(String text) {
         /*
         1.根据模型类型转换成对应Definition
         2.构建前入库
@@ -55,7 +53,7 @@ public abstract class ModelServiceImpl<M extends BaseMapper<T>, T> extends Servi
         // 存入数据库
         this.saveDefinitionObject(definition);
         // 缓存管理 TODO 此处已存在缓存需增加版本   孪生体模型版本递增，数字模型暂无版本概念
-        builderManager.add(definition);
+        this.doManager(definition);
         return APIResponse.success();
     }
 
@@ -83,16 +81,40 @@ public abstract class ModelServiceImpl<M extends BaseMapper<T>, T> extends Servi
     protected abstract boolean saveDefinitionObject(BaseModelDefinition currDefinition);
 
     /**
-     * 构建出完整模型定义
-     * 孪生体：继承parentId指定的父孪生体
+     * 构建出完整模型定义，若找不到父模型则返回当前模型
+     * 孪生体：继承parentId指定的父孪生体，或继承内置孪生体
      * 数字模型：继承内置数字模型
      * @param currDefinition 当前模型定义
      * @return 完整模型定义
      */
     protected abstract BaseModelDefinition buildFull(BaseModelDefinition currDefinition);
 
+    /**
+     * 缓存管理
+     * @param definition 当前模型定义
+     */
+    protected abstract void doManager(BaseModelDefinition definition);
 
-    public boolean isParentExist(String id) {
-        return builderManager.getIdKeys().contains(id);
-    }
+
+//    public boolean isParentExist(String id) {
+//        return builderManager.getIdKeys().contains(id);
+//    }
+
+//    protected List<AspectDefinition> listBuiltinModels() {
+//        return null;
+//    }
+//
+//    protected AspectDefinition getBuiltinModelById(String id) {
+//        return null;
+//    }
+//
+//    protected List<AspectDefinition> listModels() {
+//        return null;
+//    }
+//
+//    protected AspectDefinition getModelById(String id) {
+//        return null;
+//    }
+
+
 }

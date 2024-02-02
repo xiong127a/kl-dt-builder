@@ -1,7 +1,12 @@
 package com.zb.kl.busi.builder.service.impl;
 
+import cn.hutool.core.util.StrUtil;
+import com.alibaba.fastjson.JSONArray;
+import com.alibaba.fastjson.JSONObject;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.zb.kl.busi.builder.manager.AspectManager;
+import com.zb.kl.busi.builder.manager.TwinningManager;
 import com.zb.kl.busi.builder.vo.DigitalThreadDefinitionRequest;
 import com.zb.kl.busi.builder.vo.DigitalThreadOnlineRequest;
 import com.zb.kl.busi.builder.vo.DigitalThreadRequest;
@@ -10,6 +15,9 @@ import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.Constant;
 import com.zb.kl.common.StringEnum;
 import com.zb.kl.busi.builder.service.IExecutorService;
+import com.zb.kl.kldtcommons.metadata.AspectDefinition;
+import com.zb.kl.kldtcommons.metadata.PropertyBindingDefinition;
+import com.zb.kl.kldtcommons.metadata.TwinningDefinition;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
@@ -23,6 +31,9 @@ import org.springframework.util.MultiValueMap;
 import org.springframework.util.ObjectUtils;
 import org.springframework.util.StringUtils;
 import org.springframework.web.client.RestTemplate;
+
+import javax.annotation.Resource;
+import java.util.List;
 
 /**
  * @author: guo hao
@@ -39,6 +50,10 @@ public class ExecutorServiceImpl implements IExecutorService {
     private final RestTemplate restTemplate;
 
     private final ObjectMapper objectMapper;
+    @Resource
+    private TwinningManager twinningManager;
+    @Resource
+    private AspectManager aspectManager;
 
     @Value("${app.dolphin.username}")
     private String dolphinUsername;
@@ -60,6 +75,10 @@ public class ExecutorServiceImpl implements IExecutorService {
         log.info("enter ExecutorServiceImpl.releaseDigitalThread() request = {}", request);
 
         // todo 数字线程相关组件校验、构建
+        APIResponse<Object> buildResp = this.doBuild(request);
+        if (buildResp != null) {
+            return buildResp;
+        }
 
         try {
 
@@ -172,5 +191,36 @@ public class ExecutorServiceImpl implements IExecutorService {
             log.error("Failed to post dolphin!", e);
             return null;
         }
+    }
+
+    private APIResponse<Object> doBuild(DigitalThreadDefinitionRequest request) {
+        String taskDefinitionJson = request.getTaskDefinitionJson();
+        JSONArray jsonArr = JSONArray.parseArray(taskDefinitionJson);
+        for (int i = 0; i < jsonArr.size(); i++) {
+            JSONObject eleObj = jsonArr.getJSONObject(i);
+            JSONObject taskParamsObj = eleObj.getJSONObject("taskParams");
+            JSONObject dtDefineObj = taskParamsObj.getJSONObject("dtDefine");
+            JSONObject twinObj = dtDefineObj.getJSONObject("twin");
+            String id = twinObj.getString("id");
+            if (StrUtil.isEmpty(id)) {
+                return APIResponse.failure();
+            }
+            // TODO 取孪生体完整定义替换  添加关联的数字模型定义
+            JSONArray aspectArr = new JSONArray();
+            TwinningDefinition twinningDefinition = (TwinningDefinition) twinningManager.getAndBuildById(id);
+            for (int j = 0; j < twinningDefinition.getPropertyBindings().size(); j++) {
+                PropertyBindingDefinition propertyBindingDefinition = twinningDefinition.getPropertyBindings().get(j);
+                String aspectId = propertyBindingDefinition.getAspectId();
+                if (StrUtil.isEmpty(aspectId)) {
+                    log.warn("孪生体{}绑定的数字模型不存在！", twinningDefinition.getName());
+                    continue;
+                }
+                AspectDefinition aspectDefinition = (AspectDefinition) aspectManager.getAndBuildById(aspectId);
+                aspectArr.add(aspectDefinition);
+            }
+            dtDefineObj.replace("aspect", aspectArr);
+            dtDefineObj.replace("twin", twinningDefinition);
+        }
+        return null;
     }
 }

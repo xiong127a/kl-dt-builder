@@ -1,7 +1,7 @@
 server:
   servlet:
     context-path: /builder
-  port: 8889
+  port: 7887
 
 spring:
   profiles:

@@ -1,38 +1,47 @@
 package com.zb.kl.busi.builder.manager;
 
+import cn.hutool.core.util.StrUtil;
 import com.zb.kl.kldtcommons.metadata.BaseModelDefinition;
-import com.zb.kl.kldtcommons.types.ModelType;
-import org.springframework.stereotype.Component;
 
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * 构建管理器（缓存）
+ * 构建管理器（缓存）抽象类
  *
  * @author qianyue
  * @since 2024-01-24
  */
-@Component
-public class BuilderManager {
-    // 根据id存储（含孪生体和数字模型）
-    private static Map<String, BaseModelDefinition> idDefinitionCache = new HashMap<>();
-    // 根据name和能力中心存储（含孪生体和数字模型） eg.   DigitalTwin_孪生体名字_能力中心id
-    private static Map<String, BaseModelDefinition> nameDefinitionCache = new HashMap<>();
+public abstract class BuilderManager {
+    // 根据id存储模型定义
+    protected final Map<String, BaseModelDefinition> idDefinitionCache = new HashMap<>();
+    // 根据name存储模型定义    注：孪生体模型Key需要name和能力中心id 数字模型Key是name eg. 模型名字_能力中心id
+    protected final Map<String, String> name2IdCache = new ConcurrentHashMap<>();
+    protected final Map<String, String> id2NameCache = new HashMap<>();
 
-    public Set<String> getIdKeys() {
+
+
+    public Set<String> keySet() {
         return idDefinitionCache.keySet();
     }
 
+    public Collection<BaseModelDefinition> values() {
+        return idDefinitionCache.values();
+    }
+
     /**
-     * 添加
+     * 添加模型到缓存
      * @param definition 模型定义
      * @return 模型定义
      */
     public BaseModelDefinition add(BaseModelDefinition definition) {
         idDefinitionCache.put(definition.getId(), definition);
-        return nameDefinitionCache.put(getLogicName(definition), definition);
+        id2NameCache.put(definition.getId(), getName(definition));
+        name2IdCache.put(this.getName(definition), definition.getId());
+        return definition;
     }
 
     /**
@@ -45,14 +54,35 @@ public class BuilderManager {
     }
 
     /**
-     * 根据条件取模型定义
-     * @param modelType 模型类型
-     * @param name      模型名称
-     * @param centre    能力中心
+     * 根据模型id获取模型定义并构建完整模型定义返回
+     * @param id 模型id
+     * @return 构建后的完整模型定义
+     */
+    public BaseModelDefinition getAndBuildById(String id) {
+        BaseModelDefinition definition = this.get(id);
+        return this.build(definition);
+    }
+
+    /**
+     * 同get()
+     * @param id 模型id
      * @return 模型定义
      */
-    public BaseModelDefinition get(ModelType modelType, String name, String centre) {
-        return nameDefinitionCache.get(getLogicName(modelType, name, centre));
+    public BaseModelDefinition getById(String id) {
+        return this.get(id);
+    }
+
+    /**
+     * 根据name获取模型定义
+     * @param name 名称
+     * @return 模型定义
+     */
+    public BaseModelDefinition getByName(String name) {
+        String id = name2IdCache.get(name);
+        if (StrUtil.isNotEmpty(id)) {
+            return null;
+        }
+        return idDefinitionCache.get(id);
     }
 
     /**
@@ -62,39 +92,33 @@ public class BuilderManager {
      */
     public BaseModelDefinition remove(String id) {
         BaseModelDefinition definition = idDefinitionCache.remove(id);
-        this.remove(definition.getModelType(), definition.getName(), definition.getCentre());
+        id2NameCache.remove(id);
+        name2IdCache.remove(definition.getName(), definition.getCentre());
         return definition;
     }
 
     /**
-     * 根据条件删除缓存中的模型定义
-     * @param modelType 模型类型
-     * @param name      模型名称
-     * @param centre    能力中心
-     * @return
+     * 根据名称删除缓存中的模型定义
+     * @param name 模型名称
+     * @return 被删除的模型定义
      */
-    public BaseModelDefinition remove(ModelType modelType, String name, String centre) {
-        BaseModelDefinition definition = nameDefinitionCache.remove(getLogicName(modelType, name, centre));
-        this.remove(definition.getId());
-        return definition;
+    public BaseModelDefinition removeByName(String name) {
+        String id = name2IdCache.get(name);
+        return this.remove(id);
     }
 
     /**
-     * eg. DigitalTwin_孪生体名字_能力中心id
-     * @return 固定格式
+     * 获取模型的名称（用作缓存中的key）
+     * 抽象方法
+     * @param definition 模型定义
+     * @return 名称
      */
-    public String getLogicName(BaseModelDefinition definition) {
-        return definition.getModelType().name() + "_" + definition.getName() + "_" + definition.getCentre();
-    }
+    public abstract String getName(BaseModelDefinition definition);
 
     /**
-     * 统一名字格式  eg.   DigitalTwin_孪生体名字_能力中心id
-     * @param modelType 模型类型
-     * @param name 模型名字（唯一）
-     * @param centre 能力中心id
-     * @return 固定格式名称
+     * 构建当前模型
+     * @param currDefinition 当前模型定义
+     * @return 构建后的模型定义
      */
-    public String getLogicName(ModelType modelType, String name, String centre) {
-        return modelType.name() + "_" + name + "_" + centre;
-    }
+    public abstract BaseModelDefinition build(BaseModelDefinition currDefinition);
 }

@@ -2,7 +2,7 @@ package com.zb.kl.busi.builder.service.impl;
 
 import com.alibaba.fastjson.JSONObject;
 import com.zb.kl.busi.builder.entity.BuilderAspect;
-import com.zb.kl.busi.builder.entity.BuilderTwinning;
+import com.zb.kl.busi.builder.manager.AspectManager;
 import com.zb.kl.busi.builder.mapper.BuilderAspectMapper;
 import com.zb.kl.busi.builder.service.IBuilderAspectService;
 import com.zb.kl.kldtcommons.metadata.AspectDefinition;
@@ -12,7 +12,10 @@ import org.springframework.stereotype.Service;
 import com.zb.kl.common.APIResponse;
 import org.springframework.transaction.annotation.Transactional;
 
+import javax.annotation.Resource;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * <p>
@@ -26,6 +29,9 @@ import java.time.LocalDateTime;
 @Service
 @Transactional
 public class BuilderAspectServiceImpl extends ModelServiceImpl<BuilderAspectMapper, BuilderAspect> implements IBuilderAspectService {
+
+    @Resource
+    private AspectManager aspectManager;
 
     @Override
     protected BaseModelDefinition toDefinitionObject(String text) {
@@ -51,9 +57,33 @@ public class BuilderAspectServiceImpl extends ModelServiceImpl<BuilderAspectMapp
 
     @Override
     protected BaseModelDefinition buildFull(BaseModelDefinition currDefinition) {
-        AspectDefinition definition = (AspectDefinition) currDefinition;
-        // 获取内置数字模型
-        AspectDefinition baseAspectDefinition = null;
-        return definition.build(baseAspectDefinition);
+        return aspectManager.build(currDefinition);
+    }
+
+    @Override
+    protected void doManager(BaseModelDefinition definition) {
+        aspectManager.add(definition);
+    }
+
+    @Override
+    public List<BaseModelDefinition> listModels() {
+        return (List<BaseModelDefinition>) aspectManager.values();
+    }
+
+    @Override
+    public BaseModelDefinition getModelById(String id) {
+        return aspectManager.get(id);
+    }
+
+    @Override
+    public List<BaseModelDefinition> listModelsByIds(List<String> ids) {
+        List<BaseModelDefinition> list = new ArrayList<>();
+        for (String id : ids) {
+            BaseModelDefinition definition = aspectManager.get(id);
+            if (definition != null) {
+                list.add(definition);
+            }
+        }
+        return list;
     }
 }

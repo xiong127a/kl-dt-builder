@@ -2,6 +2,9 @@ package com.zb.kl.busi.builder.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.zb.kl.busi.builder.entity.BuilderAspect;
+import com.zb.kl.kldtcommons.metadata.AspectDefinition;
+
+import java.util.List;
 
 
 /**
@@ -14,5 +17,8 @@ import com.zb.kl.busi.builder.entity.BuilderAspect;
  */
 public interface IBuilderAspectService extends IService<BuilderAspect> {
 
-
+//    List<AspectDefinition> listBuiltinModels();
+//    AspectDefinition getBuiltinModelById(String id);
+//    List<AspectDefinition> listModels();
+//    AspectDefinition getModelById(String id);
 }

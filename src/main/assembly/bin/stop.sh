@@ -1,6 +1,6 @@
 #!/bin/bash
 DEPLOY_DIR=`pwd`
-SERVER_NAME='zb-kl-configs'
+SERVER_NAME='kl-dt-builder'
 CONF_DIR=$DEPLOY_DIR/config
 PIDS=`ps -ef | grep java | grep "$CONF_DIR" |awk '{print $2}'`
 if [ -z "$PIDS" ]; then

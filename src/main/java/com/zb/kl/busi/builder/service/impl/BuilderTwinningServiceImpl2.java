@@ -27,8 +27,8 @@ import java.time.LocalDateTime;
  * @since 2024-01-24 11:20:36
  */
 @Slf4j
-@Service
-@Transactional
+//@Service
+//@Transactional
 public class BuilderTwinningServiceImpl2 extends ServiceImpl<BuilderTwinningMapper, BuilderTwinning> implements IBuilderTwinningService {
 
     @Resource
@@ -74,7 +74,7 @@ public class BuilderTwinningServiceImpl2 extends ServiceImpl<BuilderTwinningMapp
             // --构建--
             String parentId = definition.getParentId();
             // 判断父孪生体是否存在
-            if (builderManager.getIdKeys().contains(parentId)) {
+            if (builderManager.keySet().contains(parentId)) {
                 BaseModelDefinition parentDefinition = builderManager.get(parentId);
                 definition.build((TwinningDefinition) parentDefinition);
             } else {

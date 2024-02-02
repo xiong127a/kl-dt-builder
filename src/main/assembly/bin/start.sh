@@ -1,7 +1,7 @@
 #!/bin/bash
 DEPLOY_DIR=`pwd`
-SERVER_NAME='zb-kl-configs'
-active_flag=prod
+SERVER_NAME='kl-dt-builder'
+active_flag=pro
 # jar名称
 JAR_NAME=$SERVER_NAME'.jar'
 echo "$JAR_NAME"
@@ -52,6 +52,7 @@ fi
 
 #CONFIG_FILES=" -Dlogging.path=$LOGS_DIR -Dlogging.config=$CONF_DIR/logback-config.xml -Dspring.config.location=classpath:/,$CONF_DIR/bootstrap.yml "
 CONFIG_FILES=""
+CONFIG_FILES=" -Dlogging.path=$LOGS_DIR -Dlogging.config=$CONF_DIR/logback-spring.xml -Dspring.config.location=classpath:/,$CONF_DIR/application.yml "
 echo -e "Starting the $SERVER_NAME ..."
 nohup java $JAVA_OPTS $JAVA_MEM_OPTS $JAVA_DEBUG_OPTS $JAVA_JMX_OPTS $CONFIG_FILES -jar  -Dspring.profiles.active=$active_flag    $DEPLOY_DIR/lib/$JAR_NAME > $STDOUT_FILE 2>&1 &
 

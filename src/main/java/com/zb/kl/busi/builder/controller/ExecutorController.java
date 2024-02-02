@@ -14,6 +14,8 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import javax.annotation.Resource;
+
 /**
  * @author: guo hao
  * @date: 2024/1/31 11:05
@@ -26,6 +28,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/executor")
 public class ExecutorController {
 
+    @Resource
     private final IExecutorService executorService;
 
     @ApiOperation(value = "发布数字线程")
