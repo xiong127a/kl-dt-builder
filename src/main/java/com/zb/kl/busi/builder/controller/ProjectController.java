@@ -1,0 +1,52 @@
+package com.zb.kl.busi.builder.controller;
+
+import com.alibaba.fastjson.JSONObject;
+import com.zb.kl.busi.builder.service.IProjectService;
+import com.zb.kl.busi.builder.vo.ProjectVo;
+import com.zb.kl.busi.builder.vo.QueryProjectVo;
+import com.zb.kl.busi.builder.vo.SaveProjectVo;
+import com.zb.kl.common.APIResponse;
+import com.zb.kl.common.PageInfo;
+import io.swagger.annotations.Api;
+import io.swagger.annotations.ApiOperation;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+/**
+ * @author: gxc
+ * @date: 2024/1/31 11:05
+ * @description: 项目相关执行器 controller
+ */
+@Slf4j
+@Api(tags = "项目相关执行器")
+@RestController
+@RequiredArgsConstructor
+@RequestMapping("/project")
+public class ProjectController {
+
+    @Autowired
+    public IProjectService projectService;
+
+    @ApiOperation(value = "保存项目",notes = "保存项目")
+    @PostMapping(value = "/saveProject")
+    public APIResponse<String> saveProject(@RequestBody SaveProjectVo projectVo){
+        log.info("ProjectController.saveProject:保存项目的请求参数为:{}", JSONObject.toJSONString(projectVo));
+        projectService.saveProject(projectVo);
+        return APIResponse.success("保存成功");
+    }
+
+    @ApiOperation(value = "查询项目列表",notes = "查询项目列表")
+    @GetMapping(value = "/findProjectPage")
+    public APIResponse<PageInfo<ProjectVo>> findProjectPage(QueryProjectVo projectVo){
+        log.info("ProjectController.findProjectPage:查询项目列表的请求参数为:{}", JSONObject.toJSONString(projectVo));
+        APIResponse<PageInfo<ProjectVo>> response = APIResponse.success(projectService.findProjectPage(projectVo));
+        log.info("ProjectController.findProjectPage:查询项目列表的请求参数为:{}", JSONObject.toJSONString(response));
+        return response;
+    }
+}
