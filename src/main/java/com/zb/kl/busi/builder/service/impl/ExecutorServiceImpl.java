@@ -81,10 +81,8 @@ public class ExecutorServiceImpl implements IExecutorService {
         }
 
         try {
-
-            String sessionId = this.dolphinLogin();
-
-            if (!StringUtils.hasText(sessionId)) {
+            String sessionId;
+            if (!StringUtils.hasText(sessionId = this.dolphinLogin())) {
                 log.error("Failed to post dolphin-login!");
                 return APIResponse.failure();
             }
@@ -126,9 +124,8 @@ public class ExecutorServiceImpl implements IExecutorService {
         // todo 校验数字线程中设计孪生体是否已发布 且设计服务存在且可用
 
         try {
-            String sessionId = this.dolphinLogin();
-
-            if (!StringUtils.hasText(sessionId)) {
+            String sessionId;
+            if (!StringUtils.hasText(sessionId = this.dolphinLogin())) {
                 log.error("Failed to post dolphin-login!");
                 return APIResponse.failure();
             }
@@ -180,7 +177,7 @@ public class ExecutorServiceImpl implements IExecutorService {
 
             APIResponse response = template.postForObject(this.dolphinLoginUrl, params, APIResponse.class);
             if (ObjectUtils.isEmpty(response) || response.getFailed()) {
-                log.error("Failed to post dolphin!");
+                log.error("Failed to post dolphin-login!");
                 return null;
             }
 
@@ -188,7 +185,7 @@ public class ExecutorServiceImpl implements IExecutorService {
             return userVo.getSessionId();
 
         } catch (Exception e) {
-            log.error("Failed to post dolphin!", e);
+            log.error("Failed to post dolphin-login", e);
             return null;
         }
     }

@@ -2,6 +2,8 @@ package com.zb.kl.busi.builder.service.impl;
 
 import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson.JSONObject;
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.zb.kl.busi.builder.entity.BuilderTwinning;
 import com.zb.kl.busi.builder.manager.TwinningManager;
 import com.zb.kl.busi.builder.mapper.BuilderTwinningMapper;
@@ -13,10 +15,13 @@ import com.zb.kl.kldtcommons.metadata.TwinningDefinition;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.CollectionUtils;
 
 import javax.annotation.Resource;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Collections;
 import java.util.List;
 
 /**
@@ -31,6 +36,9 @@ import java.util.List;
 @Service
 @Transactional
 public class BuilderTwinningServiceImpl extends ModelServiceImpl<BuilderTwinningMapper, BuilderTwinning> implements IBuilderTwinningService {
+
+    @Resource
+    private ObjectMapper objectMapper;
 
     @Resource
     private TwinningManager twinningManager;
@@ -91,7 +99,13 @@ public class BuilderTwinningServiceImpl extends ModelServiceImpl<BuilderTwinning
 
     @Override
     public List<BaseModelDefinition> listModels() {
-        return (List<BaseModelDefinition>) twinningManager.values();
+
+        Collection<BaseModelDefinition> values = twinningManager.values();
+        if (CollectionUtils.isEmpty(values)) {
+            return Collections.emptyList();
+        }
+
+        return this.objectMapper.convertValue(values, new TypeReference<List<BaseModelDefinition>>() {});
     }
 
     public List<BaseModelDefinition> listModelByCentre(String centre) {
