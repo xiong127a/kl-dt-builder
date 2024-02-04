@@ -52,7 +52,7 @@ public class BuilderTwinningServiceImpl extends ModelServiceImpl<BuilderTwinning
     protected APIResponse<Boolean> checkParentModel(BaseModelDefinition currDefinition) {
         TwinningDefinition definition = (TwinningDefinition) currDefinition;
         String parentId = definition.getParentId();
-        if (StrUtil.isNotEmpty(parentId) && !twinningManager.keySet().contains(parentId) && ! twinningManager.getTwinningParser().getCacheMap().containsKey(parentId)) {
+        if (StrUtil.isNotEmpty(parentId) && !twinningManager.keySet().contains(parentId) && ! twinningManager.getParser().getCacheMap().containsKey(parentId)) {
             return APIResponse.failure(1, "The parent twin does not exist!");
         }
         return null;
@@ -88,13 +88,13 @@ public class BuilderTwinningServiceImpl extends ModelServiceImpl<BuilderTwinning
     }
 
     @Override
-    public List<TwinningDefinition> listBuiltinModels() {
-        return (List<TwinningDefinition>) twinningManager.getTwinningParser().getCacheMap().values();
+    public List<BaseModelDefinition> listBuiltinModels() {
+        return new ArrayList<>(twinningManager.getParser().getCacheMap().values());
     }
 
     @Override
     public BaseModelDefinition getBuiltinModelById(String id) {
-        return (TwinningDefinition) twinningManager.getTwinningParser().getCacheMap().get(id);
+        return (TwinningDefinition) twinningManager.getParser().getCacheMap().get(id);
     }
 
     @Override

@@ -66,6 +66,16 @@ public class BuilderAspectServiceImpl extends ModelServiceImpl<BuilderAspectMapp
     }
 
     @Override
+    public List<BaseModelDefinition> listBuiltinModels() {
+        return null;
+    }
+
+    @Override
+    public BaseModelDefinition getBuiltinModelById(String id) {
+        return (AspectDefinition) aspectManager.getParser().getCacheMap().get(id);
+    }
+
+    @Override
     public List<BaseModelDefinition> listModels() {
         return (List<BaseModelDefinition>) aspectManager.values();
     }

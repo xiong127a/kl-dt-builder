@@ -38,6 +38,15 @@ public class BuilderAspectController {
         return aspectService.release(text);
     }
 
+    @ApiOperation(value = "查询（内置孪生体）", notes = "根据id查询内置孪生体")
+    @ApiImplicitParams(value = {
+            @ApiImplicitParam(paramType = "query", name = "id", value = "模型id", required = true, dataType = "String")
+    })
+    @GetMapping(value = "/getBuiltinModelById")
+    public APIResponse<Object> getBuiltinModelById(@RequestParam("id") String id) {
+        return APIResponse.success(aspectService.getBuiltinModelById(id));
+    }
+
     @ApiOperation(value = "数字模型列表", notes = "数字模型列表")
     @GetMapping(value = "/listModels")
     public APIResponse<Object> listModels() {

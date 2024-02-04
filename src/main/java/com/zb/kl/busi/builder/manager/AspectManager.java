@@ -18,6 +18,10 @@ public class AspectManager extends BuilderManager {
     @Resource
     private AspectParser aspectParser;
 
+    public AspectParser getParser() {
+        return aspectParser;
+    }
+
     @Override
     public String getName(BaseModelDefinition definition) {
         return definition.getName();

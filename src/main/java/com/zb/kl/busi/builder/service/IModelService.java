@@ -1,9 +1,7 @@
 package com.zb.kl.busi.builder.service;
 
 import com.zb.kl.kldtcommons.metadata.BaseModelDefinition;
-import com.zb.kl.kldtcommons.metadata.TwinningDefinition;
 
-import java.util.Collection;
 import java.util.List;
 
 /**
@@ -14,7 +12,7 @@ import java.util.List;
  */
 public interface IModelService {
 
-    default List<TwinningDefinition> listBuiltinModels() {
+    default List<BaseModelDefinition> listBuiltinModels() {
         return null;
     }
 

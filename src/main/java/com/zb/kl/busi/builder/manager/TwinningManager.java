@@ -24,7 +24,7 @@ public class TwinningManager extends BuilderManager {
     // 能力中心映射到模型定义id
     protected final Map<String, Set<String>> centre2IdCache = new HashMap<>();
 
-    public TwinningParser getTwinningParser() {
+    public TwinningParser getParser() {
         return twinningParser;
     }
 
