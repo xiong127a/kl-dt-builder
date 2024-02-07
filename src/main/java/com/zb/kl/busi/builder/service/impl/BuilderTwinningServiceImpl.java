@@ -99,13 +99,13 @@ public class BuilderTwinningServiceImpl extends ModelServiceImpl<BuilderTwinning
 
     @Override
     public List<BaseModelDefinition> listModels() {
-
-        Collection<BaseModelDefinition> values = twinningManager.values();
-        if (CollectionUtils.isEmpty(values)) {
-            return Collections.emptyList();
-        }
-
-        return this.objectMapper.convertValue(values, new TypeReference<List<BaseModelDefinition>>() {});
+//        Collection<BaseModelDefinition> values = twinningManager.values();
+//        if (CollectionUtils.isEmpty(values)) {
+//            return Collections.emptyList();
+//        }
+//
+//        return this.objectMapper.convertValue(values, new TypeReference<List<BaseModelDefinition>>() {});
+        return new ArrayList<>(twinningManager.values());
     }
 
     public List<BaseModelDefinition> listModelByCentre(String centre) {

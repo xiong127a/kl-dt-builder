@@ -77,7 +77,7 @@ public class BuilderAspectServiceImpl extends ModelServiceImpl<BuilderAspectMapp
 
     @Override
     public List<BaseModelDefinition> listModels() {
-        return (List<BaseModelDefinition>) aspectManager.values();
+        return new ArrayList<>(aspectManager.values());
     }
 
     @Override

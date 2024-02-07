@@ -2,17 +2,24 @@ package com.zb.kl.busi.builder.service.impl;
 
 import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.zb.kl.busi.builder.entity.BuilderAspect;
+import com.zb.kl.busi.builder.entity.BuilderTwinning;
 import com.zb.kl.busi.builder.manager.BuilderManager;
 import com.zb.kl.busi.builder.service.IModelService;
 import com.zb.kl.common.APIResponse;
+import com.zb.kl.kldtcommons.metadata.AspectDefinition;
 import com.zb.kl.kldtcommons.metadata.BaseModelDefinition;
+import com.zb.kl.kldtcommons.metadata.TwinningDefinition;
 import com.zb.kl.kldtcommons.types.ModelType;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
-import javax.annotation.Resource;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * 模型构建抽象类
@@ -23,7 +30,7 @@ import javax.annotation.Resource;
 @Slf4j
 @Component
 @Transactional
-public abstract class ModelServiceImpl<M extends BaseMapper<T>, T> extends ServiceImpl<M, T> implements IModelService {
+public abstract class ModelServiceImpl<M extends BaseMapper<T>, T> extends ServiceImpl<M, T> implements IModelService<T> {
 
     public APIResponse<Boolean> release(String text) {
         /*
@@ -81,9 +88,9 @@ public abstract class ModelServiceImpl<M extends BaseMapper<T>, T> extends Servi
     protected abstract boolean saveDefinitionObject(BaseModelDefinition currDefinition);
 
     /**
-     * 构建出完整模型定义，若找不到父模型则返回当前模型
-     * 孪生体：继承parentId指定的父孪生体，或继承内置孪生体
-     * 数字模型：继承内置数字模型
+     * <p>构建出完整模型定义，若找不到父模型则返回当前模型
+     * <p>孪生体：继承parentId指定的父孪生体，或继承内置孪生体
+     * <p>数字模型：继承内置数字模型
      * @param currDefinition 当前模型定义
      * @return 完整模型定义
      */
@@ -94,6 +101,49 @@ public abstract class ModelServiceImpl<M extends BaseMapper<T>, T> extends Servi
      * @param definition 当前模型定义
      */
     protected abstract void doManager(BaseModelDefinition definition);
+
+    @Override
+    public void regain(int current, int size, List<T> notBuildList, boolean isSearch) {
+        if (notBuildList == null) {
+            notBuildList = new ArrayList<>();
+        }
+        IPage<T> page = null;
+        if (isSearch) {
+            page = this.page(new Page<>(current, size));
+            if (page.getRecords().size() == 0) {
+                isSearch = false;
+            }
+        }
+        if (page != null) {
+            notBuildList.addAll(page.getRecords());
+        }
+        List<T> tempFailList = new ArrayList<>();
+        for (T t : notBuildList) {
+            BaseModelDefinition definition;
+            if (t instanceof BuilderTwinning) {
+                definition = TwinningDefinition.from(((BuilderTwinning) t).getData());
+            } else if (t instanceof BuilderAspect) {
+                definition = AspectDefinition.from(((BuilderAspect) t).getData());
+            } else {
+                log.error("Unknown definition error. {}", t);
+                continue;
+            }
+            BaseModelDefinition baseDefinition = this.buildFull(definition);
+            if (baseDefinition == null) {
+                tempFailList.add(t);
+                continue;
+            }
+            this.doManager(definition);
+        }
+        if (tempFailList.size() == 0) {
+            return;
+        }
+        if (notBuildList.size() == tempFailList.size()) {
+            log.error("部分孪生体定义无法重新载入！");
+            return;
+        }
+        this.regain(++current, size, tempFailList, isSearch);
+    }
 
 
 //    public boolean isParentExist(String id) {

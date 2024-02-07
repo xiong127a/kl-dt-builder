@@ -41,6 +41,9 @@ public class TwinningManager extends BuilderManager {
     }
 
     public List<BaseModelDefinition> listByCentre(String centre) {
+        if (!centre2IdCache.keySet().contains(centre)) {
+            return new ArrayList<>();
+        }
         Set<String> ids = centre2IdCache.get(centre);
         List<BaseModelDefinition> list = new ArrayList<>();
         for (String id : ids) {
@@ -84,7 +87,7 @@ public class TwinningManager extends BuilderManager {
             }
             return definition.build(parentDefinition);
         }
-        return definition;
+        return null;
     }
 
     /**
