@@ -34,7 +34,7 @@ public class BuilderAspectController {
             @ApiImplicitParam(paramType = "query", name = "text", value = "模型定义", required = true, dataType = "String")
     })
     @PostMapping(value = "/release")
-    public APIResponse<Boolean> release(@RequestBody String text) {
+    public APIResponse<Object> release(@RequestBody String text) {
         return aspectService.release(text);
     }
 

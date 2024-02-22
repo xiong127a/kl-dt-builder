@@ -32,7 +32,7 @@ import java.util.List;
 @Transactional
 public abstract class ModelServiceImpl<M extends BaseMapper<T>, T> extends ServiceImpl<M, T> implements IModelService<T> {
 
-    public APIResponse<Boolean> release(String text) {
+    public APIResponse<Object> release(String text) {
         /*
         1.根据模型类型转换成对应Definition
         2.构建前入库
@@ -51,17 +51,17 @@ public abstract class ModelServiceImpl<M extends BaseMapper<T>, T> extends Servi
         // 模型定义转换
         BaseModelDefinition definition = this.toDefinitionObject(text);
         // 判断是否存在父模型
-        APIResponse<Boolean> response = this.checkParentModel(definition);
+        APIResponse<Object> response = this.checkParentModel(definition);
         if (response != null) {
             return response;
         }
         // 构建完整
         this.buildFull(definition);
         // 存入数据库
-        this.saveDefinitionObject(definition);
+        Object result = this.saveDefinitionObject(definition);
         // 缓存管理 TODO 此处已存在缓存需增加版本   孪生体模型版本递增，数字模型暂无版本概念
         this.doManager(definition);
-        return APIResponse.success();
+        return APIResponse.success(result);
     }
 
     /**
@@ -78,14 +78,14 @@ public abstract class ModelServiceImpl<M extends BaseMapper<T>, T> extends Servi
      * @param currDefinition 当前模型定义
      * @return 响应
      */
-    protected abstract APIResponse<Boolean> checkParentModel(BaseModelDefinition currDefinition);
+    protected abstract APIResponse<Object> checkParentModel(BaseModelDefinition currDefinition);
 
     /**
      * 构建模型保存定义对象
      * @param currDefinition 当前模型定义
      * @return 是否保存成功
      */
-    protected abstract boolean saveDefinitionObject(BaseModelDefinition currDefinition);
+    protected abstract Object saveDefinitionObject(BaseModelDefinition currDefinition);
 
     /**
      * <p>构建出完整模型定义，若找不到父模型则返回当前模型

@@ -55,7 +55,7 @@ public class BuilderTwinningServiceImpl extends ModelServiceImpl<BuilderTwinning
     }
 
     @Override
-    protected APIResponse<Boolean> checkParentModel(BaseModelDefinition currDefinition) {
+    protected APIResponse<Object> checkParentModel(BaseModelDefinition currDefinition) {
         TwinningDefinition definition = (TwinningDefinition) currDefinition;
         String parentId = definition.getParentId();
         if (StrUtil.isNotEmpty(parentId) && !twinningManager.keySet().contains(parentId) && ! twinningManager.getParser().getCacheMap().containsKey(parentId)) {
@@ -65,7 +65,7 @@ public class BuilderTwinningServiceImpl extends ModelServiceImpl<BuilderTwinning
     }
 
     @Override
-    protected boolean saveDefinitionObject(BaseModelDefinition currDefinition) {
+    protected Object saveDefinitionObject(BaseModelDefinition currDefinition) {
         TwinningDefinition definition = (TwinningDefinition) currDefinition;
         BuilderTwinning entity = this.getById(definition.getId());
         if (entity == null) {
@@ -101,7 +101,7 @@ public class BuilderTwinningServiceImpl extends ModelServiceImpl<BuilderTwinning
         twinningVersion.setData(data);
         twinningVersion.setCreateTime(localDateTime);
         twinningVersion.setUpdateTime(localDateTime);
-        return twinningVersionService.save(twinningVersion);
+        return twinningVersionService.save(twinningVersion) ? twinningVersion.getVersion() : null;
     }
 
     @Override

@@ -39,12 +39,12 @@ public class BuilderAspectServiceImpl extends ModelServiceImpl<BuilderAspectMapp
     }
 
     @Override
-    protected APIResponse<Boolean> checkParentModel(BaseModelDefinition currDefinition) {
+    protected APIResponse<Object> checkParentModel(BaseModelDefinition currDefinition) {
         return null;
     }
 
     @Override
-    protected boolean saveDefinitionObject(BaseModelDefinition currDefinition) {
+    protected Object saveDefinitionObject(BaseModelDefinition currDefinition) {
         BuilderAspect entity = new BuilderAspect();
         entity.setId(currDefinition.getId());
         entity.setAbility(currDefinition.getCentre());
