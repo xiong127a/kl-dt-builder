@@ -1,13 +1,17 @@
 package com.zb.kl.busi.builder.service.impl;
 
+import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson.JSONObject;
+import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.zb.kl.busi.builder.entity.BuilderTwinning;
+import com.zb.kl.busi.builder.entity.BuilderTwinningVersion;
 import com.zb.kl.busi.builder.manager.TwinningManager;
 import com.zb.kl.busi.builder.mapper.BuilderTwinningMapper;
 import com.zb.kl.busi.builder.service.IBuilderTwinningService;
+import com.zb.kl.busi.builder.service.IBuilderTwinningVersionService;
 import com.zb.kl.common.APIResponse;
 import com.zb.kl.kldtcommons.metadata.AspectDefinition;
 import com.zb.kl.kldtcommons.metadata.BaseModelDefinition;
@@ -42,6 +46,8 @@ public class BuilderTwinningServiceImpl extends ModelServiceImpl<BuilderTwinning
 
     @Resource
     private TwinningManager twinningManager;
+    @Resource
+    private IBuilderTwinningVersionService twinningVersionService;
 
     @Override
     protected BaseModelDefinition toDefinitionObject(String text) {
@@ -60,14 +66,42 @@ public class BuilderTwinningServiceImpl extends ModelServiceImpl<BuilderTwinning
 
     @Override
     protected boolean saveDefinitionObject(BaseModelDefinition currDefinition) {
-        BuilderTwinning entity = new BuilderTwinning();
-        entity.setId(currDefinition.getId());
-        entity.setAbility(currDefinition.getCentre());
+        TwinningDefinition definition = (TwinningDefinition) currDefinition;
+        BuilderTwinning entity = this.getById(definition.getId());
+        if (entity == null) {
+            entity = new BuilderTwinning();
+            entity.setCreateTime(LocalDateTime.now());
+        }
+        String oldVersionId = entity.getVersionId();
+        entity.setId(definition.getId());
+        entity.setParentId(definition.getParentId());
+        entity.setCenter(definition.getCentre());
+        String versionId = IdUtil.simpleUUID();
+        entity.setVersionId(versionId);
+        // TODO 记录当前用户id
         entity.setOwner("");
-        entity.setData(JSONObject.toJSONString(currDefinition));
-        entity.setCreateTime(LocalDateTime.now());
-        entity.setUpdateTime(LocalDateTime.now());
-        return this.save(entity);
+        String data = JSONObject.toJSONString(definition);
+        entity.setData(data);
+        LocalDateTime localDateTime = LocalDateTime.now();
+        entity.setUpdateTime(localDateTime);
+        this.saveOrUpdate(entity);
+        // 更新上一个孪生体模型的版本状态为false
+        if (StrUtil.isNotEmpty(oldVersionId)) {
+            LambdaUpdateWrapper<BuilderTwinningVersion> wrapper = new LambdaUpdateWrapper<>();
+            wrapper.eq(BuilderTwinningVersion::getId, oldVersionId);
+            wrapper.set(BuilderTwinningVersion::getEnabled, false);
+            wrapper.set(BuilderTwinningVersion::getUpdateTime, localDateTime);
+            twinningVersionService.update(wrapper);
+        }
+        BuilderTwinningVersion twinningVersion = new BuilderTwinningVersion();
+        twinningVersion.setId(versionId);
+        twinningVersion.setTid(entity.getId());
+        twinningVersion.setVersion(versionId.substring(0, 7));
+        twinningVersion.setEnabled(true);
+        twinningVersion.setData(data);
+        twinningVersion.setCreateTime(localDateTime);
+        twinningVersion.setUpdateTime(localDateTime);
+        return twinningVersionService.save(twinningVersion);
     }
 
     @Override
@@ -77,7 +111,7 @@ public class BuilderTwinningServiceImpl extends ModelServiceImpl<BuilderTwinning
 
     @Override
     protected void doManager(BaseModelDefinition definition) {
-        // 缓存管理 TODO 此处已存在缓存需增加版本   孪生体模型版本递增，数字模型暂无版本概念
+        // 缓存管理 TODO 此处已存在缓存需增加版本   孪生体模型版本号变更，数字模型暂无版本概念
         twinningManager.add(definition);
     }
 

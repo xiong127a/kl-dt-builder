@@ -19,7 +19,7 @@ public class CrudTemplateUtils {
                 .outPutPath("D:\\sources2\\kl-dt-builder")
 //                .classComment("自定义模型中的属性定义表")
                 .packages("com.zb.kl.busi.builder")
-                .tablename("builder_aspect")
+                .tablename("builder_twinning_version")
                 .schema("kl_dt_builder")
                 .build();
 

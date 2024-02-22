@@ -18,6 +18,7 @@ import com.zb.kl.busi.builder.service.IExecutorService;
 import com.zb.kl.kldtcommons.metadata.AspectDefinition;
 import com.zb.kl.kldtcommons.metadata.PropertyBindingDefinition;
 import com.zb.kl.kldtcommons.metadata.TwinningDefinition;
+import com.zb.kl.util.DigitalTwinJsonUtil;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
@@ -54,6 +55,8 @@ public class ExecutorServiceImpl implements IExecutorService {
     private TwinningManager twinningManager;
     @Resource
     private AspectManager aspectManager;
+    @Resource
+    private DigitalTwinJsonUtil digitalTwinJsonUtil;
 
     @Value("${app.dolphin.username}")
     private String dolphinUsername;
@@ -217,6 +220,8 @@ public class ExecutorServiceImpl implements IExecutorService {
             }
             dtDefineObj.replace("aspect", aspectArr);
             dtDefineObj.replace("twin", twinningDefinition);
+            // MinIO传递
+            digitalTwinJsonUtil.uploadDigitalTwinDefine(id, dtDefineObj.toJSONString());
         }
         return null;
     }

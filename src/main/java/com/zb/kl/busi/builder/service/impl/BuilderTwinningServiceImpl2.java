@@ -65,7 +65,7 @@ public class BuilderTwinningServiceImpl2 extends ServiceImpl<BuilderTwinningMapp
             // --数据库存储--
             BuilderTwinning twinningEntity = new BuilderTwinning();
             twinningEntity.setId(definition.getId());
-            twinningEntity.setAbility(definition.getCentre());
+            twinningEntity.setCenter(definition.getCentre());
             twinningEntity.setOwner("");
             twinningEntity.setData(text);
             twinningEntity.setCreateTime(LocalDateTime.now());

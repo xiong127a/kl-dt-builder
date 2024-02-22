@@ -1,16 +1,10 @@
 package com.zb.kl.busi.builder.entity;
 
-import cn.afterturn.easypoi.excel.annotation.Excel;
-import cn.afterturn.easypoi.excel.annotation.ExcelIgnore;
-import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.annotation.TableField;
-import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
-import com.fasterxml.jackson.annotation.JsonIgnore;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
-import java.util.*;
 import java.io.Serializable;
 import java.time.LocalDateTime;
 
@@ -31,51 +25,59 @@ public class BuilderTwinning implements Serializable {
 
     /**
      * 主键id
-    */
-    
+     */
     @ApiModelProperty("主键id")
     @TableField("id")
     private String id;
 
     /**
+     * 父孪生体id
+     */
+    @ApiModelProperty("父孪生体id")
+    @TableField("parent_id")
+    private String parentId;
+
+    /**
+     * 所属能力中心
+     */
+    @ApiModelProperty("所属能力中心")
+    @TableField("center")
+    private String center;
+
+    /**
+     * 拥有人
+     */
+    @ApiModelProperty("拥有人")
+    @TableField("owner")
+    private String owner;
+
+    /**
+     * 版本id（版本表主键id）
+     */
+    @ApiModelProperty("版本id（版本表主键id）")
+    @TableField("version_id")
+    private String versionId;
+
+    /**
      * 创建时间
-    */
-    
+     */
     @ApiModelProperty("创建时间")
     @TableField("create_time")
     private LocalDateTime createTime;
 
     /**
      * 更新时间
-    */
-    
+     */
     @ApiModelProperty("更新时间")
     @TableField("update_time")
     private LocalDateTime updateTime;
 
     /**
-     * 拥有人
-    */
-    
-    @ApiModelProperty("拥有人")
-    @TableField("owner")
-    private String owner;
-
-    /**
      * 构建前孪生体数据
-    */
-    
+     */
     @ApiModelProperty("构建前孪生体数据")
     @TableField("data")
     private String data;
-
-    /**
-     * 所属能力中心
-    */
-    
-    @ApiModelProperty("所属能力中心")
-    @TableField("ability")
-    private String ability;
 
 
 }
