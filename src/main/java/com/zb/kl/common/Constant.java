@@ -12,4 +12,9 @@ public class Constant {
      */
     public static final String DOLPHIN_SESSION_ID = "Sessionid";
 
+    /**
+     * dolphin digital system param
+     */
+    public static final String DIGITAL_SYSTEM_PARAM = "digitalSystemParam";
+
 }

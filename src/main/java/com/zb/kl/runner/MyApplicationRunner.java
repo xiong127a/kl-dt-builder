@@ -51,8 +51,8 @@ public class MyApplicationRunner implements ApplicationRunner {
     private void runRegainModel() {
         int current = 0;
         int size = 100;
-        twinningService.regain(current, size, null, true);
-        aspectService.regain(current, size, null, true);
+//        twinningService.regain(current, size, null, true);
+//        aspectService.regain(current, size, null, true);
         log.info("-model regain completed!");
     }
 }
