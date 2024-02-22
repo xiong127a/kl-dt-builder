@@ -22,19 +22,15 @@ import com.zb.kl.util.DigitalTwinJsonUtil;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.boot.web.client.RestTemplateBuilder;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
-import org.springframework.util.LinkedMultiValueMap;
-import org.springframework.util.MultiValueMap;
 import org.springframework.util.ObjectUtils;
 import org.springframework.util.StringUtils;
 import org.springframework.web.client.RestTemplate;
 
 import javax.annotation.Resource;
-import java.util.List;
 
 /**
  * @author: guo hao
@@ -46,26 +42,18 @@ import java.util.List;
 @RequiredArgsConstructor
 public class ExecutorServiceImpl implements IExecutorService {
 
-    private final RestTemplateBuilder restTemplateBuilder;
+    private final DolphinLoginServiceImpl dolphinLoginService;
 
     private final RestTemplate restTemplate;
 
-    private final ObjectMapper objectMapper;
+    public final ObjectMapper objectMapper;
+
     @Resource
     private TwinningManager twinningManager;
     @Resource
     private AspectManager aspectManager;
     @Resource
     private DigitalTwinJsonUtil digitalTwinJsonUtil;
-
-    @Value("${app.dolphin.username}")
-    private String dolphinUsername;
-
-    @Value("${app.dolphin.password}")
-    private String dolphinPassword;
-
-    @Value("${app.http.dolphin-login-url}")
-    private String dolphinLoginUrl;
 
     @Value("${app.http.dolphin-release-process-url}")
     private String dolphinReleaseProcessUrl;
@@ -85,7 +73,7 @@ public class ExecutorServiceImpl implements IExecutorService {
 
         try {
             String sessionId;
-            if (!StringUtils.hasText(sessionId = this.dolphinLogin())) {
+            if (!StringUtils.hasText(sessionId = this.dolphinLoginService.dolphinLogin())) {
                 log.error("Failed to post dolphin-login!");
                 return APIResponse.failure();
             }
@@ -128,7 +116,7 @@ public class ExecutorServiceImpl implements IExecutorService {
 
         try {
             String sessionId;
-            if (!StringUtils.hasText(sessionId = this.dolphinLogin())) {
+            if (!StringUtils.hasText(sessionId = this.dolphinLoginService.dolphinLogin())) {
                 log.error("Failed to post dolphin-login!");
                 return APIResponse.failure();
             }
@@ -161,36 +149,6 @@ public class ExecutorServiceImpl implements IExecutorService {
         // todo 下线数字线程
 
         return APIResponse.success();
-    }
-
-    /**
-     * 多芬登录
-     */
-    private String dolphinLogin() {
-        try {
-            RestTemplate template = this.restTemplateBuilder.build();
-            template.getClientHttpRequestInitializers().add(request -> {
-                HttpHeaders headers = request.getHeaders();
-                headers.add(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_FORM_URLENCODED_VALUE);
-            });
-
-            MultiValueMap<String, String> params = new LinkedMultiValueMap<>();
-            params.add("userName", this.dolphinUsername);
-            params.add("userPassword", this.dolphinPassword);
-
-            APIResponse response = template.postForObject(this.dolphinLoginUrl, params, APIResponse.class);
-            if (ObjectUtils.isEmpty(response) || response.getFailed()) {
-                log.error("Failed to post dolphin-login!");
-                return null;
-            }
-
-            DolphinUserVo userVo = this.objectMapper.convertValue(response.getData(), new TypeReference<DolphinUserVo>() {});
-            return userVo.getSessionId();
-
-        } catch (Exception e) {
-            log.error("Failed to post dolphin-login", e);
-            return null;
-        }
     }
 
     private APIResponse<Object> doBuild(DigitalThreadDefinitionRequest request) {

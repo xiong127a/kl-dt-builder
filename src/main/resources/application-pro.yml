@@ -40,8 +40,10 @@ app:
     username: admin
     password: dolphinscheduler123
   http:
-    dolphin-login-url: http://localhost:12345/dolphinscheduler/login
-    dolphin-release-process-url: http://localhost:12345/dolphinscheduler/digitalThread/addDigitalThread
-    dolphin-start-process-url: http://localhost:12345/dolphinscheduler/digitalThread/onlineDigitalThread
-    dolphin-query-project-url: http://192.168.1.33:12345/dolphinscheduler/projects
-    dolphin-save-project-url: http://192.168.1.33:12345/dolphinscheduler/projects
+    dolphin-login-url: http://192.168.6.104:12345/dolphinscheduler/login
+    dolphin-release-process-url: http://192.168.6.104:12345/dolphinscheduler/digitalThread/addDigitalThread
+    dolphin-start-process-url: http://192.168.6.104:12345/dolphinscheduler/digitalThread/onlineDigitalThread
+    dolphin-digital-system-check-url: http://localhost:12345/dolphinscheduler/digitalSystem/checkDigitalSystem
+    dolphin-digital-system-test-connect-url: http://localhost:12345/dolphinscheduler/digitalSystem/testConnect
+    dolphin-query-project-url: http://192.168.6.104:12345/dolphinscheduler/projects
+    dolphin-save-project-url: http://192.168.6.104:12345/dolphinscheduler/projects

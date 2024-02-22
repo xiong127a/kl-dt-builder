@@ -1,0 +1,26 @@
+package com.zb.kl.busi.builder.service;
+
+import com.zb.kl.common.APIResponse;
+
+/**
+ * @author: guo hao
+ * @date: 2024/2/22 15:25
+ * @description: digital system service
+ */
+public interface IDigitalSystemService {
+
+    /**
+     * 校验数字系统
+     * @param dataSourceParam
+     * @return
+     */
+    APIResponse<Object> checkDigitalSystem(String dataSourceParam);
+
+    /**
+     * 测试连接
+     * @param dataSourceParam
+     * @return
+     */
+    APIResponse<Object> testConnect(String dataSourceParam);
+
+}
