@@ -66,10 +66,10 @@ public class ExecutorServiceImpl implements IExecutorService {
         log.info("enter ExecutorServiceImpl.releaseDigitalThread() request = {}", request);
 
         // todo 数字线程相关组件校验、构建
-        APIResponse<Object> buildResp = this.doBuild(request);
+        /*APIResponse<Object> buildResp = this.doBuild(request);
         if (buildResp != null) {
             return buildResp;
-        }
+        }*/
 
         try {
             String sessionId;
