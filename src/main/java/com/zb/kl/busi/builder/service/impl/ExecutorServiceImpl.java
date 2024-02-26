@@ -66,10 +66,10 @@ public class ExecutorServiceImpl implements IExecutorService {
         log.info("enter ExecutorServiceImpl.releaseDigitalThread() request = {}", request);
 
         // todo 数字线程相关组件校验、构建
-        /*APIResponse<Object> buildResp = this.doBuild(request);
+        APIResponse<Object> buildResp = this.doBuild(request);
         if (buildResp != null) {
             return buildResp;
-        }*/
+        }
 
         try {
             String sessionId;
@@ -176,7 +176,8 @@ public class ExecutorServiceImpl implements IExecutorService {
                 AspectDefinition aspectDefinition = (AspectDefinition) aspectManager.getAndBuildById(aspectId);
                 aspectArr.add(aspectDefinition);
             }
-            dtDefineObj.replace("aspect", aspectArr);
+//            dtDefineObj.replace("aspect", aspectArr);
+            dtDefineObj.put("aspect", aspectArr);
             dtDefineObj.replace("twin", twinningDefinition);
             // MinIO传递
             digitalTwinJsonUtil.uploadDigitalTwinDefine(id, dtDefineObj.toJSONString());

@@ -104,7 +104,7 @@ public abstract class ModelServiceImpl<M extends BaseMapper<T>, T> extends Servi
 
     @Override
     public void regain(int current, int size, List<T> notBuildList, boolean isSearch) {
-        /*if (notBuildList == null) {
+        if (notBuildList == null) {
             notBuildList = new ArrayList<>();
         }
         IPage<T> page = null;
@@ -142,7 +142,7 @@ public abstract class ModelServiceImpl<M extends BaseMapper<T>, T> extends Servi
             log.error("部分孪生体定义无法重新载入！");
             return;
         }
-        this.regain(++current, size, tempFailList, isSearch);*/
+        this.regain(++current, size, tempFailList, isSearch);
     }
 
 
