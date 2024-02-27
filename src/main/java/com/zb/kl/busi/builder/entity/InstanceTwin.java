@@ -56,6 +56,13 @@ public class InstanceTwin implements Serializable {
      * 孪生体id
     */
     @ApiModelProperty("孪生体id")
+    @TableField("ability_id")
+    private String abilityId;
+
+    /**
+     * 孪生体id
+    */
+    @ApiModelProperty("孪生体id")
     @TableField("twin_id")
     private String twinId;
 

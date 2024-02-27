@@ -39,6 +39,7 @@ public class InstanceTwinServiceImpl  extends ServiceImpl<InstanceTwinMapper, In
             twin = new InstanceTwin();
             twin.setId(instanceTwin.getId());
             twin.setCreateTime(LocalDateTime.now());
+            twin.setAbilityId(instanceTwin.getAbilityId());
             twin.setTwinId(instanceTwin.getTwinId());
             twin.setName(instanceTwin.getName());
             twin.setUpdateTime(LocalDateTime.now());
