@@ -174,6 +174,8 @@ public class ExecutorServiceImpl implements IExecutorService {
                     continue;
                 }
                 AspectDefinition aspectDefinition = (AspectDefinition) aspectManager.getAndBuildById(aspectId);
+                String s = JSONObject.toJSONString(aspectDefinition);
+                aspectDefinition = JSONObject.parseObject(s, AspectDefinition.class);
                 aspectArr.add(aspectDefinition);
             }
 //            dtDefineObj.replace("aspect", aspectArr);
