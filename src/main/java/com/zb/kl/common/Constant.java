@@ -13,6 +13,11 @@ public class Constant {
     public static final String DOLPHIN_SESSION_ID = "Sessionid";
 
     /**
+     * dolphin token
+     */
+    public static final String DOLPHIN_TOKEN = "token";
+
+    /**
      * dolphin digital system param
      */
     public static final String DIGITAL_SYSTEM_PARAM = "digitalSystemParam";

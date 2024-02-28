@@ -38,9 +38,10 @@ swagger-show: true
 api:
   dolphin-server: http://192.168.6.104:12345/dolphinscheduler
 app:
-  dolphin:
+  dolphin:   # 登录或 token 访问都可 建议 token
     username: admin
     password: dolphinscheduler123
+    token: 4a707fde9865025b85022c77d594b4e1
   http:
     dolphin-login-url: ${api.dolphin-server}/login
     dolphin-release-process-url: ${api.dolphin-server}/digitalThread/addDigitalThread

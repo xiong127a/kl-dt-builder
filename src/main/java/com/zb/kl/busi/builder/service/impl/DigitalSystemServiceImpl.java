@@ -6,16 +6,12 @@ import com.zb.kl.common.Constant;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
-import org.springframework.http.client.ClientHttpRequest;
-import org.springframework.http.client.ClientHttpRequestInitializer;
 import org.springframework.stereotype.Service;
 import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
 import org.springframework.util.ObjectUtils;
-import org.springframework.util.StringUtils;
 import org.springframework.web.client.RestTemplate;
 
 /**
@@ -28,8 +24,6 @@ import org.springframework.web.client.RestTemplate;
 @RequiredArgsConstructor
 public class DigitalSystemServiceImpl implements IDigitalSystemService {
 
-    private final DolphinLoginServiceImpl dolphinLoginService;
-
     private final RestTemplate restTemplate;
 
     @Value("${app.http.dolphin-digital-system-check-url}")
@@ -38,21 +32,19 @@ public class DigitalSystemServiceImpl implements IDigitalSystemService {
     @Value("${app.http.dolphin-digital-system-test-connect-url}")
     private String dolphinDigitalSystemTestConnectUrl;
 
+    @Value("${app.dolphin.token}")
+    private String dolphinToken;
+
     @Override
     public APIResponse<Object> checkDigitalSystem(String dataSourceParam) {
         log.info("enter DigitalSystemServiceImpl.checkDigitalSystem() params = {}", dataSourceParam);
 
         try {
-            String sessionId;
-            if (!StringUtils.hasText(sessionId = this.dolphinLoginService.dolphinLogin())) {
-                log.error("Failed to post dolphin-login!");
-                return APIResponse.failure();
-            }
 
             this.restTemplate.getClientHttpRequestInitializers().add(request -> {
                 HttpHeaders headers = request.getHeaders();
                 headers.setContentType(MediaType.APPLICATION_JSON);
-                headers.add(Constant.DOLPHIN_SESSION_ID, sessionId);
+                headers.add(Constant.DOLPHIN_TOKEN, this.dolphinToken);
             });
 
             MultiValueMap<String, Object> params = new LinkedMultiValueMap<>();
@@ -75,16 +67,11 @@ public class DigitalSystemServiceImpl implements IDigitalSystemService {
         log.info("enter DigitalSystemServiceImpl.testConnect() params = {}", dataSourceParam);
 
         try {
-            String sessionId;
-            if (!StringUtils.hasText(sessionId = this.dolphinLoginService.dolphinLogin())) {
-                log.error("Failed to post dolphin-login!");
-                return APIResponse.failure();
-            }
 
             this.restTemplate.getClientHttpRequestInitializers().add(request -> {
                 HttpHeaders headers = request.getHeaders();
                 headers.setContentType(MediaType.APPLICATION_JSON);
-                headers.add(Constant.DOLPHIN_SESSION_ID, sessionId);
+                headers.add(Constant.DOLPHIN_TOKEN, this.dolphinToken);
             });
 
             MultiValueMap<String, Object> params = new LinkedMultiValueMap<>();

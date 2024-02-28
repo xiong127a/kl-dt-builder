@@ -48,6 +48,9 @@ public class ProjectServiceImpl implements IProjectService {
     @Value("${app.dolphin.password}")
     private String password;
 
+    @Value("${app.dolphin.token}")
+    private String dolphinToken;
+
     @Value("${app.http.dolphin-ability-center-list-by-ids}")
     private String listAbilityCenterByIdsUrl;
 
@@ -58,8 +61,7 @@ public class ProjectServiceImpl implements IProjectService {
      */
     private Httpclient httpclient() {
         Map<String, String> token = new HashMap<>();
-        String sessionId = login();
-        token.put("Cookie", "sessionId=" + sessionId);
+        token.put("token", this.dolphinToken);
         return new Httpclient(token);
     }
 

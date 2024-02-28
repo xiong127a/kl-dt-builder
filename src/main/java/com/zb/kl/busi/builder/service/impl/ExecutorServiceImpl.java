@@ -61,6 +61,9 @@ public class ExecutorServiceImpl implements IExecutorService {
     @Value("${app.http.dolphin-start-process-url}")
     private String dolphinStartProcessUrl;
 
+    @Value("${app.dolphin.token}")
+    private String dolphinToken;
+
     @Override
     public APIResponse<Object> releaseDigitalThread(DigitalThreadDefinitionRequest request) {
         log.info("enter ExecutorServiceImpl.releaseDigitalThread() request = {}", request);
@@ -72,11 +75,6 @@ public class ExecutorServiceImpl implements IExecutorService {
         }
 
         try {
-            String sessionId;
-            if (!StringUtils.hasText(sessionId = this.dolphinLoginService.dolphinLogin())) {
-                log.error("Failed to post dolphin-login!");
-                return APIResponse.failure();
-            }
 
             String body = this.objectMapper.writeValueAsString(request);
 
@@ -84,7 +82,7 @@ public class ExecutorServiceImpl implements IExecutorService {
 
             HttpHeaders headers = new HttpHeaders();
             headers.setContentType(MediaType.APPLICATION_JSON);
-            headers.add(Constant.DOLPHIN_SESSION_ID, sessionId);
+            headers.add(Constant.DOLPHIN_TOKEN, this.dolphinToken);
             HttpEntity<String> requestEntity = new HttpEntity<>(body, headers);
 
             APIResponse response = restTemplate.postForObject(this.dolphinReleaseProcessUrl, requestEntity, APIResponse.class);
@@ -115,11 +113,6 @@ public class ExecutorServiceImpl implements IExecutorService {
         // todo 校验数字线程中设计孪生体是否已发布 且设计服务存在且可用
 
         try {
-            String sessionId;
-            if (!StringUtils.hasText(sessionId = this.dolphinLoginService.dolphinLogin())) {
-                log.error("Failed to post dolphin-login!");
-                return APIResponse.failure();
-            }
 
             String body = this.objectMapper.writeValueAsString(request);
 
@@ -127,7 +120,7 @@ public class ExecutorServiceImpl implements IExecutorService {
 
             HttpHeaders headers = new HttpHeaders();
             headers.setContentType(MediaType.APPLICATION_JSON);
-            headers.add(Constant.DOLPHIN_SESSION_ID, sessionId);
+            headers.add(Constant.DOLPHIN_TOKEN, this.dolphinToken);
             HttpEntity<String> requestEntity = new HttpEntity<>(body, headers);
 
             APIResponse response = restTemplate.postForObject(this.dolphinStartProcessUrl, requestEntity, APIResponse.class);
