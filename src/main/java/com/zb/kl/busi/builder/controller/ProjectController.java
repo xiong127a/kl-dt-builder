@@ -12,11 +12,9 @@ import io.swagger.annotations.ApiOperation;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.Set;
 
 /**
  * @author: gxc
@@ -48,5 +46,13 @@ public class ProjectController {
         APIResponse<PageInfo<ProjectVo>> response = APIResponse.success(projectService.findProjectPage(projectVo));
         log.info("ProjectController.findProjectPage:查询项目列表的请求参数为:{}", JSONObject.toJSONString(response));
         return response;
+    }
+
+    @ApiOperation(value = "根据能力中心 ids 获取能力中心简介列表")
+    @PostMapping("/listAbilityCenterByIds")
+    public APIResponse<Object> listAbilityCenterByIds(@RequestBody Set<Integer> ids) {
+        log.info("enter ProjectController.listAbilityCenterByIds()");
+
+        return APIResponse.success(this.projectService.listAbilityCenterByIds(ids));
     }
 }

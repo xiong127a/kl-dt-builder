@@ -35,18 +35,21 @@ spring:
 swagger-show: true
 
 # app config
+api:
+  dolphin-server: http://192.168.6.104:12345/dolphinscheduler
 app:
   dolphin:
     username: admin
     password: dolphinscheduler123
   http:
-    dolphin-login-url: http://192.168.6.104:12345/dolphinscheduler/login
-    dolphin-release-process-url: http://192.168.6.104:12345/dolphinscheduler/digitalThread/addDigitalThread
-    dolphin-start-process-url: http://192.168.6.104:12345/dolphinscheduler/digitalThread/onlineDigitalThread
-    dolphin-digital-system-check-url: http://localhost:12345/dolphinscheduler/digitalSystem/checkDigitalSystem
-    dolphin-digital-system-test-connect-url: http://localhost:12345/dolphinscheduler/digitalSystem/testConnect
-    dolphin-query-project-url: http://192.168.6.104:12345/dolphinscheduler/projects
-    dolphin-save-project-url: http://192.168.6.104:12345/dolphinscheduler/projects
+    dolphin-login-url: ${api.dolphin-server}/login
+    dolphin-release-process-url: ${api.dolphin-server}/digitalThread/addDigitalThread
+    dolphin-start-process-url: ${api.dolphin-server}/digitalThread/onlineDigitalThread
+    dolphin-digital-system-check-url: ${api.dolphin-server}/digitalSystem/checkDigitalSystem
+    dolphin-digital-system-test-connect-url: ${api.dolphin-server}/digitalSystem/testConnect
+    dolphin-ability-center-list-by-ids: ${api.dolphin-server}/twinAbilityCenter/listAbilityCenterByIds
+    dolphin-query-project-url: ${api.dolphin-server}/projects
+    dolphin-save-project-url: ${api.dolphin-server}/projects
 
 minio:
   endpoint: http://192.168.5.224 # http://192.168.1.44

@@ -9,6 +9,7 @@ import com.zb.kl.busi.builder.service.IProjectService;
 import com.zb.kl.busi.builder.vo.ProjectVo;
 import com.zb.kl.busi.builder.vo.QueryProjectVo;
 import com.zb.kl.busi.builder.vo.SaveProjectVo;
+import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.PageInfo;
 import com.zb.util.ObjectValue.GetDataByObjectUtill;
 import com.zb.util.http.Httpclient;
@@ -21,6 +22,7 @@ import org.springframework.stereotype.Service;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 
 /**
@@ -45,6 +47,9 @@ public class ProjectServiceImpl implements IProjectService {
     private String userName;
     @Value("${app.dolphin.password}")
     private String password;
+
+    @Value("${app.http.dolphin-ability-center-list-by-ids}")
+    private String listAbilityCenterByIdsUrl;
 
     /**
      * 调用外部接口
@@ -117,6 +122,33 @@ public class ProjectServiceImpl implements IProjectService {
             }
         }
 
+    }
+
+    @Override
+    public Object listAbilityCenterByIds(Set<Integer> ids) {
+        log.info("enter ProjectServiceImpl.listAbilityCenterByIds() ids = {}", ids);
+
+        Map<String, Object> params = new HashMap<>();
+        params.put("ids", ids);
+
+        Httpclient httpclient = httpclient();
+
+        String result = httpclient.postForm(this.listAbilityCenterByIdsUrl, params);
+        if (!org.springframework.util.StringUtils.hasText(result)) {
+            return null;
+        }
+
+        APIResponse<Object> response;
+        try {
+            response = this.objectMapper.readValue(result, new TypeReference<APIResponse<Object>>() {});
+            if (ObjectUtil.isEmpty(response) || !response.getSuccess()) {
+                throw new RuntimeException("Failed to post dolphin-twinAbilityCenter-listAbilityCenterByIds!");
+            }
+
+            return response.getData();
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
     }
 
     /**

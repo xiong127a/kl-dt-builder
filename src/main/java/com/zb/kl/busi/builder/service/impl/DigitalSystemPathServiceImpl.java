@@ -5,7 +5,7 @@ import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.zb.kl.busi.builder.entity.DigitalSystemPathEntity;
 import com.zb.kl.busi.builder.mapper.DigitalSystemPathMapper;
 import com.zb.kl.busi.builder.service.IDigitalSystemPathService;
-import com.zb.kl.kldtcommons.digital_system.DigitalSystemData;
+import com.zb.kl.kldtcommons.digital_system.definition.DigitalSystemData;
 import com.zb.kl.kldtcommons.digital_system.resolver.DigitalSystemResolver;
 import com.zb.kl.kldtcommons.digital_system.resolver.Resolver;
 import lombok.RequiredArgsConstructor;

@@ -6,6 +6,10 @@ import com.zb.kl.busi.builder.vo.QueryProjectVo;
 import com.zb.kl.busi.builder.vo.SaveProjectVo;
 import com.zb.kl.common.PageInfo;
 
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
 /**
  * @author: gxc
  * @date: 2024/1/30 17:29
@@ -25,4 +29,11 @@ public interface IProjectService {
      * @param projectVo 保存项目对象
      */
     void saveProject(SaveProjectVo projectVo);
+
+    /**
+     * 根据 ids 获取能力中心简介列表
+     * @param ids
+     * @return
+     */
+    Object listAbilityCenterByIds(Set<Integer> ids);
 }
