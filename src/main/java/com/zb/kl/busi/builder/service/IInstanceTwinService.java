@@ -2,6 +2,7 @@ package com.zb.kl.busi.builder.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.zb.kl.busi.builder.entity.InstanceTwin;
+import com.zb.kl.busi.builder.vo.InstanceTwinCountVo;
 import com.zb.kl.common.PageInfo;
 
 /**
@@ -31,4 +32,11 @@ public interface IInstanceTwinService extends IService<InstanceTwin> {
      * @param instanceTwin 孪生体实体
      */
     void saveInstanceTwin(InstanceTwin instanceTwin);
+
+    /**
+     * 孪生体数量请求参数
+     * @param instanceTwinCountVo 孪生体数量请求参数
+     * @return 孪生体实体数量
+     */
+    Long instanceTwinCount(InstanceTwinCountVo instanceTwinCountVo);
 }

@@ -7,12 +7,16 @@ import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.zb.kl.busi.builder.entity.InstanceTwin;
 import com.zb.kl.busi.builder.mapper.InstanceTwinMapper;
 import com.zb.kl.busi.builder.service.IInstanceTwinService;
+import com.zb.kl.busi.builder.vo.InstanceTwinCountVo;
 import com.zb.kl.common.PageInfo;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
+import java.util.Arrays;
+import java.util.List;
 import java.util.Objects;
+import java.util.stream.Collectors;
 
 @Service
 public class InstanceTwinServiceImpl  extends ServiceImpl<InstanceTwinMapper, InstanceTwin> implements IInstanceTwinService {
@@ -51,5 +55,16 @@ public class InstanceTwinServiceImpl  extends ServiceImpl<InstanceTwinMapper, In
             twin.setVersion(instanceTwin.getVersion());
             this.updateById(twin);
         }
+    }
+
+    @Override
+    public Long instanceTwinCount(InstanceTwinCountVo instanceTwinCountVo){
+        LambdaQueryWrapper<InstanceTwin> wrapper = new LambdaQueryWrapper<>();
+        if(Objects.nonNull(instanceTwinCountVo) && StringUtils.isNotEmpty(instanceTwinCountVo.getTwinIds())){
+            String twinIds = instanceTwinCountVo.getTwinIds();
+            List<String> twinIdList = Arrays.stream(twinIds.split(",")).collect(Collectors.toList());
+            wrapper.in(InstanceTwin::getTwinId, twinIdList);
+        }
+        return this.count(wrapper);
     }
 }

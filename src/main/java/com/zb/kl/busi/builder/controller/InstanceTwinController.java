@@ -3,6 +3,7 @@ package com.zb.kl.busi.builder.controller;
 import com.alibaba.fastjson.JSONObject;
 import com.zb.kl.busi.builder.entity.InstanceTwin;
 import com.zb.kl.busi.builder.service.IInstanceTwinService;
+import com.zb.kl.busi.builder.vo.InstanceTwinCountVo;
 import com.zb.kl.busi.builder.vo.SaveProjectVo;
 import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.PageInfo;
@@ -52,5 +53,14 @@ public class InstanceTwinController {
         log.info("InstanceTwinController.saveInstanceTwin:查询孪生体实体列表请求参数:{}",  JSONObject.toJSONString(instanceTwin));
         instanceTwinService.saveInstanceTwin(instanceTwin);
         return APIResponse.success("保存孪生体成功");
+    }
+
+    @ApiOperation(value = "查询孪生体实体数量",notes = "查询列表")
+    @PostMapping(value = "/instanceTwinCount")
+    public APIResponse<Long> instanceTwinCount(@RequestBody InstanceTwinCountVo instanceTwinCountVo){
+        log.info("InstanceTwinController.instanceTwinCount:查询孪生体实体数量请求参数:{}",  JSONObject.toJSONString(instanceTwinCountVo));
+        APIResponse<Long> response = APIResponse.success(instanceTwinService.instanceTwinCount(instanceTwinCountVo));
+        log.info("InstanceTwinController.instanceTwinCount:查询孪生体实体数量响应参数:{}", JSONObject.toJSONString(response));
+        return response;
     }
 }
