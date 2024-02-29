@@ -34,6 +34,11 @@ public class BuilderAspectServiceImpl extends ModelServiceImpl<BuilderAspectMapp
     private AspectManager aspectManager;
 
     @Override
+    protected Class<?> getDefinitionClass() {
+        return AspectDefinition.class;
+    }
+
+    @Override
     protected BaseModelDefinition toDefinitionObject(String text) {
         return AspectDefinition.from(text);
     }
@@ -52,7 +57,7 @@ public class BuilderAspectServiceImpl extends ModelServiceImpl<BuilderAspectMapp
         entity.setData(JSONObject.toJSONString(currDefinition));
         entity.setCreateTime(LocalDateTime.now());
         entity.setUpdateTime(LocalDateTime.now());
-        return this.save(entity);
+        return this.saveOrUpdate(entity);
     }
 
     @Override

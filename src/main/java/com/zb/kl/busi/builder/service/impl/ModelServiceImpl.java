@@ -13,7 +13,9 @@ import com.zb.kl.common.APIResponse;
 import com.zb.kl.kldtcommons.metadata.AspectDefinition;
 import com.zb.kl.kldtcommons.metadata.BaseModelDefinition;
 import com.zb.kl.kldtcommons.metadata.TwinningDefinition;
-import com.zb.kl.kldtcommons.types.ModelType;
+import com.zb.kl.kldtcommons.utils.ValidUtil;
+import com.zb.kl.kldtcommons.utils.response.R;
+import com.zb.kl.kldtcommons.utils.response.RC;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
@@ -39,14 +41,18 @@ public abstract class ModelServiceImpl<M extends BaseMapper<T>, T> extends Servi
         3.构建
         4.缓存
          */
+        JSONObject jsonObject;
         try {
-            JSONObject jsonObject = JSONObject.parseObject(text);
-            String modelTypeStr = jsonObject.getString("modelType");
-            ModelType.valueOf(modelTypeStr);
+            jsonObject = JSONObject.parseObject(text);
         } catch (IllegalArgumentException e) {
             return APIResponse.failure(1, "Illegal model type!");
         } catch (Exception e) {
             return APIResponse.failure(1, "Illegal model definition!");
+        }
+        // 校验
+        R<Object> resp = ValidUtil.valid(getDefinitionClass(), jsonObject, null);
+        if (!RC.SUCCESS.getCode().equals(resp.getCode())) {
+            return APIResponse.failure(1, resp.getMsg());
         }
         // 模型定义转换
         BaseModelDefinition definition = this.toDefinitionObject(text);
@@ -63,6 +69,8 @@ public abstract class ModelServiceImpl<M extends BaseMapper<T>, T> extends Servi
         this.doManager(definition);
         return APIResponse.success(result);
     }
+
+    protected abstract Class<?> getDefinitionClass();
 
     /**
      * JSON模型定义转换成模型定义对象
