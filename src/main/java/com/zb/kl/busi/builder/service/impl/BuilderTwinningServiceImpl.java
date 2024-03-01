@@ -50,6 +50,11 @@ public class BuilderTwinningServiceImpl extends ModelServiceImpl<BuilderTwinning
     private IBuilderTwinningVersionService twinningVersionService;
 
     @Override
+    protected Class<?> getDefinitionClass() {
+        return TwinningDefinition.class;
+    }
+
+    @Override
     protected BaseModelDefinition toDefinitionObject(String text) {
         return TwinningDefinition.from(text);
     }
