@@ -11,6 +11,7 @@ import com.zb.kl.busi.builder.vo.QueryProjectVo;
 import com.zb.kl.busi.builder.vo.SaveProjectVo;
 import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.PageInfo;
+import com.zb.kl.exception.GlobalException;
 import com.zb.util.ObjectValue.GetDataByObjectUtill;
 import com.zb.util.http.Httpclient;
 import lombok.extern.slf4j.Slf4j;
@@ -98,7 +99,7 @@ public class ProjectServiceImpl implements IProjectService {
             String invokeResCode = GetDataByObjectUtill.getStringToObject(responseJson, "code");
             if (ObjectUtil.isEmpty(responseJson) || !"0".equals(invokeResCode)) {
                 log.error("调用接口失败!响应码为:{},错误原因为:{}", invokeResCode, invokeResMsg);
-                throw new RuntimeException("分页查询项目列表失败"+result);
+                throw new GlobalException("分页查询项目列表失败"+result);
             }
             return GetDataByObjectUtill.getStringToObject(responseJson, "data");
         }
@@ -120,7 +121,7 @@ public class ProjectServiceImpl implements IProjectService {
             String invokeResCode = GetDataByObjectUtill.getStringToObject(responseJson, "code");
             if (ObjectUtil.isEmpty(responseJson) || !"0".equals(invokeResCode)) {
                 log.error("调用接口失败!响应码为:{},错误原因为:{}", invokeResCode, invokeResMsg);
-                throw new RuntimeException("保存失败");
+                throw new GlobalException(invokeResMsg);
             }
         }
 
@@ -144,41 +145,12 @@ public class ProjectServiceImpl implements IProjectService {
         try {
             response = this.objectMapper.readValue(result, new TypeReference<APIResponse<Object>>() {});
             if (ObjectUtil.isEmpty(response) || !response.getSuccess()) {
-                throw new RuntimeException("Failed to post dolphin-twinAbilityCenter-listAbilityCenterByIds!");
+                throw new GlobalException("Failed to post dolphin-twinAbilityCenter-listAbilityCenterByIds!");
             }
 
             return response.getData();
         } catch (Exception e) {
-            throw new RuntimeException(e);
+            throw new GlobalException(e);
         }
-    }
-
-    /**
-     * 登录接口
-     */
-    private String login() {
-        String sessionId = null;
-        try {
-            Map<String, Object> map = new HashMap<>();
-            map.put("userName", userName);
-            map.put("userPassword", password);
-            Httpclient httpclient = new Httpclient();
-            String result = httpclient.postForm(loginUrl, map);
-            if (StrUtil.isNotBlank(result)) {
-                JSONObject responseJson = JSONObject.parseObject(result);
-
-                String invokeResMsg = GetDataByObjectUtill.getStringToObject(responseJson, "msg");
-                String invokeResCode = GetDataByObjectUtill.getStringToObject(responseJson, "code");
-                if (ObjectUtil.isEmpty(responseJson) || !"0".equals(invokeResCode)) {
-                    log.error("调用接口失败!响应码为:{},错误原因为:{}", invokeResCode, invokeResMsg);
-                    throw new RuntimeException("登录异常");
-                } else {
-                    sessionId = responseJson.getJSONObject("data").getString("sessionId");
-                }
-            }
-        } catch (Exception e) {
-            log.error("登录失败，失败原因为:{}", e.getMessage(), e);
-        }
-        return sessionId;
     }
 }

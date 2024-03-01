@@ -48,6 +48,14 @@ public class ProjectController {
         return response;
     }
 
+    @ApiOperation(value = "删除项目",notes = "删除项目")
+    @GetMapping(value = "/removeProjectPage")
+    public APIResponse<Void> removeProjectPage(QueryProjectVo projectVo){
+        log.info("ProjectController.findProjectPage:查询项目列表的请求参数为:{}", JSONObject.toJSONString(projectVo));
+        APIResponse<PageInfo<ProjectVo>> response = APIResponse.success(projectService.findProjectPage(projectVo));
+        return APIResponse.success();
+    }
+
     @ApiOperation(value = "根据能力中心 ids 获取能力中心简介列表")
     @PostMapping("/listAbilityCenterByIds")
     public APIResponse<Object> listAbilityCenterByIds(@RequestBody Set<Integer> ids) {
