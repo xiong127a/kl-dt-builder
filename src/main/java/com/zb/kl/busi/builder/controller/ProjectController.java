@@ -58,7 +58,7 @@ public class ProjectController {
 
     @ApiOperation(value = "根据能力中心 ids 获取能力中心简介列表")
     @PostMapping("/listAbilityCenterByIds")
-    public APIResponse<Object> listAbilityCenterByIds(@RequestBody Set<Integer> ids) {
+    public APIResponse<Object> listAbilityCenterByIds(@RequestBody Set<Long> ids) {
         log.info("enter ProjectController.listAbilityCenterByIds()");
 
         return APIResponse.success(this.projectService.listAbilityCenterByIds(ids));

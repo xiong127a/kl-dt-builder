@@ -46,6 +46,7 @@ app:
     dolphin-login-url: ${api.dolphin-server}/login
     dolphin-release-process-url: ${api.dolphin-server}/digitalThread/addDigitalThread
     dolphin-start-process-url: ${api.dolphin-server}/digitalThread/onlineDigitalThread
+    dolphin-stop-process-url: ${api.dolphin-server}/digitalThread/offlineDigitalThread
     dolphin-digital-system-check-url: ${api.dolphin-server}/digitalSystem/checkDigitalSystem
     dolphin-digital-system-test-connect-url: ${api.dolphin-server}/digitalSystem/testConnect
     dolphin-ability-center-list-by-ids: ${api.dolphin-server}/twinAbilityCenter/listAbilityCenterByIds

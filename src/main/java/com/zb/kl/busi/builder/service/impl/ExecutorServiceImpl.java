@@ -61,6 +61,9 @@ public class ExecutorServiceImpl implements IExecutorService {
     @Value("${app.http.dolphin-start-process-url}")
     private String dolphinStartProcessUrl;
 
+    @Value("${app.http.dolphin-stop-process-url}")
+    private String dolphinStopProcessUrl;
+
     @Value("${app.dolphin.token}")
     private String dolphinToken;
 
@@ -76,21 +79,8 @@ public class ExecutorServiceImpl implements IExecutorService {
 
         try {
 
-            String body = this.objectMapper.writeValueAsString(request);
+            return this.process(this.dolphinReleaseProcessUrl, request);
 
-            log.info("The post request is {}", body);
-
-            HttpHeaders headers = new HttpHeaders();
-            headers.setContentType(MediaType.APPLICATION_JSON);
-            headers.add(Constant.DOLPHIN_TOKEN, this.dolphinToken);
-            HttpEntity<String> requestEntity = new HttpEntity<>(body, headers);
-
-            APIResponse response = restTemplate.postForObject(this.dolphinReleaseProcessUrl, requestEntity, APIResponse.class);
-            if (ObjectUtils.isEmpty(response) || response.getFailed()) {
-                return APIResponse.failure();
-            }
-
-            return APIResponse.success();
         } catch (Exception e) {
             log.error("Failed to post dolphin-release-process!", e);
             return APIResponse.failure();
@@ -114,21 +104,8 @@ public class ExecutorServiceImpl implements IExecutorService {
 
         try {
 
-            String body = this.objectMapper.writeValueAsString(request);
+            return this.process(this.dolphinStartProcessUrl, request);
 
-            log.info("The post request is {}", body);
-
-            HttpHeaders headers = new HttpHeaders();
-            headers.setContentType(MediaType.APPLICATION_JSON);
-            headers.add(Constant.DOLPHIN_TOKEN, this.dolphinToken);
-            HttpEntity<String> requestEntity = new HttpEntity<>(body, headers);
-
-            APIResponse response = restTemplate.postForObject(this.dolphinStartProcessUrl, requestEntity, APIResponse.class);
-            if (ObjectUtils.isEmpty(response) || response.getFailed()) {
-                return APIResponse.failure();
-            }
-
-            return APIResponse.success();
         } catch (Exception e) {
             log.error("Failed to post dolphin-start-process!", e);
             return APIResponse.failure();
@@ -139,7 +116,37 @@ public class ExecutorServiceImpl implements IExecutorService {
     public APIResponse<Object> offlineDigitalThread(DigitalThreadRequest request) {
         log.info("enter ExecutorServiceImpl.offlineDigitalThread() request = {} ", request);
 
-        // todo 下线数字线程
+        try {
+
+            return this.process(this.dolphinStopProcessUrl, request);
+
+        } catch (Exception e) {
+            log.error("Failed to post dolphin-stop-process!", e);
+            return APIResponse.failure();
+        }
+    }
+
+    /**
+     * 发送请求
+     * @param url
+     * @param request
+     * @return
+     * @throws Exception
+     */
+    public APIResponse<Object> process(String url, DigitalThreadRequest request) throws Exception {
+        String body = this.objectMapper.writeValueAsString(request);
+
+        log.info("The post request is {}", body);
+
+        HttpHeaders headers = new HttpHeaders();
+        headers.setContentType(MediaType.APPLICATION_JSON);
+        headers.add(Constant.DOLPHIN_TOKEN, this.dolphinToken);
+        HttpEntity<String> requestEntity = new HttpEntity<>(body, headers);
+
+        APIResponse response = restTemplate.postForObject(url, requestEntity, APIResponse.class);
+        if (ObjectUtils.isEmpty(response) || response.getFailed()) {
+            return APIResponse.failure();
+        }
 
         return APIResponse.success();
     }

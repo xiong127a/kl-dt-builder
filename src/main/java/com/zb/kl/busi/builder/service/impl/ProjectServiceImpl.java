@@ -128,7 +128,7 @@ public class ProjectServiceImpl implements IProjectService {
     }
 
     @Override
-    public Object listAbilityCenterByIds(Set<Integer> ids) {
+    public Object listAbilityCenterByIds(Set<Long> ids) {
         log.info("enter ProjectServiceImpl.listAbilityCenterByIds() ids = {}", ids);
 
         Map<String, Object> params = new HashMap<>();
