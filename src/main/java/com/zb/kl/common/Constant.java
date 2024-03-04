@@ -22,4 +22,9 @@ public class Constant {
      */
     public static final String DIGITAL_SYSTEM_PARAM = "digitalSystemParam";
 
+    /**
+     * dolphin digital system param name
+     */
+    public static final String DIGITAL_SYSTEM_PARAM_NAME = "name";
+
 }

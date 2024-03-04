@@ -41,4 +41,12 @@ public class DigitalSystemController {
         return this.digitalSystemService.testConnect(digitalSystemParam);
     }
 
+    @ApiOperation(value = "数字系统列表")
+    @PostMapping("/listDataSource")
+    public APIResponse<Object> listDataSource(@RequestParam("name") String name) {
+        log.info("enter DigitalSystemController.listDataSource()");
+
+        return this.digitalSystemService.listDataSource(name);
+    }
+
 }

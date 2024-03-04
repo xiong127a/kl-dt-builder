@@ -23,4 +23,11 @@ public interface IDigitalSystemService {
      */
     APIResponse<Object> testConnect(String dataSourceParam);
 
+    /**
+     * 数字系统列表
+     * @param name 名称
+     * @return 数字系统列表
+     */
+    APIResponse<Object> listDataSource(String name);
+
 }
