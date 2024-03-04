@@ -35,5 +35,5 @@ public interface IProjectService {
      * @param ids
      * @return
      */
-    Object listAbilityCenterByIds(Set<Integer> ids);
+    Object listAbilityCenterByIds(Set<Long> ids);
 }
