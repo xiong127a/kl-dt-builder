@@ -32,6 +32,18 @@ public abstract class BuilderManager {
         return idDefinitionCache.values();
     }
 
+    public Map<String, BaseModelDefinition> getIdDefinitionCache() {
+        return idDefinitionCache;
+    }
+
+    public Map<String, String> getName2IdCache() {
+        return name2IdCache;
+    }
+
+    public Map<String, String> getId2NameCache() {
+        return id2NameCache;
+    }
+
     /**
      * 添加模型到缓存
      * @param definition 模型定义
