@@ -33,6 +33,6 @@ public class StatController {
     @ApiOperation(value = "统计", notes = "统计孪生体在线运行数量、在线服务运行数量")
     @PostMapping(value = "/stat")
     public APIResponse<Object> stat(@RequestBody AbilityCenterStatisticsRequestParam param) {
-        return APIResponse.success(statService.stat(param.getName(), StrUtil.isEmpty(param.getTwinIds()) ? null : Arrays.asList(param.getTwinIds().split(","))));
+        return APIResponse.success(statService.stat(param.getName(), param.getArrangeTwinIds()));
     }
 }

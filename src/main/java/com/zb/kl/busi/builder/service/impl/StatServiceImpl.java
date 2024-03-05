@@ -62,6 +62,11 @@ public class StatServiceImpl implements IStatService {
                     countTwinningService += def.getServices().size();
                 }
             }
+        } else {
+            for (BaseModelDefinition def : twinningManager.values()) {
+                countTwinning++;
+                countTwinningService += def.getServices().size();
+            }
         }
         retObj.put("onlineRunCount", countTwinning);
         retObj.put("onlineServiceCount", countTwinningService);
