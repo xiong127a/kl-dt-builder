@@ -24,7 +24,7 @@ public class InstanceTwinServiceImpl  extends ServiceImpl<InstanceTwinMapper, In
     @Override
     public PageInfo<InstanceTwin> findPage(Integer pageNo, Integer pageSize, String twinId, String name){
         LambdaQueryWrapper<InstanceTwin> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(InstanceTwin::getTwinId, twinId);
+        wrapper.eq(InstanceTwin::getArrangeTwinId, twinId);
         if(StringUtils.isNotEmpty(name)){
             wrapper.like(InstanceTwin::getName, name);
         }
@@ -44,7 +44,7 @@ public class InstanceTwinServiceImpl  extends ServiceImpl<InstanceTwinMapper, In
             twin.setId(instanceTwin.getId());
             twin.setCreateTime(LocalDateTime.now());
             twin.setAbilityId(instanceTwin.getAbilityId());
-            twin.setTwinId(instanceTwin.getTwinId());
+            twin.setArrangeTwinId(instanceTwin.getArrangeTwinId());
             twin.setName(instanceTwin.getName());
             twin.setUpdateTime(LocalDateTime.now());
             twin.setVersion(instanceTwin.getVersion());
@@ -63,7 +63,7 @@ public class InstanceTwinServiceImpl  extends ServiceImpl<InstanceTwinMapper, In
         if(Objects.nonNull(instanceTwinCountVo) && StringUtils.isNotEmpty(instanceTwinCountVo.getTwinIds())){
             String twinIds = instanceTwinCountVo.getTwinIds();
             List<String> twinIdList = Arrays.stream(twinIds.split(",")).collect(Collectors.toList());
-            wrapper.in(InstanceTwin::getTwinId, twinIdList);
+            wrapper.in(InstanceTwin::getArrangeTwinId, twinIdList);
         }
         return this.count(wrapper);
     }

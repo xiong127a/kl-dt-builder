@@ -17,6 +17,6 @@ import lombok.Data;
 @Data
 public class InstanceTwinCountVo {
 
-    @ApiModelProperty("孪生体id")
+    @ApiModelProperty("编排孪生体id")
     private String twinIds;
 }

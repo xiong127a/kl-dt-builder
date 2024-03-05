@@ -60,11 +60,11 @@ public class InstanceTwin implements Serializable {
     private String abilityId;
 
     /**
-     * 孪生体id
+     * 孪生体编排id
     */
-    @ApiModelProperty("孪生体id")
-    @TableField("twin_id")
-    private String twinId;
+    @ApiModelProperty("孪生体编排id")
+    @TableField("arrange_twin_id")
+    private String arrangeTwinId;
 
     /**
      * 版本
