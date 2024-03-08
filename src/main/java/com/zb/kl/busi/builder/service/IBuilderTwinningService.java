@@ -3,7 +3,6 @@ package com.zb.kl.busi.builder.service;
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.zb.kl.busi.builder.entity.BuilderTwinning;
 import com.zb.kl.common.APIResponse;
-import com.zb.kl.kldtcommons.types.ModelType;
 
 
 /**
@@ -16,4 +15,10 @@ import com.zb.kl.kldtcommons.types.ModelType;
  */
 public interface IBuilderTwinningService extends IService<BuilderTwinning> {
 
+    /**
+     * 孪生体服务测试发布
+     * @param text 变生体模型定义和参数Json
+     * @return 是否发布成功
+     */
+    APIResponse<Object> releaseTest(String text);
 }

@@ -38,6 +38,15 @@ public class BuilderTwinningController {
         return twinningService.release(text);
     }
 
+    @ApiOperation(value = "发布测试", notes = "发布测试（孪生体模型）")
+    @ApiImplicitParams(value = {
+            @ApiImplicitParam(paramType = "query", name = "text", value = "模型定义和参数", required = true, dataType = "String")
+    })
+    @PostMapping(value = "/releaseTest")
+    public APIResponse<Object> releaseTest(@RequestBody String text) {
+        return twinningService.releaseTest(text);
+    }
+
     @ApiOperation(value = "内置孪生体列表", notes = "内置孪生体列表")
     @GetMapping(value = "/listBuiltinModels")
     public APIResponse<Object> listBuiltinModels() {

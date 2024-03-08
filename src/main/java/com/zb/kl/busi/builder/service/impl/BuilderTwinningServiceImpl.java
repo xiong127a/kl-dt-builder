@@ -2,30 +2,34 @@ package com.zb.kl.busi.builder.service.impl;
 
 import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.StrUtil;
+import com.alibaba.fastjson.JSON;
+import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
-import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.zb.kl.busi.builder.entity.BuilderTwinning;
 import com.zb.kl.busi.builder.entity.BuilderTwinningVersion;
+import com.zb.kl.busi.builder.manager.AspectManager;
 import com.zb.kl.busi.builder.manager.TwinningManager;
 import com.zb.kl.busi.builder.mapper.BuilderTwinningMapper;
 import com.zb.kl.busi.builder.service.IBuilderTwinningService;
 import com.zb.kl.busi.builder.service.IBuilderTwinningVersionService;
 import com.zb.kl.common.APIResponse;
+import com.zb.kl.common.ResponseCode;
 import com.zb.kl.kldtcommons.metadata.AspectDefinition;
 import com.zb.kl.kldtcommons.metadata.BaseModelDefinition;
+import com.zb.kl.kldtcommons.metadata.PropertyBindingDefinition;
 import com.zb.kl.kldtcommons.metadata.TwinningDefinition;
+import com.zb.kl.kldtcommons.utils.response.RC;
+import com.zb.kl.util.DigitalTwinJsonUtil;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.util.CollectionUtils;
 
 import javax.annotation.Resource;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
-import java.util.Collection;
-import java.util.Collections;
 import java.util.List;
 
 /**
@@ -42,12 +46,16 @@ import java.util.List;
 public class BuilderTwinningServiceImpl extends ModelServiceImpl<BuilderTwinningMapper, BuilderTwinning> implements IBuilderTwinningService {
 
     @Resource
-    private ObjectMapper objectMapper;
-
-    @Resource
     private TwinningManager twinningManager;
     @Resource
+    private AspectManager aspectManager;
+    @Resource
     private IBuilderTwinningVersionService twinningVersionService;
+    @Resource
+    private DigitalTwinJsonUtil digitalTwinJsonUtil;
+
+    @Value("${minio.bucketNameTest}")
+    private String bucketNameTest;
 
     @Override
     protected Class<?> getDefinitionClass() {
@@ -60,11 +68,11 @@ public class BuilderTwinningServiceImpl extends ModelServiceImpl<BuilderTwinning
     }
 
     @Override
-    protected APIResponse<Object> checkParentModel(BaseModelDefinition currDefinition) {
+    protected APIResponse<BaseModelDefinition> checkParentModel(BaseModelDefinition currDefinition) {
         TwinningDefinition definition = (TwinningDefinition) currDefinition;
         String parentId = definition.getParentId();
         if (StrUtil.isNotEmpty(parentId) && !twinningManager.keySet().contains(parentId) && ! twinningManager.getParser().getCacheMap().containsKey(parentId)) {
-            return APIResponse.failure(1, "The parent twin does not exist!");
+            return APIResponse.failure(ResponseCode.FAILED.getCode(), "The parent twin does not exist!");
         }
         return null;
     }
@@ -166,5 +174,50 @@ public class BuilderTwinningServiceImpl extends ModelServiceImpl<BuilderTwinning
             }
         }
         return list;
+    }
+
+    @Override
+    public APIResponse<Object> releaseTest(String text) {
+        JSONObject jsonObject;
+        try {
+            // 校验JSON格式
+            jsonObject = JSONObject.parseObject(text);
+        } catch (Exception e) {
+            return APIResponse.failure(ResponseCode.FAILED.getCode(), "Illegal model definition!");
+        }
+        JSONObject twinObj = jsonObject.getJSONObject("twin");
+        if (twinObj == null) {
+            return APIResponse.failure(ResponseCode.FAILED.getCode(), "参数未包含模型定义!");
+        }
+        JSONObject paramsObj = jsonObject.getJSONObject("params");
+        APIResponse<BaseModelDefinition> resp = baseRelease(twinObj.toJSONString());
+        if (!RC.SUCCESS.getCode().equals(resp.getCode())) {
+            return APIResponse.failure(ResponseCode.FAILED.getCode(), resp.getMsg());
+        }
+        BaseModelDefinition definition = resp.getData();
+        // 构建完整模型
+        TwinningDefinition twinningDefinition = (TwinningDefinition) this.buildFull(definition);
+        JSONObject dataObj = new JSONObject();
+        dataObj.put("twin", twinningDefinition);
+        dataObj.put("params", paramsObj);
+        // 整合对应的数字模型
+        JSONArray aspectArr = new JSONArray();
+        for (int i = 0; i < twinningDefinition.getPropertyBindings().size(); i++) {
+            PropertyBindingDefinition propertyBindingDefinition = twinningDefinition.getPropertyBindings().get(i);
+            String aspectId = propertyBindingDefinition.getAspectId();
+            if (StrUtil.isEmpty(aspectId)) {
+                log.warn("孪生体{}绑定的数字模型不存在！", twinningDefinition.getName());
+                continue;
+            }
+            AspectDefinition aspectDefinition = (AspectDefinition) aspectManager.getAndBuildById(aspectId);
+            String s = JSONObject.toJSONString(aspectDefinition);
+            aspectDefinition = JSONObject.parseObject(s, AspectDefinition.class);
+            aspectArr.add(aspectDefinition);
+        }
+        dataObj.put("aspect", aspectArr);
+        // 上传MinIO
+        digitalTwinJsonUtil.uploadDigitalTwinDefine(bucketNameTest, twinningDefinition.getId() + "_" + twinningDefinition.getName(), dataObj.toJSONString());
+        // TODO 直连执行引擎触发可执行测试对象创建和服务拉起
+        return APIResponse.success();
     }
 }

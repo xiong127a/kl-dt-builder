@@ -40,6 +40,10 @@ public class DigitalTwinJsonUtil {
 
     @SneakyThrows
     public boolean uploadDigitalTwinDefine(String twinId, String twinDefine) {
+        return uploadDigitalTwinDefine(bucketName, twinId,twinDefine);
+    }
+
+    public boolean uploadDigitalTwinDefine(String bucketName, String twinId, String twinDefine) {
         if (StrUtil.isBlank(twinId) || StrUtil.isBlank(twinDefine)) {
             log.error("Upload TwinId or TwinDefine Lack !");
 
