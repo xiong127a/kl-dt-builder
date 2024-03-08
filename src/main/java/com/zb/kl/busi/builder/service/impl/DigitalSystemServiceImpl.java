@@ -1,8 +1,12 @@
 package com.zb.kl.busi.builder.service.impl;
 
+import com.alibaba.fastjson.JSONObject;
 import com.zb.kl.busi.builder.service.IDigitalSystemService;
 import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.Constant;
+import com.zb.kl.common.ResponseCode;
+import com.zb.kl.exception.GlobalException;
+import com.zb.util.http.Httpclient;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
@@ -14,6 +18,10 @@ import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
 import org.springframework.util.ObjectUtils;
 import org.springframework.web.client.RestTemplate;
+
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Objects;
 
 /**
  * @author: guo hao
@@ -38,6 +46,17 @@ public class DigitalSystemServiceImpl implements IDigitalSystemService {
 
     @Value("${app.dolphin.token}")
     private String dolphinToken;
+
+    /**
+     * 调用外部接口
+     *
+     * @return Httpclient
+     */
+    private Httpclient httpclient() {
+        Map<String, String> map = new HashMap<>();
+        map.put(Constant.DOLPHIN_TOKEN, this.dolphinToken);
+        return new Httpclient(map);
+    }
 
     @Override
     public APIResponse<Object> checkDigitalSystem(String dataSourceParam) {
@@ -99,23 +118,23 @@ public class DigitalSystemServiceImpl implements IDigitalSystemService {
 
         try {
 
-            this.restTemplate.getClientHttpRequestInitializers().add(request -> {
-                HttpHeaders headers = request.getHeaders();
-                headers.setContentType(MediaType.APPLICATION_JSON);
-                headers.add(Constant.DOLPHIN_TOKEN, this.dolphinToken);
-            });
-
-            MultiValueMap<String, Object> params = new LinkedMultiValueMap<>();
-            if(StringUtils.isNotEmpty(name)){
-                params.add(Constant.DIGITAL_SYSTEM_PARAM_NAME, name);
+            String url;
+            if (StringUtils.isNotEmpty(name)) {
+                url = dolphinDigitalSystemListUrl + "?name=" + name;
+            } else {
+                url = dolphinDigitalSystemListUrl + "?name=";
+            }
+            String result =httpclient().postJSON(url, null);
+            if (StringUtils.isEmpty(result)) {
+                throw new GlobalException("数字系统列表失败");
+            }
+            JSONObject jsonObject = JSONObject.parseObject(result);
+            Integer code = jsonObject.getInteger("code");
+            if (!Objects.equals(code, ResponseCode.SUCCESS.getCode())) {
+                throw new GlobalException("数字系统列表失败" + result);
             }
 
-            APIResponse response = this.restTemplate.postForObject(this.dolphinDigitalSystemListUrl, params, APIResponse.class);
-            if (ObjectUtils.isEmpty(response) || response.getFailed()) {
-                return APIResponse.failure();
-            }
-
-            return APIResponse.success(response.getData());
+            return APIResponse.success(jsonObject.getJSONArray("data"));
         } catch (Exception e) {
             log.error("Failed to post dolphin-digital-system-list-url!", e);
             return APIResponse.failure();
