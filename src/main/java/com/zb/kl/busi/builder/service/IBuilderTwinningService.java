@@ -1,5 +1,7 @@
 package com.zb.kl.busi.builder.service;
 
+import com.alibaba.fastjson.JSONArray;
+import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.zb.kl.busi.builder.entity.BuilderTwinning;
 import com.zb.kl.common.APIResponse;
@@ -21,4 +23,11 @@ public interface IBuilderTwinningService extends IService<BuilderTwinning> {
      * @return 是否发布成功
      */
     APIResponse<Object> releaseTest(String text);
+
+    /**
+     * 根据父模型id查询该父模型下孪生体模型树JSON
+     * @param pid 父模型id
+     * @return 孪生体模型树JSON
+     */
+    JSONArray twinningTree(String pid);
 }

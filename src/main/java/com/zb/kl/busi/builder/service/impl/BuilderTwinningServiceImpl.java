@@ -5,6 +5,7 @@ import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.zb.kl.busi.builder.entity.BuilderTwinning;
@@ -20,6 +21,7 @@ import com.zb.kl.kldtcommons.metadata.AspectDefinition;
 import com.zb.kl.kldtcommons.metadata.BaseModelDefinition;
 import com.zb.kl.kldtcommons.metadata.PropertyBindingDefinition;
 import com.zb.kl.kldtcommons.metadata.TwinningDefinition;
+import com.zb.kl.kldtcommons.types.ModelType;
 import com.zb.kl.kldtcommons.utils.response.RC;
 import com.zb.kl.util.DigitalTwinJsonUtil;
 import lombok.extern.slf4j.Slf4j;
@@ -128,12 +130,6 @@ public class BuilderTwinningServiceImpl extends ModelServiceImpl<BuilderTwinning
         twinningManager.add(definition);
     }
 
-    public static void main(String[] args) {
-        TwinningDefinition definition = new TwinningDefinition();
-        definition.setParentId("11111232");
-        new BuilderTwinningServiceImpl().buildFull(definition);
-    }
-
     @Override
     public List<BaseModelDefinition> listBuiltinModels() {
         return new ArrayList<>(twinningManager.getParser().getCacheMap().values());
@@ -219,5 +215,40 @@ public class BuilderTwinningServiceImpl extends ModelServiceImpl<BuilderTwinning
         digitalTwinJsonUtil.uploadDigitalTwinDefine(bucketNameTest, twinningDefinition.getId() + "_" + twinningDefinition.getName(), dataObj.toJSONString());
         // TODO 直连执行引擎触发可执行测试对象创建和服务拉起
         return APIResponse.success();
+    }
+
+    @Override
+    public JSONArray twinningTree(String pid) {
+        JSONArray dataArr = new JSONArray();
+        return twinningTree(dataArr, pid);
+    }
+
+    public JSONArray twinningTree(JSONArray dataArr, String pid) {
+        LambdaQueryWrapper<BuilderTwinning> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(BuilderTwinning::getParentId, pid);
+        List<BuilderTwinning> list = this.list(wrapper);
+        for (BuilderTwinning twinning : list) {
+            TwinningDefinition twinningDefinition = (TwinningDefinition) twinningManager.get(twinning.getId());
+            if (twinningDefinition == null) {
+                log.error("缓存数据不一致！缓存中缺少孪生体[id -> " + twinning.getId() + "]");
+                continue;
+            }
+            JSONObject eleObj = new JSONObject();
+            eleObj.put("label", twinningDefinition.getName());
+            eleObj.put("key", twinningDefinition.getId());
+            eleObj.put("taskType", ModelType.DigitalTwin.name());
+            eleObj.put("taskCategory", "Twin");
+            JSONArray subDataArr = new JSONArray();
+            eleObj.put("children", subDataArr);
+            twinningTree(subDataArr, twinningDefinition.getId());
+            dataArr.add(eleObj);
+        }
+        return dataArr;
+    }
+
+    public static void main(String[] args) {
+        TwinningDefinition definition = new TwinningDefinition();
+        definition.setParentId("11111232");
+        new BuilderTwinningServiceImpl().buildFull(definition);
     }
 }

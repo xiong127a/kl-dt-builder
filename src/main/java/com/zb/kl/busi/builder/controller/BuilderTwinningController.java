@@ -1,8 +1,10 @@
 package com.zb.kl.busi.builder.controller;
 
+import cn.hutool.core.util.StrUtil;
 import com.zb.kl.busi.builder.service.IBuilderTwinningService;
 import com.zb.kl.busi.builder.service.impl.BuilderTwinningServiceImpl;
 import com.zb.kl.common.APIResponse;
+import com.zb.kl.kldtcommons.types.ModelType;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiImplicitParam;
 import io.swagger.annotations.ApiImplicitParams;
@@ -93,5 +95,14 @@ public class BuilderTwinningController {
     @GetMapping(value = "/listModelsByIds")
     public APIResponse<Object> listModelsByIds(@RequestParam("ids") List<String> ids) {
         return APIResponse.success(twinningService.listModelsByIds(ids));
+    }
+
+    @ApiOperation(value = "孪生体树", notes = "根据父模型id查询该父模型下孪生体模型树JSON")
+    @ApiImplicitParams(value = {
+            @ApiImplicitParam(paramType = "query", name = "pid", value = "父模型id", required = false, dataType = "String")
+    })
+    @GetMapping(value = "/twinningTree")
+    public APIResponse<Object> twinningTree(String pid) {
+        return APIResponse.success(twinningService.twinningTree(StrUtil.isNotEmpty(pid) ? pid : ModelType.DigitalTwin.name()));
     }
 }
