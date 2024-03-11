@@ -10,6 +10,7 @@ import com.zb.kl.busi.builder.entity.BuilderTwinning;
 import com.zb.kl.busi.builder.manager.BuilderManager;
 import com.zb.kl.busi.builder.service.IModelService;
 import com.zb.kl.common.APIResponse;
+import com.zb.kl.common.ResponseCode;
 import com.zb.kl.kldtcommons.metadata.AspectDefinition;
 import com.zb.kl.kldtcommons.metadata.BaseModelDefinition;
 import com.zb.kl.kldtcommons.metadata.TwinningDefinition;
@@ -34,38 +35,40 @@ import java.util.List;
 @Transactional
 public abstract class ModelServiceImpl<M extends BaseMapper<T>, T> extends ServiceImpl<M, T> implements IModelService<T> {
 
-    public APIResponse<Object> release(String text) {
-        /*
-        1.根据模型类型转换成对应Definition
-        2.构建前入库
-        3.构建
-        4.缓存
-         */
+    protected APIResponse<BaseModelDefinition> baseRelease(String text) {
         JSONObject jsonObject;
         try {
+            // 校验JSON格式
             jsonObject = JSONObject.parseObject(text);
-        } catch (IllegalArgumentException e) {
-            return APIResponse.failure(1, "Illegal model type!");
         } catch (Exception e) {
-            return APIResponse.failure(1, "Illegal model definition!");
+            return APIResponse.failure(ResponseCode.FAILED.getCode(), "Illegal model definition!");
         }
-        // 校验
+        // 校验Keys\Values
         R<Object> resp = ValidUtil.valid(getDefinitionClass(), jsonObject, null);
         if (!RC.SUCCESS.getCode().equals(resp.getCode())) {
-            return APIResponse.failure(1, resp.getMsg());
+            return APIResponse.failure(ResponseCode.FAILED.getCode(), resp.getMsg());
         }
-        // 模型定义转换
+        // 模型定义转换 （<未实现>或根据模型类型转换成对应Definition）
         BaseModelDefinition definition = this.toDefinitionObject(text);
         // 判断是否存在父模型
-        APIResponse<Object> response = this.checkParentModel(definition);
+        APIResponse<BaseModelDefinition> response = this.checkParentModel(definition);
         if (response != null) {
             return response;
         }
-        // 构建完整
+        return APIResponse.success(definition);
+    }
+
+    public APIResponse<Object> release(String text) {
+        APIResponse<BaseModelDefinition> resp = baseRelease(text);
+        if (!RC.SUCCESS.getCode().equals(resp.getCode())) {
+            return APIResponse.failure(ResponseCode.FAILED.getCode(), resp.getMsg());
+        }
+        BaseModelDefinition definition = resp.getData();
+        // 构建完整模型
         this.buildFull(definition);
         // 存入数据库
         Object result = this.saveDefinitionObject(definition);
-        // 缓存管理 TODO 此处已存在缓存需增加版本   孪生体模型版本递增，数字模型暂无版本概念
+        // 缓存管理
         this.doManager(definition);
         return APIResponse.success(result);
     }
@@ -86,7 +89,7 @@ public abstract class ModelServiceImpl<M extends BaseMapper<T>, T> extends Servi
      * @param currDefinition 当前模型定义
      * @return 响应
      */
-    protected abstract APIResponse<Object> checkParentModel(BaseModelDefinition currDefinition);
+    protected abstract APIResponse<BaseModelDefinition> checkParentModel(BaseModelDefinition currDefinition);
 
     /**
      * 构建模型保存定义对象

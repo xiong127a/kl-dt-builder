@@ -45,8 +45,20 @@ app:
     dolphin-login-url: ${api.dolphin-server}/login
     dolphin-release-process-url: ${api.dolphin-server}/digitalThread/addDigitalThread
     dolphin-start-process-url: ${api.dolphin-server}/digitalThread/onlineDigitalThread
+    dolphin-stop-process-url: ${api.dolphin-server}/digitalThread/offlineDigitalThread
     dolphin-digital-system-check-url: ${api.dolphin-server}/digitalSystem/checkDigitalSystem
     dolphin-digital-system-test-connect-url: ${api.dolphin-server}/digitalSystem/testConnect
+    dolphin-digital-system-list-url: ${api.dolphin-server}/digitalSystem/listDataSource
     dolphin-ability-center-list-by-ids: ${api.dolphin-server}/twinAbilityCenter/listAbilityCenterByIds
     dolphin-query-project-url: ${api.dolphin-server}/projects
     dolphin-save-project-url: ${api.dolphin-server}/projects
+    dolphin-remove-project-url: ${api.dolphin-server}/projects/%s
+
+minio:
+  endpoint: http://192.168.5.224 # http://192.168.1.44
+  endpointNginx: http://192.168.5.224 # http://192.168.1.44
+  accessKey: root
+  secretKey: 1234qwer #ENC(HygbFzaZ59NmL81vEXbceNXuU2fLGAf3)
+  secure: false
+  bucketName: digital-twin
+  bucketNameTest: digital-twin-test

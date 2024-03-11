@@ -44,7 +44,7 @@ public class BuilderAspectServiceImpl extends ModelServiceImpl<BuilderAspectMapp
     }
 
     @Override
-    protected APIResponse<Object> checkParentModel(BaseModelDefinition currDefinition) {
+    protected APIResponse<BaseModelDefinition> checkParentModel(BaseModelDefinition currDefinition) {
         return null;
     }
 
