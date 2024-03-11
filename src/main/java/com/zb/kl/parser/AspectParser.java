@@ -3,6 +3,7 @@ package com.zb.kl.parser;
 import com.alibaba.fastjson.JSONObject;
 import com.zb.kl.kldtcommons.metadata.AspectDefinition;
 import com.zb.kl.kldtcommons.metadata.annotations.KLAspectModel;
+import com.zb.kl.kldtcommons.parser.AnnotationParser;
 import com.zb.kl.kldtcommons.skeleton.AspectModel;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;

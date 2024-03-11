@@ -6,6 +6,7 @@ import com.zb.kl.kldtcommons.metadata.TwinningDefinition;
 import com.zb.kl.kldtcommons.metadata.annotations.KLDigitalTwin;
 import com.zb.kl.kldtcommons.metadata.annotations.KLPropertyBinding;
 import com.zb.kl.kldtcommons.metadata.annotations.KLPropertyBindings;
+import com.zb.kl.kldtcommons.parser.AnnotationParser;
 import com.zb.kl.kldtcommons.skeleton.DigitalTwin;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
