@@ -236,7 +236,7 @@ public class BuilderTwinningServiceImpl extends ModelServiceImpl<BuilderTwinning
             JSONObject eleObj = new JSONObject();
             eleObj.put("label", twinningDefinition.getName());
             eleObj.put("key", twinningDefinition.getId());
-            eleObj.put("taskType", "DIGITALTWIN");
+            eleObj.put("taskType", ModelType.DigitalTwin.name().toUpperCase());
             eleObj.put("taskCategory", "Twin");
             JSONArray subDataArr = new JSONArray();
             twinningTree(subDataArr, twinningDefinition.getId());
