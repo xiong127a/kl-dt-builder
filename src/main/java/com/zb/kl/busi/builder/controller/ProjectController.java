@@ -49,10 +49,10 @@ public class ProjectController {
     }
 
     @ApiOperation(value = "删除项目",notes = "删除项目")
-    @GetMapping(value = "/removeProjectPage")
-    public APIResponse<Void> removeProjectPage(QueryProjectVo projectVo){
-        log.info("ProjectController.findProjectPage:查询项目列表的请求参数为:{}", JSONObject.toJSONString(projectVo));
-        APIResponse<PageInfo<ProjectVo>> response = APIResponse.success(projectService.findProjectPage(projectVo));
+    @GetMapping(value = "/deleteProject")
+    public APIResponse<Void> deleteProject(String id){
+        log.info("ProjectController.deleteProject:删除项目的请求参数id:{}", id);
+        projectService.deleteProject(id);
         return APIResponse.success();
     }
 

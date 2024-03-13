@@ -51,9 +51,9 @@ app:
     dolphin-digital-system-test-connect-url: ${api.dolphin-server}/digitalSystem/testConnect
     dolphin-digital-system-list-url: ${api.dolphin-server}/digitalSystem/listDataSource
     dolphin-ability-center-list-by-ids: ${api.dolphin-server}/twinAbilityCenter/listAbilityCenterByIds
-    dolphin-query-project-url: ${api.dolphin-server}/projects
+    dolphin-query-project-url: ${api.dolphin-server}/twinAbilityCenter
     dolphin-save-project-url: ${api.dolphin-server}/projects
-    dolphin-remove-project-url: ${api.dolphin-server}/projects/%s
+    dolphin-delete-project-url: ${api.dolphin-server}/projects/%s
 
 minio:
   endpoint: http://192.168.5.224 # http://192.168.1.44

@@ -36,4 +36,9 @@ public interface IProjectService {
      * @return
      */
     Object listAbilityCenterByIds(Set<Long> ids);
+
+    /**
+     * 删除项目
+     */
+    void deleteProject(String id);
 }

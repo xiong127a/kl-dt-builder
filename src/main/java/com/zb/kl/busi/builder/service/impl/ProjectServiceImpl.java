@@ -40,14 +40,13 @@ public class ProjectServiceImpl implements IProjectService {
 
     @Value("${app.http.dolphin-query-project-url}")
     private String projectListUrl;
+
     @Value("${app.http.dolphin-save-project-url}")
     private String projectSaveUrl;
-    @Value("${app.http.dolphin-login-url}")
-    private String loginUrl;
-    @Value("${app.dolphin.username}")
-    private String userName;
-    @Value("${app.dolphin.password}")
-    private String password;
+
+    @Value("${app.http.dolphin-delete-project-url}")
+    private String projectDeleteUrl;
+
 
     @Value("${app.dolphin.token}")
     private String dolphinToken;
@@ -83,28 +82,27 @@ public class ProjectServiceImpl implements IProjectService {
     private String projectPage(QueryProjectVo query) {
 
         log.info("ProjectServiceImpl.ProjectPage,分页查询项目列表接口请求参数:{}", JSONObject.toJSONString(query));
-        String url = projectListUrl;
-        if(StringUtils.isEmpty(query.getProjectName())){
-            url = url +"?pageSize="+query.getPageSize()+"&pageNo="+query.getPageNo();
-        }else{
-            url = url +"?pageSize="+query.getPageSize()+"&pageNo="+query.getPageNo()+"&searchVal="+query.getProjectName();
-
+        String url = projectListUrl+ "?pageSize=" + query.getPageSize() + "&pageNo=" + query.getPageNo();
+        if (StringUtils.isNotEmpty(query.getProjectName())) {
+            url = url + "&projectName=" + query.getProjectName();
+        }
+        if (StringUtils.isNotEmpty(query.getIds())) {
+            url = url + "&ids=" + query.getIds();
         }
         String result = httpclient().get(url);
         log.info("projectPage.result:{}", result);
         if (StrUtil.isNotBlank(result)) {
-            JSONObject responseJson = JSONObject.parseObject(result);
-
-            String invokeResMsg = GetDataByObjectUtill.getStringToObject(responseJson, "msg");
-            String invokeResCode = GetDataByObjectUtill.getStringToObject(responseJson, "code");
-            if (ObjectUtil.isEmpty(responseJson) || !"0".equals(invokeResCode)) {
-                log.error("调用接口失败!响应码为:{},错误原因为:{}", invokeResCode, invokeResMsg);
-                throw new GlobalException("分页查询项目列表失败"+result);
-            }
-            return GetDataByObjectUtill.getStringToObject(responseJson, "data");
+            throw new GlobalException("分页查询项目列表失败!");
         }
+        JSONObject responseJson = JSONObject.parseObject(result);
 
-        return null;
+        String invokeResMsg = GetDataByObjectUtill.getStringToObject(responseJson, "msg");
+        String invokeResCode = GetDataByObjectUtill.getStringToObject(responseJson, "code");
+        if (ObjectUtil.isEmpty(responseJson) || !"0".equals(invokeResCode)) {
+            log.error("调用接口失败!响应码为:{},错误原因为:{}", invokeResCode, invokeResMsg);
+            throw new GlobalException("分页查询项目列表失败" + result);
+        }
+        return GetDataByObjectUtill.getStringToObject(responseJson, "data");
     }
 
     @Override
@@ -115,15 +113,17 @@ public class ProjectServiceImpl implements IProjectService {
         String result = httpclient().postForm(projectSaveUrl, param);
         log.info("saveProject.result:{}", result);
         if (StrUtil.isNotBlank(result)) {
-            JSONObject responseJson = JSONObject.parseObject(result);
-
-            String invokeResMsg = GetDataByObjectUtill.getStringToObject(responseJson, "msg");
-            String invokeResCode = GetDataByObjectUtill.getStringToObject(responseJson, "code");
-            if (ObjectUtil.isEmpty(responseJson) || !"0".equals(invokeResCode)) {
-                log.error("调用接口失败!响应码为:{},错误原因为:{}", invokeResCode, invokeResMsg);
-                throw new GlobalException(invokeResMsg);
-            }
+            throw new GlobalException("调用保存项目接口失败!");
         }
+        JSONObject responseJson = JSONObject.parseObject(result);
+
+        String invokeResMsg = GetDataByObjectUtill.getStringToObject(responseJson, "msg");
+        String invokeResCode = GetDataByObjectUtill.getStringToObject(responseJson, "code");
+        if (ObjectUtil.isEmpty(responseJson) || !"0".equals(invokeResCode)) {
+            log.error("调用保存项目接口失败!响应码为:{},错误原因为:{}", invokeResCode, invokeResMsg);
+            throw new GlobalException(invokeResMsg);
+        }
+
 
     }
 
@@ -143,7 +143,8 @@ public class ProjectServiceImpl implements IProjectService {
 
         APIResponse<Object> response;
         try {
-            response = this.objectMapper.readValue(result, new TypeReference<APIResponse<Object>>() {});
+            response = this.objectMapper.readValue(result, new TypeReference<APIResponse<Object>>() {
+            });
             if (ObjectUtil.isEmpty(response) || !response.getSuccess()) {
                 throw new GlobalException("Failed to post dolphin-twinAbilityCenter-listAbilityCenterByIds!");
             }
@@ -151,6 +152,26 @@ public class ProjectServiceImpl implements IProjectService {
             return response.getData();
         } catch (Exception e) {
             throw new GlobalException(e);
+        }
+    }
+
+    @Override
+    public void deleteProject(String id) {
+        log.info("enter ProjectServiceImpl.deleteProject() id = {}", id);
+
+
+        String result = httpclient().get(String.format(this.projectDeleteUrl, id), null);
+        if (StringUtils.isEmpty(result)) {
+            throw new GlobalException("删除项目失败!");
+        }
+
+        JSONObject responseJson = JSONObject.parseObject(result);
+
+        String invokeResMsg = GetDataByObjectUtill.getStringToObject(responseJson, "msg");
+        String invokeResCode = GetDataByObjectUtill.getStringToObject(responseJson, "code");
+        if (ObjectUtil.isEmpty(responseJson) || !"0".equals(invokeResCode)) {
+            log.error("删除项目失败!响应码为:{},错误原因为:{}", invokeResCode, invokeResMsg);
+            throw new GlobalException(invokeResMsg);
         }
     }
 }
