@@ -18,6 +18,7 @@ import com.zb.kl.busi.builder.service.IExecutorService;
 import com.zb.kl.kldtcommons.metadata.AspectDefinition;
 import com.zb.kl.kldtcommons.metadata.PropertyBindingDefinition;
 import com.zb.kl.kldtcommons.metadata.TwinningDefinition;
+import com.zb.kl.kldtcommons.types.ModelType;
 import com.zb.kl.util.DigitalTwinJsonUtil;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -156,6 +157,10 @@ public class ExecutorServiceImpl implements IExecutorService {
         JSONArray jsonArr = JSONArray.parseArray(taskDefinitionJson);
         for (int i = 0; i < jsonArr.size(); i++) {
             JSONObject eleObj = jsonArr.getJSONObject(i);
+            String taskType = eleObj.getString("taskType");
+            if (ModelType.DigitalTwin.name().equalsIgnoreCase(taskType)) {
+                continue;
+            }
             JSONObject taskParamsObj = eleObj.getJSONObject("taskParams");
             JSONObject dtDefineObj = taskParamsObj.getJSONObject("dtDefine");
             JSONObject twinObj = dtDefineObj.getJSONObject("twin");
