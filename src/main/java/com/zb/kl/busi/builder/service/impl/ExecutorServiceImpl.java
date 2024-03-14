@@ -158,7 +158,7 @@ public class ExecutorServiceImpl implements IExecutorService {
         for (int i = 0; i < jsonArr.size(); i++) {
             JSONObject eleObj = jsonArr.getJSONObject(i);
             String taskType = eleObj.getString("taskType");
-            if (ModelType.DigitalTwin.name().equalsIgnoreCase(taskType)) {
+            if (!ModelType.DigitalTwin.name().equalsIgnoreCase(taskType)) {
                 continue;
             }
             JSONObject taskParamsObj = eleObj.getJSONObject("taskParams");
