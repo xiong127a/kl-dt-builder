@@ -91,7 +91,7 @@ public class ProjectServiceImpl implements IProjectService {
         }
         String result = httpclient().get(url);
         log.info("projectPage.result:{}", result);
-        if (StrUtil.isNotBlank(result)) {
+        if (StrUtil.isBlank(result)) {
             throw new GlobalException("分页查询项目列表失败!");
         }
         JSONObject responseJson = JSONObject.parseObject(result);
@@ -112,7 +112,7 @@ public class ProjectServiceImpl implements IProjectService {
         Map<String, Object> param = JSONObject.parseObject(JSONObject.toJSONString(projectVo), Map.class);
         String result = httpclient().postForm(projectSaveUrl, param);
         log.info("saveProject.result:{}", result);
-        if (StrUtil.isNotBlank(result)) {
+        if (StrUtil.isBlank(result)) {
             throw new GlobalException("调用保存项目接口失败!");
         }
         JSONObject responseJson = JSONObject.parseObject(result);
