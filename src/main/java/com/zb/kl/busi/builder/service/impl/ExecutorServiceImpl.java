@@ -5,8 +5,10 @@ import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.zb.kl.busi.builder.entity.DigitalSystemPathEntity;
 import com.zb.kl.busi.builder.manager.AspectManager;
 import com.zb.kl.busi.builder.manager.TwinningManager;
+import com.zb.kl.busi.builder.service.IDigitalSystemPathService;
 import com.zb.kl.busi.builder.vo.DigitalThreadDefinitionRequest;
 import com.zb.kl.busi.builder.vo.DigitalThreadOnlineRequest;
 import com.zb.kl.busi.builder.vo.DigitalThreadRequest;
@@ -18,7 +20,9 @@ import com.zb.kl.busi.builder.service.IExecutorService;
 import com.zb.kl.kldtcommons.metadata.AspectDefinition;
 import com.zb.kl.kldtcommons.metadata.PropertyBindingDefinition;
 import com.zb.kl.kldtcommons.metadata.TwinningDefinition;
+import com.zb.kl.kldtcommons.types.ModelType;
 import com.zb.kl.util.DigitalTwinJsonUtil;
+import com.zb.util.http.Httpclient;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
@@ -31,6 +35,10 @@ import org.springframework.util.StringUtils;
 import org.springframework.web.client.RestTemplate;
 
 import javax.annotation.Resource;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Map;
+import java.util.Set;
 
 /**
  * @author: guo hao
@@ -54,6 +62,8 @@ public class ExecutorServiceImpl implements IExecutorService {
     private AspectManager aspectManager;
     @Resource
     private DigitalTwinJsonUtil digitalTwinJsonUtil;
+    @Resource
+    private IDigitalSystemPathService digitalSystemPathService;
 
     @Value("${app.http.dolphin-release-process-url}")
     private String dolphinReleaseProcessUrl;
@@ -63,6 +73,9 @@ public class ExecutorServiceImpl implements IExecutorService {
 
     @Value("${app.http.dolphin-stop-process-url}")
     private String dolphinStopProcessUrl;
+
+    @Value("${app.http.dolphin-datasources-get}")
+    private String dolphinDataSourcesGetUrl;
 
     @Value("${app.dolphin.token}")
     private String dolphinToken;
@@ -156,6 +169,10 @@ public class ExecutorServiceImpl implements IExecutorService {
         JSONArray jsonArr = JSONArray.parseArray(taskDefinitionJson);
         for (int i = 0; i < jsonArr.size(); i++) {
             JSONObject eleObj = jsonArr.getJSONObject(i);
+            String taskType = eleObj.getString("taskType");
+            if (!ModelType.DigitalTwin.name().equalsIgnoreCase(taskType)) {
+                continue;
+            }
             JSONObject taskParamsObj = eleObj.getJSONObject("taskParams");
             JSONObject dtDefineObj = taskParamsObj.getJSONObject("dtDefine");
             JSONObject twinObj = dtDefineObj.getJSONObject("twin");
@@ -166,6 +183,7 @@ public class ExecutorServiceImpl implements IExecutorService {
             // TODO 取孪生体完整定义替换  添加关联的数字模型定义
             JSONArray aspectArr = new JSONArray();
             TwinningDefinition twinningDefinition = (TwinningDefinition) twinningManager.getAndBuildById(id);
+            JSONArray digitalSystemArr = new JSONArray();
             for (int j = 0; j < twinningDefinition.getPropertyBindings().size(); j++) {
                 PropertyBindingDefinition propertyBindingDefinition = twinningDefinition.getPropertyBindings().get(j);
                 String aspectId = propertyBindingDefinition.getAspectId();
@@ -177,13 +195,88 @@ public class ExecutorServiceImpl implements IExecutorService {
                 String s = JSONObject.toJSONString(aspectDefinition);
                 aspectDefinition = JSONObject.parseObject(s, AspectDefinition.class);
                 aspectArr.add(aspectDefinition);
+                String digitalSystemId = propertyBindingDefinition.getDigitalSystemID();
+                if (StrUtil.isNotEmpty(digitalSystemId)) {
+                    JSONObject digitalSystemObj = doDigitalSystem(digitalSystemId);
+                    if (digitalSystemObj != null) {
+                        log.info("digitalSystemObj -> " + digitalSystemObj.toJSONString());
+                        digitalSystemArr.add(digitalSystemObj);
+                    }
+                }
             }
 //            dtDefineObj.replace("aspect", aspectArr);
             dtDefineObj.put("aspect", aspectArr);
             dtDefineObj.replace("twin", twinningDefinition);
+            dtDefineObj.put("system", digitalSystemArr);
             // MinIO传递
             digitalTwinJsonUtil.uploadDigitalTwinDefine(id, dtDefineObj.toJSONString());
         }
         return null;
+    }
+
+    private JSONObject doDigitalSystem(String digitalSystemId) {
+        /*
+        "system": [
+            {
+                "digitalSystemData": {
+                    "digitalSystemCode": "NOAH",
+                    "digitalSystemPath": "com.zb.kl.kldtcommons.digital_system.instance.noah.NoahDigitalSystem",
+                    "digitalSystemConnectionPath": "com.zb.kl.kldtcommons.digital_system.instance.noah.NoahDigitalSystemConnParam"
+                },
+                "digitalSystemConnParam": {
+                    "host": "192.168.1.214",
+                    "port": "39080",
+                    "connectionParams": "{\"url\":\"http://192.168.1.214:39080\",\"systemKey\":\"d6ed2c7d43ef4ac0bab87c890343f616\", \"kafkaUrl\":\"192.168.5.169:9092,192.168.5.170:9092,192.168.5.171:9092\"}",
+                    "dbType": "NOAH"
+                }
+            }
+        ]
+         */
+        JSONObject digitalSystemObj = new JSONObject();
+        String result = httpclient().get(String.format(this.dolphinDataSourcesGetUrl, digitalSystemId), null);
+        log.info("datasources -> " + String.format(this.dolphinDataSourcesGetUrl, digitalSystemId));
+        if (StrUtil.isNotEmpty(result)) {
+            JSONObject resultObj = JSONObject.parseObject(result);
+            int code = resultObj.getIntValue("code");
+            if (code == 0) {
+                JSONObject dataObj = resultObj.getJSONObject("data");
+                String host = dataObj.getString("host");
+                String port = dataObj.getString("port");
+                String type = dataObj.getString("type");
+                String url = dataObj.getString("url");
+                String systemKey = dataObj.getString("systemKey");
+                String kafkaUrl = dataObj.getString("kafkaUrl");
+                JSONObject digitalSystemConnParamObj = new JSONObject();
+                digitalSystemConnParamObj.put("host", host);
+                digitalSystemConnParamObj.put("port", port);
+                digitalSystemConnParamObj.put("dbType", type);
+                JSONObject connectionParamsObj = new JSONObject();
+                connectionParamsObj.put("url", url);
+                connectionParamsObj.put("systemKey", systemKey);
+                connectionParamsObj.put("kafkaUrl", kafkaUrl);
+                digitalSystemConnParamObj.put("connectionParams", connectionParamsObj);
+                digitalSystemObj.put("digitalSystemConnParam", digitalSystemConnParamObj);
+                Set<String> types = new HashSet<>();
+                types.add(type);
+                Map<String, DigitalSystemPathEntity> digitalSystemMap = digitalSystemPathService.getDigitalSystemByModels(types);
+                DigitalSystemPathEntity digitalSystemPathEntity = digitalSystemMap.get(type);
+                if (digitalSystemPathEntity != null) {
+                    log.info("digitalSystemPathEntity -> " + digitalSystemPathEntity);
+                    JSONObject digitalSystemDataObj = new JSONObject();
+                    digitalSystemDataObj.put("digitalSystemCode", digitalSystemPathEntity.getDigitalSystemCode());
+                    digitalSystemDataObj.put("digitalSystemPath", digitalSystemPathEntity.getDigitalSystemPath());
+                    digitalSystemDataObj.put("digitalSystemConnectionPath", digitalSystemPathEntity.getDigitalSystemConnectionPath());
+                    digitalSystemObj.put("digitalSystemData", digitalSystemDataObj);
+                    return digitalSystemObj;
+                }
+            }
+        }
+        return null;
+    }
+
+    private Httpclient httpclient() {
+        Map<String, String> token = new HashMap<>();
+        token.put("token", this.dolphinToken);
+        return new Httpclient(token);
     }
 }
