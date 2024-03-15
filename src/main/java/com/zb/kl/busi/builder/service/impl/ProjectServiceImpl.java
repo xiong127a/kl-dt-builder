@@ -90,7 +90,7 @@ public class ProjectServiceImpl implements IProjectService {
             url = url + "&ids=" + query.getIds();
         }
         if (StringUtils.isNotEmpty(query.getCodes())) {
-            url = url + "&codes=" + query.getIds();
+            url = url + "&codes=" + query.getCodes();
         }
         String result = httpclient().get(url);
         log.info("projectPage.result:{}", result);
