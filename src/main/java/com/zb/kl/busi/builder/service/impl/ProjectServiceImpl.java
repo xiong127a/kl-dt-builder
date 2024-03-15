@@ -89,6 +89,9 @@ public class ProjectServiceImpl implements IProjectService {
         if (StringUtils.isNotEmpty(query.getIds())) {
             url = url + "&ids=" + query.getIds();
         }
+        if (StringUtils.isNotEmpty(query.getCodes())) {
+            url = url + "&codes=" + query.getIds();
+        }
         String result = httpclient().get(url);
         log.info("projectPage.result:{}", result);
         if (StrUtil.isBlank(result)) {
