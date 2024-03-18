@@ -65,11 +65,11 @@ public abstract class ModelServiceImpl<M extends BaseMapper<T>, T> extends Servi
         }
         BaseModelDefinition definition = resp.getData();
         // 构建完整模型
-        this.buildFull(definition);
+        BaseModelDefinition fullDefinition = this.buildFull(definition);
         // 存入数据库
         Object result = this.saveDefinitionObject(definition);
         // 缓存管理
-        this.doManager(definition);
+        this.doManager(fullDefinition);
         // 关系管理
 //        this.doRelationManager(definition);
         return APIResponse.success(result);
