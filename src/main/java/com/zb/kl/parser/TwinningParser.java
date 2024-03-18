@@ -3,17 +3,21 @@ package com.zb.kl.parser;
 import com.alibaba.fastjson.JSONObject;
 import com.zb.kl.kldtcommons.metadata.PropertyBindingDefinition;
 import com.zb.kl.kldtcommons.metadata.TwinningDefinition;
+import com.zb.kl.kldtcommons.metadata.annotations.KLAspectModel;
 import com.zb.kl.kldtcommons.metadata.annotations.KLDigitalTwin;
 import com.zb.kl.kldtcommons.metadata.annotations.KLPropertyBinding;
 import com.zb.kl.kldtcommons.metadata.annotations.KLPropertyBindings;
 import com.zb.kl.kldtcommons.parser.AnnotationParser;
+import com.zb.kl.kldtcommons.skeleton.AspectModel;
 import com.zb.kl.kldtcommons.skeleton.DigitalTwin;
 import lombok.extern.slf4j.Slf4j;
+import org.reflections.Reflections;
 import org.springframework.stereotype.Component;
 
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 
 @Slf4j
 @Component
@@ -41,8 +45,15 @@ public class TwinningParser extends AnnotationParser<DigitalTwin, TwinningDefini
     }
 
     public void init() {
-        Class<DigitalTwin> twinningModel = (Class<DigitalTwin>) forClazz("com.zb.kl.kldtcommons.skeleton.DigitalTwin");
-        createInternalShape(twinningModel);
+        String packagePath = "com.zb.kl";
+        Reflections reflections = new Reflections(packagePath);
+        Set<Class<?>> set = reflections.getTypesAnnotatedWith(KLDigitalTwin.class, true);
+        for (Class<?> clazz : set) {
+            System.out.println("KLDigitalTwin annotation scanner => " + clazz.getName());
+            createInternalShape((Class<DigitalTwin>) clazz);
+        }
+//        Class<DigitalTwin> twinningModel = (Class<DigitalTwin>) forClazz("com.zb.kl.kldtcommons.skeleton.DigitalTwin");
+//        createInternalShape(twinningModel);
 //        Class<DigitalTwin> aspectModel1 = (Class<DigitalTwin>) forClazz("com.zb.kl.kldtcommons.skeleton.DigitalTwin1");
 //        createInternalShape(aspectModel1);
     }

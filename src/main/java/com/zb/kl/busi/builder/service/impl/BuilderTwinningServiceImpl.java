@@ -27,6 +27,7 @@ import org.springframework.transaction.annotation.Transactional;
 import javax.annotation.Resource;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 
 /**
@@ -276,14 +277,60 @@ public class BuilderTwinningServiceImpl extends ModelServiceImpl<BuilderTwinning
     }
 
     @Override
-    public JSONArray twinningTree(String pid) {
+    public JSONArray twinningTree(String pid, String center) {
         JSONArray dataArr = new JSONArray();
-        return twinningTree(dataArr, pid);
+        return twinningTree(dataArr, pid, center);
     }
 
-    public JSONArray twinningTree(JSONArray dataArr, String pid) {
+    public JSONArray twinningTree(JSONArray dataArr, String pid, String center) {
+        // 内置
+        Collection<TwinningDefinition> values = twinningManager.getParser().getCacheMap().values();
+        List<String> builtinIds = new ArrayList<>();
+        for (TwinningDefinition def : values) {
+            if (pid.equals(def.getParentId())) {
+                builtinIds.add(def.getId());
+            }
+        }
+        List<TwinningDefinition> listData = new ArrayList<>();
+        // 内置
+        for (String tid : builtinIds) {
+            TwinningDefinition twinningDefinition = (TwinningDefinition) twinningManager.getParser().twinningCache.get(tid);
+            if (twinningDefinition != null) {
+                listData.add(twinningDefinition);
+            }
+        }
+        // 自定义
         LambdaQueryWrapper<BuilderTwinning> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(BuilderTwinning::getParentId, pid);
+        wrapper.eq(BuilderTwinning::getCenter, center);
+        List<BuilderTwinning> list = this.list(wrapper);
+        for (BuilderTwinning twinning : list) {
+            TwinningDefinition twinningDefinition = (TwinningDefinition) twinningManager.get(twinning.getId());
+            if (twinningDefinition != null) {
+                listData.add(twinningDefinition);
+            }
+        }
+        for (TwinningDefinition twinningDefinition : listData) {
+            JSONObject eleObj = new JSONObject();
+            eleObj.put("label", twinningDefinition.getName());
+            eleObj.put("key", twinningDefinition.getId());
+            eleObj.put("taskType", ModelType.DigitalTwin.name().toUpperCase());
+            eleObj.put("taskCategory", "Twin");
+            JSONArray subDataArr = new JSONArray();
+            twinningTree(subDataArr, twinningDefinition.getId(), center);
+            if (subDataArr.size() > 0) {
+                eleObj.put("children", subDataArr);
+            }
+            dataArr.add(eleObj);
+        }
+        return dataArr;
+    }
+
+    @Deprecated
+    public JSONArray twinningTree2(JSONArray dataArr, String pid, String center) {
+        LambdaQueryWrapper<BuilderTwinning> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(BuilderTwinning::getParentId, pid);
+        wrapper.eq(BuilderTwinning::getCenter, center);
         List<BuilderTwinning> list = this.list(wrapper);
         for (BuilderTwinning twinning : list) {
             TwinningDefinition twinningDefinition = (TwinningDefinition) twinningManager.get(twinning.getId());
@@ -297,7 +344,7 @@ public class BuilderTwinningServiceImpl extends ModelServiceImpl<BuilderTwinning
             eleObj.put("taskType", ModelType.DigitalTwin.name().toUpperCase());
             eleObj.put("taskCategory", "Twin");
             JSONArray subDataArr = new JSONArray();
-            twinningTree(subDataArr, twinningDefinition.getId());
+            twinningTree(subDataArr, twinningDefinition.getId(), center);
             if (subDataArr.size() > 0) {
                 eleObj.put("children", subDataArr);
             }

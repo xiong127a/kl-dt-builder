@@ -27,7 +27,8 @@ public interface IBuilderTwinningService extends IService<BuilderTwinning> {
     /**
      * 根据父模型id查询该父模型下孪生体模型树JSON
      * @param pid 父模型id
+     * @param center 能力中心id
      * @return 孪生体模型树JSON
      */
-    JSONArray twinningTree(String pid);
+    JSONArray twinningTree(String pid, String center);
 }

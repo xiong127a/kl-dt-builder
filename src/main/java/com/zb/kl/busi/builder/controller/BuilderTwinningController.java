@@ -106,12 +106,13 @@ public class BuilderTwinningController {
         return APIResponse.success(twinningService.listModelsByIds(ids));
     }
 
-    @ApiOperation(value = "孪生体树", notes = "根据父模型id查询该父模型下孪生体模型树JSON")
+    @ApiOperation(value = "孪生体树（含内置）", notes = "根据父模型id查询该父模型下孪生体模型树JSON")
     @ApiImplicitParams(value = {
-            @ApiImplicitParam(paramType = "query", name = "pid", value = "父模型id", required = false, dataType = "String")
+            @ApiImplicitParam(paramType = "query", name = "pid", value = "父模型id", required = false, dataType = "String"),
+            @ApiImplicitParam(paramType = "query", name = "center", value = "能力中心id", required = true, dataType = "String")
     })
     @GetMapping(value = "/twinningTree")
-    public APIResponse<Object> twinningTree(String pid) {
-        return APIResponse.success(twinningService.twinningTree(StrUtil.isNotEmpty(pid) ? pid : ModelType.DigitalTwin.name()));
+    public APIResponse<Object> twinningTree(String pid, String center) {
+        return APIResponse.success(twinningService.twinningTree(StrUtil.isNotEmpty(pid) ? pid : ModelType.DigitalTwin.name(), center));
     }
 }
