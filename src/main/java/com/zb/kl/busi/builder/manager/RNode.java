@@ -1,0 +1,59 @@
+package com.zb.kl.busi.builder.manager;
+
+import com.zb.kl.kldtcommons.types.ModelType;
+
+/**
+ * 节点父类
+ *
+ * @author qianyue
+ * @since 2024-03-08
+ */
+public class RNode {
+
+    /**
+     * 模型id
+     */
+    private String id;
+
+    /**
+     * 模型名字
+     */
+    private String name;
+
+    /**
+     * 模型类型
+     */
+    private ModelType modelType;
+
+    public String getId() {
+        return id;
+    }
+
+    public void setId(String id) {
+        this.id = id;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public ModelType getModelType() {
+        return modelType;
+    }
+
+    public void setModelType(ModelType modelType) {
+        this.modelType = modelType;
+    }
+
+    public String alias() {
+        return String.format("%s::%s::%s", this.getId(), this.getName(), this.getModelType().name());
+    }
+
+    public static String alias(String id, String name, ModelType modelType) {
+        return String.format("%s::%s::%s", id, name, modelType.name());
+    }
+}

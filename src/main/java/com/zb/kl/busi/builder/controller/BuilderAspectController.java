@@ -38,7 +38,7 @@ public class BuilderAspectController {
         return aspectService.release(text);
     }
 
-    @ApiOperation(value = "查询（内置孪生体）", notes = "根据id查询内置孪生体")
+    @ApiOperation(value = "查询（内置）", notes = "根据id查询内置孪生体")
     @ApiImplicitParams(value = {
             @ApiImplicitParam(paramType = "query", name = "id", value = "模型id", required = true, dataType = "String")
     })
@@ -53,7 +53,7 @@ public class BuilderAspectController {
         return APIResponse.success(aspectService.listModels());
     }
 
-    @ApiOperation(value = "模型查询", notes = "根据id查询数字模型定义")
+    @ApiOperation(value = "查询", notes = "根据id查询数字模型定义")
     @ApiImplicitParams(value = {
             @ApiImplicitParam(paramType = "query", name = "id", value = "模型id", required = true, dataType = "String")
     })
@@ -69,5 +69,26 @@ public class BuilderAspectController {
     @GetMapping(value = "/listModelsByIds")
     public APIResponse<Object> listModelsByIds(@RequestParam("ids") List<String> ids) {
         return APIResponse.success(aspectService.listModelsByIds(ids));
+    }
+
+    @ApiOperation(value = "模型查询（构建后）", notes = "根据id查询构建后的数字模型完整定义")
+    @ApiImplicitParams(value = {
+            @ApiImplicitParam(paramType = "query", name = "id", value = "模型id", required = true, dataType = "String")
+    })
+    @GetMapping(value = "/getAndBuildModelById")
+    public APIResponse<Object> getAndBuildModelById(@RequestParam("id") String id) {
+        return APIResponse.success(aspectService.getAndBuildModelById(id));
+    }
+
+    @ApiOperation(value = "内置数字模型列表", notes = "内置数字模型列表")
+    @GetMapping(value = "/listBuiltinModels")
+    public APIResponse<Object> listBuiltinModels() {
+        return APIResponse.success(aspectService.listBuiltinModels());
+    }
+
+    @ApiOperation(value = "数字模型列表（含内置、自定义）", notes = "数字模型列表（含内置、自定义）")
+    @GetMapping(value = "/listModelsAll")
+    public APIResponse<Object> listModelsAll() {
+        return APIResponse.success(aspectService.listModelsAll());
     }
 }

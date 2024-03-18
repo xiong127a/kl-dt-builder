@@ -2,26 +2,21 @@ package com.zb.kl.busi.builder.service.impl;
 
 import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.StrUtil;
-import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.zb.kl.busi.builder.entity.BuilderTwinning;
 import com.zb.kl.busi.builder.entity.BuilderTwinningVersion;
-import com.zb.kl.busi.builder.manager.AspectManager;
-import com.zb.kl.busi.builder.manager.TwinningManager;
+import com.zb.kl.busi.builder.manager.*;
 import com.zb.kl.busi.builder.mapper.BuilderTwinningMapper;
 import com.zb.kl.busi.builder.service.IBuilderTwinningService;
 import com.zb.kl.busi.builder.service.IBuilderTwinningVersionService;
 import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.ResponseCode;
-import com.zb.kl.kldtcommons.metadata.AspectDefinition;
-import com.zb.kl.kldtcommons.metadata.BaseModelDefinition;
-import com.zb.kl.kldtcommons.metadata.PropertyBindingDefinition;
-import com.zb.kl.kldtcommons.metadata.TwinningDefinition;
+import com.zb.kl.kldtcommons.metadata.*;
 import com.zb.kl.kldtcommons.types.ModelType;
+import com.zb.kl.kldtcommons.utils.response.R;
 import com.zb.kl.kldtcommons.utils.response.RC;
 import com.zb.kl.util.DigitalTwinJsonUtil;
 import lombok.extern.slf4j.Slf4j;
@@ -51,6 +46,8 @@ public class BuilderTwinningServiceImpl extends ModelServiceImpl<BuilderTwinning
     private TwinningManager twinningManager;
     @Resource
     private AspectManager aspectManager;
+    @Resource
+    private RelationManager relationManager;
     @Resource
     private IBuilderTwinningVersionService twinningVersionService;
     @Resource
@@ -126,8 +123,64 @@ public class BuilderTwinningServiceImpl extends ModelServiceImpl<BuilderTwinning
 
     @Override
     protected void doManager(BaseModelDefinition definition) {
-        // 缓存管理 TODO 此处已存在缓存需增加版本   孪生体模型版本号变更，数字模型暂无版本概念
+        // 缓存管理
         twinningManager.add(definition);
+    }
+
+    @Override
+    protected void doRelationManager(BaseModelDefinition definition) {
+        relationManager.handler(definition);
+        System.out.println("111");
+    }
+
+    @Deprecated
+    protected void doRelationManager2(BaseModelDefinition definition) {
+        TwinningDefinition twinningDefinition = (TwinningDefinition) definition;
+//        BaseModelDefinition twinningDefinition = definition;
+        EntityReferencesDefinition entityReferences = twinningDefinition.getEntityReferences();
+//        List<String> lineages = entityReferences.getLineages();
+//        lineages.add(twinningDefinition.getId());
+//        buildLineages(twinningDefinition, lineages);
+        // TODO
+        List<RelationshipDefinition> references = entityReferences.getReferences();
+        if (references.size() > 0) {
+            ReferenceNode referenceNode = new ReferenceNode();
+            referenceNode.setId(twinningDefinition.getId());
+            referenceNode.setName(twinningDefinition.getName());
+            referenceNode.setModelType(twinningDefinition.getModelType());
+//            relationManager.get(referenceNode.alias());
+            for (RelationshipDefinition def : references) {
+                RelationNode relationNode = new RelationNode();
+                relationNode.setId(def.getModelId());
+                relationNode.setName(def.getModelName());
+                relationNode.setModelType(def.getModelType());
+                relationNode.setRelationshipType(def.getRelationshipType());
+                if (twinningManager.keySet().contains(relationNode.getId())) {
+                    relationNode.setRelease(true);
+                }
+                referenceNode.getRefers().put(relationNode.alias(), relationNode);
+            }
+            relationManager.add(referenceNode);
+        }
+    }
+
+    /**
+     * 构建继承血缘
+     * @param twinningDefinition 当前孪生体模型定义
+     * @param lineages 继承
+     */
+    private void buildLineages(TwinningDefinition twinningDefinition, List<String> lineages) {
+        lineages.add(twinningDefinition.getId());
+        if (ModelType.DigitalTwin.name().equals(twinningDefinition.getId())) {
+            return;
+        }
+        String parentId = twinningDefinition.getParentId();
+        if (StrUtil.isEmpty(parentId)) {
+            log.error("存在错误的血缘关系！缺少父模型[id -> " + twinningDefinition.getId());
+            return;
+        }
+        TwinningDefinition parentDefinition = (TwinningDefinition) twinningManager.get(parentId);
+        buildLineages(parentDefinition, lineages);
     }
 
     @Override
@@ -158,6 +211,11 @@ public class BuilderTwinningServiceImpl extends ModelServiceImpl<BuilderTwinning
     @Override
     public BaseModelDefinition getModelById(String id) {
         return twinningManager.get(id);
+    }
+
+    @Override
+    public BaseModelDefinition getAndBuildModelById(String id) {
+        return twinningManager.getAndBuildById(id);
     }
 
     @Override

@@ -6,11 +6,13 @@ import com.zb.kl.kldtcommons.metadata.annotations.KLAspectModel;
 import com.zb.kl.kldtcommons.parser.AnnotationParser;
 import com.zb.kl.kldtcommons.skeleton.AspectModel;
 import lombok.extern.slf4j.Slf4j;
+import org.reflections.Reflections;
 import org.springframework.stereotype.Component;
 
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 
 @Slf4j
 @Component
@@ -41,8 +43,14 @@ public class AspectParser extends AnnotationParser<AspectModel, AspectDefinition
     }
 
     public void init() {
-        Class<AspectModel> aspectModel = (Class<AspectModel>) forClazz("com.zb.kl.kldtcommons.skeleton.AspectModel");
-        createInternalShape(aspectModel);
+        String packagePath = "com.zb.kl";
+        Reflections reflections = new Reflections(packagePath);
+        Set<Class<?>> set = reflections.getTypesAnnotatedWith(KLAspectModel.class, true);
+        for (Class<?> clazz : set) {
+            System.out.println("KLAspectModel annotation scanner => " + clazz.getName());
+//            Class<AspectModel> aspectModel = (Class<AspectModel>) forClazz("com.zb.kl.kldtcommons.skeleton.AspectModel");
+            createInternalShape((Class<AspectModel>) clazz);
+        }
 //        Class<AspectModel> aspectModel1 = (Class<AspectModel>) forClazz("com.zb.kldtdemo.common.skeleton.AspectModel1");
 //        createInternalShape(aspectModel1);
     }

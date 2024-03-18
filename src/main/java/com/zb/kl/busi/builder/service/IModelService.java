@@ -13,6 +13,10 @@ import java.util.List;
  */
 public interface IModelService<T> {
 
+    default List<BaseModelDefinition> listModelsAll() {
+        return null;
+    }
+
     default List<BaseModelDefinition> listBuiltinModels() {
         return null;
     }
@@ -26,6 +30,10 @@ public interface IModelService<T> {
     }
 
     default BaseModelDefinition getModelById(String id) {
+        return null;
+    }
+
+    default BaseModelDefinition getAndBuildModelById(String id) {
         return null;
     }
 

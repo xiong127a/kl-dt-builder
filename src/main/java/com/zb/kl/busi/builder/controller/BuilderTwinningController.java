@@ -88,6 +88,15 @@ public class BuilderTwinningController {
         return APIResponse.success(twinningService.getModelById(id));
     }
 
+    @ApiOperation(value = "模型查询（构建后）", notes = "根据id查询构建后的孪生体模型完整定义")
+    @ApiImplicitParams(value = {
+            @ApiImplicitParam(paramType = "query", name = "id", value = "模型id", required = true, dataType = "String")
+    })
+    @GetMapping(value = "/getAndBuildModelById")
+    public APIResponse<Object> getAndBuildModelById(@RequestParam("id") String id) {
+        return APIResponse.success(twinningService.getAndBuildModelById(id));
+    }
+
     @ApiOperation(value = "模型查询（多）", notes = "根据id集合查询孪生体模型定义集合")
     @ApiImplicitParams(value = {
             @ApiImplicitParam(paramType = "query", name = "ids", value = "模型id集合", required = true, dataType = "String")

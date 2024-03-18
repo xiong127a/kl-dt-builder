@@ -70,6 +70,8 @@ public abstract class ModelServiceImpl<M extends BaseMapper<T>, T> extends Servi
         Object result = this.saveDefinitionObject(definition);
         // 缓存管理
         this.doManager(definition);
+        // 关系管理
+//        this.doRelationManager(definition);
         return APIResponse.success(result);
     }
 
@@ -113,6 +115,12 @@ public abstract class ModelServiceImpl<M extends BaseMapper<T>, T> extends Servi
      */
     protected abstract void doManager(BaseModelDefinition definition);
 
+    /**
+     * 关系管理
+     * @param definition 当前模型定义
+     */
+    protected abstract void doRelationManager(BaseModelDefinition definition);
+
     @Override
     public void regain(int current, int size, List<T> notBuildList, boolean isSearch) {
         if (notBuildList == null) {
@@ -145,6 +153,7 @@ public abstract class ModelServiceImpl<M extends BaseMapper<T>, T> extends Servi
                 continue;
             }
             this.doManager(definition);
+            this.doRelationManager(definition);
         }
         if (tempFailList.size() == 0) {
             return;

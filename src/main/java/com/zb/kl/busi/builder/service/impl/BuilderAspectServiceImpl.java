@@ -7,6 +7,7 @@ import com.zb.kl.busi.builder.mapper.BuilderAspectMapper;
 import com.zb.kl.busi.builder.service.IBuilderAspectService;
 import com.zb.kl.kldtcommons.metadata.AspectDefinition;
 import com.zb.kl.kldtcommons.metadata.BaseModelDefinition;
+import com.zb.kl.kldtcommons.types.ModelType;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import com.zb.kl.common.APIResponse;
@@ -16,6 +17,7 @@ import javax.annotation.Resource;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 
 /**
  * <p>
@@ -74,8 +76,27 @@ public class BuilderAspectServiceImpl extends ModelServiceImpl<BuilderAspectMapp
     }
 
     @Override
+    protected void doRelationManager(BaseModelDefinition definition) {
+        // TODO
+    }
+
+    @Override
+    public List<BaseModelDefinition> listModelsAll() {
+        List<BaseModelDefinition> list = this.listBuiltinModels();
+        list.addAll(this.listModels());
+        return list;
+    }
+
+    @Override
     public List<BaseModelDefinition> listBuiltinModels() {
-        return null;
+        Set<String> keySet = aspectManager.getParser().getCacheMap().keySet();
+        List<BaseModelDefinition> data = new ArrayList<>();
+        for (String key : keySet) {
+            if (!ModelType.AspectModel.name().equalsIgnoreCase(key)) {
+                data.add((AspectDefinition) aspectManager.getParser().getCacheMap().get(key));
+            }
+        }
+        return data;
     }
 
     @Override
@@ -91,6 +112,11 @@ public class BuilderAspectServiceImpl extends ModelServiceImpl<BuilderAspectMapp
     @Override
     public BaseModelDefinition getModelById(String id) {
         return aspectManager.get(id);
+    }
+
+    @Override
+    public BaseModelDefinition getAndBuildModelById(String id) {
+        return aspectManager.getAndBuildById(id);
     }
 
     @Override
