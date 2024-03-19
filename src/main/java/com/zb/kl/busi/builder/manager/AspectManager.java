@@ -26,7 +26,7 @@ public class AspectManager extends BuilderManager {
     }
 
     @Override
-    public BaseModelDefinition getAllAndBuildById(String id) {
+    public BaseModelDefinition getBuiltModelInAllScopesById(String id) {
         // 内置模型，不需要构建
         AspectDefinition builtinDefinition = aspectParser.getCacheMap().get(id);
         if (builtinDefinition != null) {

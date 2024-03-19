@@ -3,7 +3,6 @@ package com.zb.kl.busi.builder.service.impl;
 import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
-import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.zb.kl.busi.builder.entity.DigitalSystemPathEntity;
 import com.zb.kl.busi.builder.manager.AspectManager;
@@ -12,10 +11,8 @@ import com.zb.kl.busi.builder.service.IDigitalSystemPathService;
 import com.zb.kl.busi.builder.vo.DigitalThreadDefinitionRequest;
 import com.zb.kl.busi.builder.vo.DigitalThreadOnlineRequest;
 import com.zb.kl.busi.builder.vo.DigitalThreadRequest;
-import com.zb.kl.busi.builder.vo.DolphinUserVo;
 import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.Constant;
-import com.zb.kl.common.StringEnum;
 import com.zb.kl.busi.builder.service.IExecutorService;
 import com.zb.kl.kldtcommons.metadata.AspectDefinition;
 import com.zb.kl.kldtcommons.metadata.PropertyBindingDefinition;
@@ -31,7 +28,6 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
 import org.springframework.util.ObjectUtils;
-import org.springframework.util.StringUtils;
 import org.springframework.web.client.RestTemplate;
 
 import javax.annotation.Resource;
@@ -182,7 +178,7 @@ public class ExecutorServiceImpl implements IExecutorService {
             }
             // TODO 取孪生体完整定义替换  添加关联的数字模型定义
             JSONArray aspectArr = new JSONArray();
-            TwinningDefinition twinningDefinition = (TwinningDefinition) twinningManager.getAllAndBuildById(id);
+            TwinningDefinition twinningDefinition = (TwinningDefinition) twinningManager.getBuiltModelInAllScopesById(id);
             JSONArray digitalSystemArr = new JSONArray();
             for (int j = 0; j < twinningDefinition.getPropertyBindings().size(); j++) {
                 PropertyBindingDefinition propertyBindingDefinition = twinningDefinition.getPropertyBindings().get(j);
@@ -191,7 +187,7 @@ public class ExecutorServiceImpl implements IExecutorService {
                     log.warn("孪生体{}绑定的数字模型不存在！", twinningDefinition.getName());
                     continue;
                 }
-                AspectDefinition aspectDefinition = (AspectDefinition) aspectManager.getAllAndBuildById(aspectId);
+                AspectDefinition aspectDefinition = (AspectDefinition) aspectManager.getBuiltModelInAllScopesById(aspectId);
                 String s = JSONObject.toJSONString(aspectDefinition);
                 aspectDefinition = JSONObject.parseObject(s, AspectDefinition.class);
                 aspectArr.add(aspectDefinition);

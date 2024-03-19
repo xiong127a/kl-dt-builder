@@ -216,14 +216,14 @@ public class BuilderTwinningServiceImpl extends ModelServiceImpl<BuilderTwinning
 
     @Override
     public BaseModelDefinition getAndBuildModelById(String id) {
-        return twinningManager.getAndBuildById(id);
+        return twinningManager.getBuiltModelInAllScopesById(id);
     }
 
     @Override
     public List<BaseModelDefinition> listModelsByIds(List<String> ids) {
         List<BaseModelDefinition> list = new ArrayList<>();
         for (String id : ids) {
-            BaseModelDefinition definition = twinningManager.get(id);
+            BaseModelDefinition definition = twinningManager.getBuiltModelInAllScopesById(id);
             if (definition != null) {
                 list.add(definition);
             }

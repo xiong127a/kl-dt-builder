@@ -39,7 +39,7 @@ public class TwinningManager extends BuilderManager {
     }
 
     @Override
-    public BaseModelDefinition getAllAndBuildById(String id) {
+    public BaseModelDefinition getBuiltModelInAllScopesById(String id) {
         // 内置模型，需要构建
         TwinningDefinition builtinDefinition = twinningParser.getCacheMap().get(id);
         if (builtinDefinition != null) {

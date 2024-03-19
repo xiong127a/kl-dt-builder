@@ -84,7 +84,7 @@ public abstract class BuilderManager {
      * 获取构建后的模型（含自定义、内置）
      * @return 模型定义
      */
-    public abstract BaseModelDefinition getAllAndBuildById(String id);
+    public abstract BaseModelDefinition getBuiltModelInAllScopesById(String id);
 
     /**
      * 同get()

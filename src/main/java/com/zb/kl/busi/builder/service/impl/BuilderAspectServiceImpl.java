@@ -116,14 +116,14 @@ public class BuilderAspectServiceImpl extends ModelServiceImpl<BuilderAspectMapp
 
     @Override
     public BaseModelDefinition getAndBuildModelById(String id) {
-        return aspectManager.getAndBuildById(id);
+        return aspectManager.getBuiltModelInAllScopesById(id);
     }
 
     @Override
     public List<BaseModelDefinition> listModelsByIds(List<String> ids) {
         List<BaseModelDefinition> list = new ArrayList<>();
         for (String id : ids) {
-            BaseModelDefinition definition = aspectManager.get(id);
+            BaseModelDefinition definition = aspectManager.getBuiltModelInAllScopesById(id);
             if (definition != null) {
                 list.add(definition);
             }

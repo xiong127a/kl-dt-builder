@@ -49,13 +49,13 @@ public class BuilderTwinningController {
         return twinningService.releaseTest(text);
     }
 
-    @ApiOperation(value = "内置孪生体列表", notes = "内置孪生体列表")
+    @ApiOperation(value = "孪生体模型列表（内置）", notes = "内置孪生体列表")
     @GetMapping(value = "/listBuiltinModels")
     public APIResponse<Object> listBuiltinModels() {
         return APIResponse.success(twinningService.listBuiltinModels());
     }
 
-    @ApiOperation(value = "查询（内置孪生体）", notes = "根据id查询内置孪生体")
+    @ApiOperation(value = "模型查询（内置孪生体）", notes = "根据id查询内置孪生体模型")
     @ApiImplicitParams(value = {
             @ApiImplicitParam(paramType = "query", name = "id", value = "模型id", required = true, dataType = "String")
     })
@@ -64,13 +64,13 @@ public class BuilderTwinningController {
         return APIResponse.success(twinningService.getBuiltinModelById(id));
     }
 
-    @ApiOperation(value = "孪生体模型列表（全部）", notes = "孪生体模型列表")
+    @ApiOperation(value = "孪生体模型列表（自定义）", notes = "孪生体模型列表（自定义）")
     @GetMapping(value = "/listModels")
     public APIResponse<Object> listModels() {
         return APIResponse.success(twinningService.listModels());
     }
 
-    @ApiOperation(value = "孪生体模型列表（能力中心）", notes = "根据能力中心查询孪生体模型列表")
+    @ApiOperation(value = "孪生体模型列表（能力中心、自定义）", notes = "根据能力中心查询孪生体模型列表（自定义）")
     @ApiImplicitParams(value = {
             @ApiImplicitParam(paramType = "query", name = "centre", value = "能力中心id", required = true, dataType = "String")
     })
@@ -79,7 +79,7 @@ public class BuilderTwinningController {
         return APIResponse.success(twinningService.listModelByCentre(centre));
     }
 
-    @ApiOperation(value = "模型查询", notes = "根据id查询孪生体模型定义")
+    @ApiOperation(value = "模型查询（自定义）", notes = "根据id查询孪生体模型定义（自定义）")
     @ApiImplicitParams(value = {
             @ApiImplicitParam(paramType = "query", name = "id", value = "模型id", required = true, dataType = "String")
     })
@@ -88,7 +88,7 @@ public class BuilderTwinningController {
         return APIResponse.success(twinningService.getModelById(id));
     }
 
-    @ApiOperation(value = "模型查询（构建后）", notes = "根据id查询构建后的孪生体模型完整定义")
+    @ApiOperation(value = "模型查询（含内置、自定义）", notes = "根据id查询构建后的孪生体模型完整定义（含内置、自定义）")
     @ApiImplicitParams(value = {
             @ApiImplicitParam(paramType = "query", name = "id", value = "模型id", required = true, dataType = "String")
     })
@@ -97,7 +97,7 @@ public class BuilderTwinningController {
         return APIResponse.success(twinningService.getAndBuildModelById(id));
     }
 
-    @ApiOperation(value = "模型查询（多）", notes = "根据id集合查询孪生体模型定义集合")
+    @ApiOperation(value = "模型查询（多，含内置、自定义）", notes = "根据id集合查询孪生体模型定义集合（多，含内置、自定义）")
     @ApiImplicitParams(value = {
             @ApiImplicitParam(paramType = "query", name = "ids", value = "模型id集合", required = true, dataType = "String")
     })
