@@ -244,6 +244,7 @@ public class ExecutorServiceImpl implements IExecutorService {
                 String systemKey = dataObj.getString("systemKey");
                 String kafkaUrl = dataObj.getString("kafkaUrl");
                 JSONObject digitalSystemConnParamObj = new JSONObject();
+                digitalSystemConnParamObj.put("id", digitalSystemId);
                 digitalSystemConnParamObj.put("host", host);
                 digitalSystemConnParamObj.put("port", port);
                 digitalSystemConnParamObj.put("dbType", type);
