@@ -147,13 +147,13 @@ public abstract class ModelServiceImpl<M extends BaseMapper<T>, T> extends Servi
                 log.error("Unknown definition error. {}", t);
                 continue;
             }
-            BaseModelDefinition baseDefinition = this.buildFull(definition);
-            if (baseDefinition == null) {
+            BaseModelDefinition fullDefinition = this.buildFull(definition);
+            if (fullDefinition == null) {
                 tempFailList.add(t);
                 continue;
             }
-            this.doManager(definition);
-            this.doRelationManager(definition);
+            this.doManager(fullDefinition);
+            this.doRelationManager(fullDefinition);
         }
         if (tempFailList.size() == 0) {
             return;
