@@ -2,6 +2,7 @@ package com.zb.kl.parser;
 
 import com.alibaba.fastjson.JSONObject;
 import com.zb.kl.kldtcommons.metadata.AspectDefinition;
+import com.zb.kl.kldtcommons.metadata.TwinningDefinition;
 import com.zb.kl.kldtcommons.metadata.annotations.KLAspectModel;
 import com.zb.kl.kldtcommons.parser.AnnotationParser;
 import com.zb.kl.kldtcommons.skeleton.AspectModel;
@@ -51,6 +52,10 @@ public class AspectParser extends AnnotationParser<AspectModel, AspectDefinition
 //            Class<AspectModel> aspectModel = (Class<AspectModel>) forClazz("com.zb.kl.kldtcommons.skeleton.AspectModel");
             createInternalShape((Class<AspectModel>) clazz);
         }
+
+        // 初始化内置数字模型
+        initBuild();
+
 //        Class<AspectModel> aspectModel1 = (Class<AspectModel>) forClazz("com.zb.kldtdemo.common.skeleton.AspectModel1");
 //        createInternalShape(aspectModel1);
     }
@@ -74,5 +79,16 @@ public class AspectParser extends AnnotationParser<AspectModel, AspectDefinition
         return klAspectModel.name();
     }
 
+    public void initBuild() {
+        for (String key : getCacheMap().keySet()) {
+            AspectDefinition aspectDefinition = getCacheMap().get(key);
+            aspectDefinition = this.builtinBuild(aspectDefinition);
+            getCacheMap().put(key, aspectDefinition);
+        }
+    }
 
+    public AspectDefinition builtinBuild(AspectDefinition currentDefinition) {
+        AspectDefinition baseDefinition = this.getCacheMap().get("AspectModel");
+        return currentDefinition.build(baseDefinition);
+    }
 }

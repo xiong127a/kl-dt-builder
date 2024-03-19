@@ -182,7 +182,7 @@ public class ExecutorServiceImpl implements IExecutorService {
             }
             // TODO 取孪生体完整定义替换  添加关联的数字模型定义
             JSONArray aspectArr = new JSONArray();
-            TwinningDefinition twinningDefinition = (TwinningDefinition) twinningManager.getAndBuildById(id);
+            TwinningDefinition twinningDefinition = (TwinningDefinition) twinningManager.getAllAndBuildById(id);
             JSONArray digitalSystemArr = new JSONArray();
             for (int j = 0; j < twinningDefinition.getPropertyBindings().size(); j++) {
                 PropertyBindingDefinition propertyBindingDefinition = twinningDefinition.getPropertyBindings().get(j);
@@ -191,7 +191,7 @@ public class ExecutorServiceImpl implements IExecutorService {
                     log.warn("孪生体{}绑定的数字模型不存在！", twinningDefinition.getName());
                     continue;
                 }
-                AspectDefinition aspectDefinition = (AspectDefinition) aspectManager.getAndBuildById(aspectId);
+                AspectDefinition aspectDefinition = (AspectDefinition) aspectManager.getAllAndBuildById(aspectId);
                 String s = JSONObject.toJSONString(aspectDefinition);
                 aspectDefinition = JSONObject.parseObject(s, AspectDefinition.class);
                 aspectArr.add(aspectDefinition);

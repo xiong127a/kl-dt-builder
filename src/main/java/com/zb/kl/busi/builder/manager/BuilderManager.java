@@ -75,6 +75,17 @@ public abstract class BuilderManager {
         return this.build(definition);
     }
 
+    public BaseModelDefinition getAllAndBuildById2(String id) {
+        BaseModelDefinition definition = this.get(id);
+        return this.build(definition);
+    }
+
+    /**
+     * 获取构建后的模型（含自定义、内置）
+     * @return 模型定义
+     */
+    public abstract BaseModelDefinition getAllAndBuildById(String id);
+
     /**
      * 同get()
      * @param id 模型id

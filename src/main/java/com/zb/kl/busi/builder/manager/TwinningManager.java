@@ -1,8 +1,10 @@
 package com.zb.kl.busi.builder.manager;
 
 import cn.hutool.core.util.StrUtil;
+import com.zb.kl.kldtcommons.metadata.AspectDefinition;
 import com.zb.kl.kldtcommons.metadata.BaseModelDefinition;
 import com.zb.kl.kldtcommons.metadata.TwinningDefinition;
+import com.zb.kl.kldtcommons.types.ModelType;
 import com.zb.kl.parser.TwinningParser;
 import org.springframework.stereotype.Component;
 
@@ -34,6 +36,22 @@ public class TwinningManager extends BuilderManager {
         Set<String> ids = centre2IdCache.computeIfAbsent(definition.getCentre(), v -> new HashSet<>());
         ids.add(definition.getId());
         return definition;
+    }
+
+    @Override
+    public BaseModelDefinition getAllAndBuildById(String id) {
+        // 内置模型，需要构建
+        TwinningDefinition builtinDefinition = twinningParser.getCacheMap().get(id);
+        if (builtinDefinition != null) {
+//            if (ModelType.DigitalTwin.name().equalsIgnoreCase(builtinDefinition.getId())) {
+//                return builtinDefinition;
+//            }
+//            return this.build(builtinDefinition);
+            return builtinDefinition;
+        }
+        // 自定义模型，不需要构建
+//        return this.getAndBuildById(id);
+        return this.get(id);
     }
 
     public BaseModelDefinition get(String name, String centre) {
@@ -82,7 +100,7 @@ public class TwinningManager extends BuilderManager {
             // 获取缓存孪生体
             TwinningDefinition parentDefinition = (TwinningDefinition) this.get(definition.getParentId());
             if (parentDefinition == null) {
-                // 获取内置孪生体
+                // 获取内置孪生体   TODO 是否递归
                 parentDefinition = twinningParser.getCacheMap().get(definition.getParentId());
             }
             return definition.build(parentDefinition);
