@@ -217,14 +217,14 @@ public class ExecutorServiceImpl implements IExecutorService {
                 "digitalSystemData": {
                     "digitalSystemCode": "NOAH",
                     "digitalSystemPath": "com.zb.kl.kldtcommons.digital_system.instance.noah.NoahDigitalSystem",
-                    "digitalSystemConnectionPath": "com.zb.kl.kldtcommons.digital_system.instance.noah.NoahDigitalSystemConnParam"
+                    "digitalSystemConnectionPath": "com.zb.kl.kldtcommons.digital_system.instance.noah.NoahDigitalSystemConnParam",
+                    "id": ""
                 },
                 "digitalSystemConnParam": {
                     "host": "192.168.1.214",
                     "port": "39080",
                     "connectionParams": "{\"url\":\"http://192.168.1.214:39080\",\"systemKey\":\"d6ed2c7d43ef4ac0bab87c890343f616\", \"kafkaUrl\":\"192.168.5.169:9092,192.168.5.170:9092,192.168.5.171:9092\"}",
-                    "dbType": "NOAH",
-                    "id": ""
+                    "dbType": "NOAH"
                 }
             }
         ]
@@ -244,7 +244,6 @@ public class ExecutorServiceImpl implements IExecutorService {
                 String systemKey = dataObj.getString("systemKey");
                 String kafkaUrl = dataObj.getString("kafkaUrl");
                 JSONObject digitalSystemConnParamObj = new JSONObject();
-                digitalSystemConnParamObj.put("id", digitalSystemId);
                 digitalSystemConnParamObj.put("host", host);
                 digitalSystemConnParamObj.put("port", port);
                 digitalSystemConnParamObj.put("dbType", type);
@@ -261,6 +260,7 @@ public class ExecutorServiceImpl implements IExecutorService {
                 if (digitalSystemPathEntity != null) {
                     log.info("digitalSystemPathEntity -> " + digitalSystemPathEntity);
                     JSONObject digitalSystemDataObj = new JSONObject();
+                    digitalSystemDataObj.put("id", digitalSystemId);
                     digitalSystemDataObj.put("digitalSystemCode", digitalSystemPathEntity.getDigitalSystemCode());
                     digitalSystemDataObj.put("digitalSystemPath", digitalSystemPathEntity.getDigitalSystemPath());
                     digitalSystemDataObj.put("digitalSystemConnectionPath", digitalSystemPathEntity.getDigitalSystemConnectionPath());
