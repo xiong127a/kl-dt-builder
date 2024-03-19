@@ -114,7 +114,11 @@ public class TwinningParser extends AnnotationParser<DigitalTwin, TwinningDefini
         } else {
             log.error("内置孪生体类的父类不是孪生体定义！");
         }
-
+        // 添加血缘
+        if (ModelType.DigitalTwin.name().equalsIgnoreCase(document.getName())) {
+            document.setLineages(ModelType.DigitalTwin.name());
+            document.getEntityReferences().getLineages().add(ModelType.DigitalTwin.name());
+        }
     }
 
     @Override
