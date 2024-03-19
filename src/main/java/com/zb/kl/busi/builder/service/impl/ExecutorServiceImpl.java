@@ -176,7 +176,7 @@ public class ExecutorServiceImpl implements IExecutorService {
             if (StrUtil.isEmpty(id)) {
                 return APIResponse.failure();
             }
-            // TODO 取孪生体完整定义替换  添加关联的数字模型定义
+            // 取孪生体完整定义替换  添加关联的数字模型定义
             JSONArray aspectArr = new JSONArray();
             TwinningDefinition twinningDefinition = (TwinningDefinition) twinningManager.getBuiltModelInAllScopesById(id);
             JSONArray digitalSystemArr = new JSONArray();
@@ -223,7 +223,8 @@ public class ExecutorServiceImpl implements IExecutorService {
                     "host": "192.168.1.214",
                     "port": "39080",
                     "connectionParams": "{\"url\":\"http://192.168.1.214:39080\",\"systemKey\":\"d6ed2c7d43ef4ac0bab87c890343f616\", \"kafkaUrl\":\"192.168.5.169:9092,192.168.5.170:9092,192.168.5.171:9092\"}",
-                    "dbType": "NOAH"
+                    "dbType": "NOAH",
+                    "id": ""
                 }
             }
         ]
@@ -250,7 +251,7 @@ public class ExecutorServiceImpl implements IExecutorService {
                 connectionParamsObj.put("url", url);
                 connectionParamsObj.put("systemKey", systemKey);
                 connectionParamsObj.put("kafkaUrl", kafkaUrl);
-                digitalSystemConnParamObj.put("connectionParams", connectionParamsObj);
+                digitalSystemConnParamObj.put("connectionParams", connectionParamsObj.toJSONString());
                 digitalSystemObj.put("digitalSystemConnParam", digitalSystemConnParamObj);
                 Set<String> types = new HashSet<>();
                 types.add(type);
