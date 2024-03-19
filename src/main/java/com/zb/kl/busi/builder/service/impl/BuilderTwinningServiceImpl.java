@@ -130,8 +130,7 @@ public class BuilderTwinningServiceImpl extends ModelServiceImpl<BuilderTwinning
 
     @Override
     protected void doRelationManager(BaseModelDefinition definition) {
-        relationManager.handler(definition);
-        System.out.println("111");
+        relationManager.manage(definition);
     }
 
     @Deprecated

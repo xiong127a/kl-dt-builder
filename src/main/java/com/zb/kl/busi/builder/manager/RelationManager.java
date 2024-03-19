@@ -6,6 +6,7 @@ import com.zb.kl.kldtcommons.metadata.RelationshipDefinition;
 import com.zb.kl.kldtcommons.metadata.TwinningDefinition;
 import org.springframework.stereotype.Component;
 
+import java.util.HashMap;
 import java.util.List;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
@@ -21,6 +22,16 @@ import java.util.concurrent.ConcurrentMap;
 public class RelationManager {
 
     private final ConcurrentMap<String, ReferenceNode> relationCache = new ConcurrentHashMap<>();
+
+    /**
+     * 引用区，此模型节点包含其它模型节点引用
+     */
+    private final ConcurrentMap<String, ConcurrentMap<String, RelationNode>> refers = new ConcurrentHashMap<>();
+
+    /**
+     * 被引用区，此模型节点被其它模型节点引用
+     */
+    private final ConcurrentMap<String, ConcurrentMap<String, RelationNode>> beRefers = new ConcurrentHashMap<>();
 
     public ReferenceNode add(ReferenceNode node) {
         return relationCache.put(node.alias(), node);
@@ -62,6 +73,40 @@ public class RelationManager {
         return relationCache.get(key);
     }
 
+    public void manage(BaseModelDefinition definition) {
+        EntityReferencesDefinition entityReferences = definition.getEntityReferences();
+        List<RelationshipDefinition> references = entityReferences.getReferences();
+        String mainDefAlias = RelationNode.alias(definition.getId(), definition.getName(), definition.getModelType());
+        RelationNode mainRelationNode = new RelationNode();
+        mainRelationNode.setId(definition.getId());
+        mainRelationNode.setName(definition.getName());
+        mainRelationNode.setModelType(definition.getModelType());
+        for (RelationshipDefinition def : references) {
+            // 引用区
+            RelationNode relationNode = new RelationNode();
+            relationNode.setId(def.getModelId());
+            relationNode.setName(def.getModelName());
+            relationNode.setModelType(def.getModelType());
+            relationNode.setRelationshipType(def.getRelationshipType());
+            ConcurrentMap<String, RelationNode> subRefersRelationMap = refers.get(mainDefAlias);
+            if (subRefersRelationMap == null) {
+                subRefersRelationMap = new ConcurrentHashMap<>();
+                refers.put(mainDefAlias, subRefersRelationMap);
+            }
+            subRefersRelationMap.put(relationNode.alias(), relationNode);
+            // 被引用区
+            mainRelationNode.setRelationshipType(def.getRelationshipType());
+            String relationAlias = RelationNode.alias(def.getModelId(), def.getModelName(), def.getModelType());
+            ConcurrentMap<String, RelationNode> subBeRefersRelationMap = beRefers.get(relationAlias);
+            if (subBeRefersRelationMap == null) {
+                subBeRefersRelationMap = new ConcurrentHashMap<>();
+                beRefers.put(relationAlias, subBeRefersRelationMap);
+            }
+            subBeRefersRelationMap.put(mainDefAlias, mainRelationNode);
+        }
+    }
+
+    @Deprecated
     public void handler(BaseModelDefinition definition) {
         EntityReferencesDefinition entityReferences = definition.getEntityReferences();
         List<RelationshipDefinition> references = entityReferences.getReferences();
