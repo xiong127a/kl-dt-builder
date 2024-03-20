@@ -133,36 +133,36 @@ public class BuilderTwinningServiceImpl extends ModelServiceImpl<BuilderTwinning
         relationManager.manage(definition);
     }
 
-    @Deprecated
-    protected void doRelationManager2(BaseModelDefinition definition) {
-        TwinningDefinition twinningDefinition = (TwinningDefinition) definition;
-//        BaseModelDefinition twinningDefinition = definition;
-        EntityReferencesDefinition entityReferences = twinningDefinition.getEntityReferences();
-//        List<String> lineages = entityReferences.getLineages();
-//        lineages.add(twinningDefinition.getId());
-//        buildLineages(twinningDefinition, lineages);
-        // TODO
-        List<RelationshipDefinition> references = entityReferences.getReferences();
-        if (references.size() > 0) {
-            ReferenceNode referenceNode = new ReferenceNode();
-            referenceNode.setId(twinningDefinition.getId());
-            referenceNode.setName(twinningDefinition.getName());
-            referenceNode.setModelType(twinningDefinition.getModelType());
-//            relationManager.get(referenceNode.alias());
-            for (RelationshipDefinition def : references) {
-                RelationNode relationNode = new RelationNode();
-                relationNode.setId(def.getModelId());
-                relationNode.setName(def.getModelName());
-                relationNode.setModelType(def.getModelType());
-                relationNode.setRelationshipType(def.getRelationshipType());
-                if (twinningManager.keySet().contains(relationNode.getId())) {
-                    relationNode.setRelease(true);
-                }
-                referenceNode.getRefers().put(relationNode.alias(), relationNode);
-            }
-            relationManager.add(referenceNode);
-        }
-    }
+//    @Deprecated
+//    protected void doRelationManager2(BaseModelDefinition definition) {
+//        TwinningDefinition twinningDefinition = (TwinningDefinition) definition;
+////        BaseModelDefinition twinningDefinition = definition;
+//        EntityReferencesDefinition entityReferences = twinningDefinition.getEntityReferences();
+////        List<String> lineages = entityReferences.getLineages();
+////        lineages.add(twinningDefinition.getId());
+////        buildLineages(twinningDefinition, lineages);
+//        // TODO
+//        List<RelationshipDefinition> references = entityReferences.getReferences();
+//        if (references.size() > 0) {
+//            ReferenceNode referenceNode = new ReferenceNode();
+//            referenceNode.setId(twinningDefinition.getId());
+//            referenceNode.setName(twinningDefinition.getName());
+//            referenceNode.setModelType(twinningDefinition.getModelType());
+////            relationManager.get(referenceNode.alias());
+//            for (RelationshipDefinition def : references) {
+//                RelationNode relationNode = new RelationNode();
+//                relationNode.setId(def.getModelId());
+//                relationNode.setName(def.getModelName());
+//                relationNode.setModelType(def.getModelType());
+//                relationNode.setRelationshipType(def.getRelationshipType());
+//                if (twinningManager.keySet().contains(relationNode.getId())) {
+//                    relationNode.setRelease(true);
+//                }
+//                referenceNode.getRefers().put(relationNode.alias(), relationNode);
+//            }
+//            relationManager.add(referenceNode);
+//        }
+//    }
 
     /**
      * 构建继承血缘
