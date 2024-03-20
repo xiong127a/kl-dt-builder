@@ -1,14 +1,12 @@
 package com.zb.kl.busi.builder.manager;
 
+import com.alibaba.fastjson.JSONObject;
 import com.zb.kl.kldtcommons.metadata.BaseModelDefinition;
 import com.zb.kl.kldtcommons.metadata.EntityReferencesDefinition;
 import com.zb.kl.kldtcommons.metadata.RelationshipDefinition;
-import com.zb.kl.kldtcommons.metadata.TwinningDefinition;
 import org.springframework.stereotype.Component;
 
-import java.util.HashMap;
 import java.util.List;
-import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 
@@ -21,7 +19,7 @@ import java.util.concurrent.ConcurrentMap;
 @Component
 public class RelationManager {
 
-    private final ConcurrentMap<String, ReferenceNode> relationCache = new ConcurrentHashMap<>();
+//    private final ConcurrentMap<String, ReferenceNode> relationCache = new ConcurrentHashMap<>();
 
     /**
      * 引用区，此模型节点包含其它模型节点引用
@@ -33,45 +31,45 @@ public class RelationManager {
      */
     private final ConcurrentMap<String, ConcurrentMap<String, RelationNode>> beRefers = new ConcurrentHashMap<>();
 
-    public ReferenceNode add(ReferenceNode node) {
-        return relationCache.put(node.alias(), node);
-    }
-
-    public ReferenceNode remove(String key) {
-        return relationCache.remove(key);
-    }
-
-    public ReferenceNode replace(String key, ReferenceNode value) {
-        return relationCache.replace(key, value);
-    }
-
-    public boolean replace(String key, ReferenceNode oldValue, ReferenceNode newValue) {
-        return relationCache.replace(key, oldValue, newValue);
-    }
-
-    public void addAndReplaceBeRefers(String relationKey, RelationNode value) {
-        ReferenceNode relationNode = relationCache.get(relationKey);
-        ConcurrentMap<String, RelationNode> beRefers = relationNode.getBeRefers();
-        if (beRefers.containsKey(value.alias())) {
-            beRefers.replace(value.alias(), value);
-        } else {
-            beRefers.put(value.alias(), value);
-        }
-    }
-
-    public RelationNode removeBeRefers(String relationKey, RelationNode value) {
-        ReferenceNode relationNode = relationCache.get(relationKey);
-        ConcurrentMap<String, RelationNode> beRefers = relationNode.getBeRefers();
-        return beRefers.remove(value.alias());
-    }
-
-    public Set<String> keySet() {
-        return relationCache.keySet();
-    }
-
-    public ReferenceNode get(String key) {
-        return relationCache.get(key);
-    }
+//    public ReferenceNode add(ReferenceNode node) {
+//        return relationCache.put(node.alias(), node);
+//    }
+//
+//    public ReferenceNode remove(String key) {
+//        return relationCache.remove(key);
+//    }
+//
+//    public ReferenceNode replace(String key, ReferenceNode value) {
+//        return relationCache.replace(key, value);
+//    }
+//
+//    public boolean replace(String key, ReferenceNode oldValue, ReferenceNode newValue) {
+//        return relationCache.replace(key, oldValue, newValue);
+//    }
+//
+//    public void addAndReplaceBeRefers(String relationKey, RelationNode value) {
+//        ReferenceNode relationNode = relationCache.get(relationKey);
+//        ConcurrentMap<String, RelationNode> beRefers = relationNode.getBeRefers();
+//        if (beRefers.containsKey(value.alias())) {
+//            beRefers.replace(value.alias(), value);
+//        } else {
+//            beRefers.put(value.alias(), value);
+//        }
+//    }
+//
+//    public RelationNode removeBeRefers(String relationKey, RelationNode value) {
+//        ReferenceNode relationNode = relationCache.get(relationKey);
+//        ConcurrentMap<String, RelationNode> beRefers = relationNode.getBeRefers();
+//        return beRefers.remove(value.alias());
+//    }
+//
+//    public Set<String> keySet() {
+//        return relationCache.keySet();
+//    }
+//
+//    public ReferenceNode get(String key) {
+//        return relationCache.get(key);
+//    }
 
     public void manage(BaseModelDefinition definition) {
         EntityReferencesDefinition entityReferences = definition.getEntityReferences();
@@ -106,27 +104,88 @@ public class RelationManager {
         }
     }
 
-    @Deprecated
-    public void handler(BaseModelDefinition definition) {
-        EntityReferencesDefinition entityReferences = definition.getEntityReferences();
-        List<RelationshipDefinition> references = entityReferences.getReferences();
-        if (references.size() > 0) {
-            ReferenceNode referenceNode = new ReferenceNode();
-            referenceNode.setId(definition.getId());
-            referenceNode.setName(definition.getName());
-            referenceNode.setModelType(definition.getModelType());
-            for (RelationshipDefinition def : references) {
-                RelationNode relationNode = new RelationNode();
-                relationNode.setId(def.getModelId());
-                relationNode.setName(def.getModelName());
-                relationNode.setModelType(def.getModelType());
-                relationNode.setRelationshipType(def.getRelationshipType());
-                if (this.keySet().contains(relationNode.getId())) {
-                    relationNode.setRelease(true);
-                }
-                referenceNode.getRefers().put(relationNode.alias(), relationNode);
-            }
-            this.add(referenceNode);
-        }
+    public void unmanage(BaseModelDefinition definition) {
+        String alias = RelationNode.alias(definition.getId(), definition.getName(), definition.getModelType());
+        unmanage(alias);
     }
+
+    /**
+     * 取消管理模型的关系（移除）
+     * @param alias 模型别名   [id_name_modelType]
+     */
+    public void unmanage(String alias) {
+        /*
+        假设A是取消管理目标：
+        1. A的引用区的所有元素遍历并取消元素的被引用区的A引用
+        2. A的被引用区的所有元素遍历并取消元素的引用区的A引用
+        3. A的引用区取消、被引用区取消
+         */
+//        String mainAlias = RelationNode.alias(definition.getId(), definition.getName(), definition.getModelType());
+        // 引用区，删除
+        manager(alias, refers, beRefers);
+        // 被引用区，删除
+        manager(alias, beRefers, refers);
+    }
+
+    private void manager(String mainAlias, ConcurrentMap<String, ConcurrentMap<String, RelationNode>> refers, ConcurrentMap<String, ConcurrentMap<String, RelationNode>> beRefers) {
+        ConcurrentMap<String, RelationNode> subRefersRelationMap = refers.get(mainAlias);
+        for (String key : subRefersRelationMap.keySet()) {
+            RelationNode relationNode = subRefersRelationMap.get(key);
+            ConcurrentMap<String, RelationNode> subBeRefersRelationMap = beRefers.get(relationNode.alias());
+            subBeRefersRelationMap.remove(mainAlias);
+        }
+        refers.remove(mainAlias);
+    }
+
+    /**
+     * 获取模型的关系
+     * @param alias 模型别名   [id_name_modelType]
+     * @return 关系数据，包含引用和被引用
+     */
+    public JSONObject get(String alias) {
+        JSONObject retObj = new JSONObject();
+        retObj.put("refers", refers.get(alias));
+        retObj.put("beRefers", beRefers.get(alias));
+        return retObj;
+    }
+
+    /**
+     * 判断模型是否存在关系
+     * @param alias 模型别名   [id_name_modelType]
+     * @return 是否存在关系
+     */
+    public boolean contains(String alias) {
+        ConcurrentMap<String, RelationNode> refersMap = refers.get(alias);
+        ConcurrentMap<String, RelationNode> beRefersMap = beRefers.get(alias);
+        return (refersMap != null && refersMap.size() > 0) || (beRefersMap != null && beRefersMap.size() > 0);
+    }
+
+    public boolean contains(BaseModelDefinition definition) {
+        String alias = RelationNode.alias(definition.getId(), definition.getName(), definition.getModelType());
+        return contains(alias);
+    }
+
+//    @Deprecated
+//    public void handler(BaseModelDefinition definition) {
+//        EntityReferencesDefinition entityReferences = definition.getEntityReferences();
+//        List<RelationshipDefinition> references = entityReferences.getReferences();
+//        if (references.size() > 0) {
+//            ReferenceNode referenceNode = new ReferenceNode();
+//            referenceNode.setId(definition.getId());
+//            referenceNode.setName(definition.getName());
+//            referenceNode.setModelType(definition.getModelType());
+//            for (RelationshipDefinition def : references) {
+//                RelationNode relationNode = new RelationNode();
+//                relationNode.setId(def.getModelId());
+//                relationNode.setName(def.getModelName());
+//                relationNode.setModelType(def.getModelType());
+//                relationNode.setRelationshipType(def.getRelationshipType());
+//                if (this.keySet().contains(relationNode.getId())) {
+//                    relationNode.setRelease(true);
+//                }
+//                referenceNode.getRefers().put(relationNode.alias(), relationNode);
+//            }
+//            this.add(referenceNode);
+//        }
+//    }
 }
