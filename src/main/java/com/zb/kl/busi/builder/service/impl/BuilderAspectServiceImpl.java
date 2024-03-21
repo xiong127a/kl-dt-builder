@@ -36,6 +36,11 @@ public class BuilderAspectServiceImpl extends ModelServiceImpl<BuilderAspectMapp
     private AspectManager aspectManager;
 
     @Override
+    protected APIResponse<Object> unreleaseReal(String id) {
+        return null;
+    }
+
+    @Override
     protected Class<?> getDefinitionClass() {
         return AspectDefinition.class;
     }

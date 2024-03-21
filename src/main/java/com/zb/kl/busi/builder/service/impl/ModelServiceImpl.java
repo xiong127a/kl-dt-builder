@@ -7,7 +7,6 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.zb.kl.busi.builder.entity.BuilderAspect;
 import com.zb.kl.busi.builder.entity.BuilderTwinning;
-import com.zb.kl.busi.builder.manager.BuilderManager;
 import com.zb.kl.busi.builder.service.IModelService;
 import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.ResponseCode;
@@ -58,6 +57,11 @@ public abstract class ModelServiceImpl<M extends BaseMapper<T>, T> extends Servi
         return APIResponse.success(definition);
     }
 
+    /**
+     * 模型发布
+     * @param text 模型定义
+     * @return 响应（孪生体模型时返回版本号）
+     */
     public APIResponse<Object> release(String text) {
         APIResponse<BaseModelDefinition> resp = baseRelease(text);
         if (!RC.SUCCESS.getCode().equals(resp.getCode())) {
@@ -74,6 +78,17 @@ public abstract class ModelServiceImpl<M extends BaseMapper<T>, T> extends Servi
 //        this.doRelationManager(definition);
         return APIResponse.success(result);
     }
+
+    /**
+     * 模型撤销发布
+     * @param id 模型id
+     * @return 撤销发布响应
+     */
+    public APIResponse<Object> unrelease(String id) {
+        return unreleaseReal(id);
+    }
+
+    protected abstract APIResponse<Object> unreleaseReal(String id);
 
     protected abstract Class<?> getDefinitionClass();
 

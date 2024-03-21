@@ -2,6 +2,7 @@ package com.zb.kl.busi.builder.service.impl;
 
 import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.StrUtil;
+import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
@@ -56,6 +57,31 @@ public class BuilderTwinningServiceImpl extends ModelServiceImpl<BuilderTwinning
 
     @Value("${minio.bucketNameTest}")
     private String bucketNameTest;
+
+    @Override
+    protected APIResponse<Object> unreleaseReal(String id) {
+        BuilderTwinning builderTwinning = this.getById(id);
+        if (builderTwinning == null) {
+            return APIResponse.failure(ResponseCode.FAILED.getCode(), "无数据！");
+        }
+        TwinningDefinition twinningDefinition = JSON.parseObject(builderTwinning.getData(), TwinningDefinition.class);
+        // 关系校验
+        if (relationManager.valid(twinningDefinition.alias())) {
+            return APIResponse.failure(ResponseCode.FAILED.getCode(), "存在引用关联关系！", relationManager.getBeRefersReference(twinningDefinition.alias()));
+        }
+        // 孪生体版本表（builder_twinning_version）当前启用版本变更为未启用状态
+        LambdaUpdateWrapper<BuilderTwinningVersion> wrapper = new LambdaUpdateWrapper<>();
+        wrapper.eq(BuilderTwinningVersion::getTid, builderTwinning.getId());
+        wrapper.set(BuilderTwinningVersion::getEnabled, false);
+        twinningVersionService.update(wrapper);
+        // 孪生体表（builder_twinning）删除
+        this.removeById(builderTwinning.getId());
+        // 删除缓存
+        twinningManager.remove(builderTwinning.getId());
+        // 删除关系
+        relationManager.unmanage(twinningDefinition);
+        return APIResponse.success();
+    }
 
     @Override
     protected Class<?> getDefinitionClass() {

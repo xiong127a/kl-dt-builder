@@ -1,5 +1,6 @@
 package com.zb.kl.busi.builder.manager;
 
+import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
 import com.zb.kl.kldtcommons.metadata.BaseModelDefinition;
 import com.zb.kl.kldtcommons.metadata.EntityReferencesDefinition;
@@ -122,12 +123,12 @@ public class RelationManager {
          */
 //        String mainAlias = RelationNode.alias(definition.getId(), definition.getName(), definition.getModelType());
         // 引用区，删除
-        manager(alias, refers, beRefers);
+        unmanager(alias, refers, beRefers);
         // 被引用区，删除
-        manager(alias, beRefers, refers);
+        unmanager(alias, beRefers, refers);
     }
 
-    private void manager(String mainAlias, ConcurrentMap<String, ConcurrentMap<String, RelationNode>> refers, ConcurrentMap<String, ConcurrentMap<String, RelationNode>> beRefers) {
+    private void unmanager(String mainAlias, ConcurrentMap<String, ConcurrentMap<String, RelationNode>> refers, ConcurrentMap<String, ConcurrentMap<String, RelationNode>> beRefers) {
         ConcurrentMap<String, RelationNode> subRefersRelationMap = refers.get(mainAlias);
         for (String key : subRefersRelationMap.keySet()) {
             RelationNode relationNode = subRefersRelationMap.get(key);
@@ -135,6 +136,32 @@ public class RelationManager {
             subBeRefersRelationMap.remove(mainAlias);
         }
         refers.remove(mainAlias);
+    }
+
+
+
+    /**
+     * 获取指定模型的引用关系集合
+     * @param alias 模型别名
+     * @return 指定模型的引用关系集合
+     */
+    public JSONArray getRefersReference(String alias) {
+        return getReference(refers.get(alias));
+    }
+
+    /**
+     * 获取指定模型的被引用关系集合
+     * @param alias 模型别名
+     * @return 指定模型的被引用关系集合
+     */
+    public JSONArray getBeRefersReference(String alias) {
+        return getReference(beRefers.get(alias));
+    }
+
+    private JSONArray getReference(ConcurrentMap<String, RelationNode> references) {
+        JSONArray retArr = new JSONArray();
+        retArr.addAll(references.values());
+        return retArr;
     }
 
     /**
@@ -155,14 +182,26 @@ public class RelationManager {
      * @return 是否存在关系
      */
     public boolean contains(String alias) {
-        ConcurrentMap<String, RelationNode> refersMap = refers.get(alias);
-        ConcurrentMap<String, RelationNode> beRefersMap = beRefers.get(alias);
-        return (refersMap != null && refersMap.size() > 0) || (beRefersMap != null && beRefersMap.size() > 0);
+        return containsRefers(alias) || containsBeRefers(alias);
     }
 
     public boolean contains(BaseModelDefinition definition) {
         String alias = RelationNode.alias(definition.getId(), definition.getName(), definition.getModelType());
         return contains(alias);
+    }
+
+    public boolean containsRefers(String alias) {
+        ConcurrentMap<String, RelationNode> refersMap = refers.get(alias);
+        return refersMap != null && refersMap.size() > 0;
+    }
+
+    public boolean containsBeRefers(String alias) {
+        ConcurrentMap<String, RelationNode> beRefersMap = beRefers.get(alias);
+        return beRefersMap != null && beRefersMap.size() > 0;
+    }
+
+    public boolean valid(String alias) {
+        return containsBeRefers(alias);
     }
 
 //    @Deprecated

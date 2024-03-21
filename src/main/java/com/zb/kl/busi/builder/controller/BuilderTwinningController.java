@@ -40,6 +40,15 @@ public class BuilderTwinningController {
         return twinningService.release(text);
     }
 
+    @ApiOperation(value = "撤销发布", notes = "撤销发布（孪生体模型）")
+    @ApiImplicitParams(value = {
+            @ApiImplicitParam(paramType = "query", name = "text", value = "模型定义", required = true, dataType = "String")
+    })
+    @PostMapping(value = "/unrelease")
+    public APIResponse<Object> unrelease(@RequestBody String text) {
+        return twinningService.unrelease(text);
+    }
+
     @ApiOperation(value = "发布测试", notes = "发布测试（孪生体模型）")
     @ApiImplicitParams(value = {
             @ApiImplicitParam(paramType = "query", name = "text", value = "模型定义和参数", required = true, dataType = "String")
