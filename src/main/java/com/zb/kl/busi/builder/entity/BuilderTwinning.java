@@ -31,6 +31,13 @@ public class BuilderTwinning implements Serializable {
     private String id;
 
     /**
+     * 孪生体名字
+     */
+    @ApiModelProperty("孪生体名字")
+    @TableField("name")
+    private String name;
+
+    /**
      * 父孪生体id
      */
     @ApiModelProperty("父孪生体id")

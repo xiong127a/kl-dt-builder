@@ -113,6 +113,7 @@ public class BuilderTwinningServiceImpl extends ModelServiceImpl<BuilderTwinning
         }
         String oldVersionId = entity.getVersionId();
         entity.setId(definition.getId());
+        entity.setName(definition.getName());
         entity.setParentId(definition.getParentId());
         entity.setCenter(definition.getCentre());
         String versionId = IdUtil.simpleUUID();
