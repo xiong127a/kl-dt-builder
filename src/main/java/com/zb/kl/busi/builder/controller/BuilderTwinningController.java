@@ -1,9 +1,12 @@
 package com.zb.kl.busi.builder.controller;
 
 import cn.hutool.core.util.StrUtil;
+import com.alibaba.fastjson.JSON;
+import com.alibaba.fastjson.JSONObject;
 import com.zb.kl.busi.builder.service.IBuilderTwinningService;
 import com.zb.kl.busi.builder.service.impl.BuilderTwinningServiceImpl;
 import com.zb.kl.common.APIResponse;
+import com.zb.kl.kldtcommons.metadata.BaseModelDefinition;
 import com.zb.kl.kldtcommons.types.ModelType;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiImplicitParam;
@@ -37,6 +40,7 @@ public class BuilderTwinningController {
     })
     @PostMapping(value = "/release")
     public APIResponse<Object> release(@RequestBody String text) {
+        log.info("BuilderTwinningController.release:发布（孪生体模型）请求参数:text:{}",  text);
         return twinningService.release(text);
     }
 
@@ -103,7 +107,10 @@ public class BuilderTwinningController {
     })
     @GetMapping(value = "/getAndBuildModelById")
     public APIResponse<Object> getAndBuildModelById(@RequestParam("id") String id) {
-        return APIResponse.success(twinningService.getAndBuildModelById(id));
+        log.info("BuilderTwinningController.getAndBuildModelById:模型查询（含内置、自定义）请求参数:id:{}", id);
+        BaseModelDefinition definition = twinningService.getAndBuildModelById(id);
+        log.info("BuilderTwinningController.getAndBuildModelById:模型查询（含内置、自定义）请求结果:definition:{}", JSON.toJSONString(definition));
+        return APIResponse.success(definition);
     }
 
     @ApiOperation(value = "模型查询（多，含内置、自定义）", notes = "根据id集合查询孪生体模型定义集合（多，含内置、自定义）")
@@ -112,7 +119,10 @@ public class BuilderTwinningController {
     })
     @GetMapping(value = "/listModelsByIds")
     public APIResponse<Object> listModelsByIds(@RequestParam("ids") List<String> ids) {
-        return APIResponse.success(twinningService.listModelsByIds(ids));
+        log.info("BuilderTwinningController.listModelsByIds:模型查询（多，含内置、自定义）请求参数:ids:{}", ids);
+        List<BaseModelDefinition> baseModelDefinitions = twinningService.listModelsByIds(ids);
+        log.info("BuilderTwinningController.listModelsByIds:模型查询（多，含内置、自定义）请求结果:baseModelDefinitions:{}", JSON.toJSONString(baseModelDefinitions));
+        return APIResponse.success(baseModelDefinitions);
     }
 
     @ApiOperation(value = "孪生体树（含内置）", notes = "根据父模型id查询该父模型下孪生体模型树JSON")
