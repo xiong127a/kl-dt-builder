@@ -190,19 +190,81 @@ public class RelationManager {
         return contains(alias);
     }
 
+    /**
+     * 引用区是否包含alias模型关系
+     * @param alias 模型别名
+     * @return 是否包含
+     */
     public boolean containsRefers(String alias) {
+        return containsReference(alias, refers);
+    }
+
+    /**
+     * 被引用区是否包含alias模型关系
+     * @param alias 模型别名
+     * @return 是否包含
+     */
+    public boolean containsBeRefers(String alias) {
+        return containsReference(alias, beRefers);
+    }
+
+    /**
+     * 引用区或被引用区是否包含alias模型关系
+     * @param alias 模型别名
+     * @param refers 引用区或被引用区
+     * @return 是否包含
+     */
+    private boolean containsReference(String alias, ConcurrentMap<String, ConcurrentMap<String, RelationNode>> refers) {
         ConcurrentMap<String, RelationNode> refersMap = refers.get(alias);
         return refersMap != null && refersMap.size() > 0;
     }
 
-    public boolean containsBeRefers(String alias) {
-        ConcurrentMap<String, RelationNode> beRefersMap = beRefers.get(alias);
-        return beRefersMap != null && beRefersMap.size() > 0;
-    }
-
+    /**
+     * 被引用区是否包含alias模型关系
+     * @param alias 模型别名
+     * @return 是否包含
+     */
     public boolean valid(String alias) {
         return containsBeRefers(alias);
     }
+
+
+//    public boolean addRelationNode2(BaseModelDefinition definition, RelationNode relationNode) {
+//        return addRelationNode(definition.alias(), relationNode);
+//    }
+
+    /**
+     * 引用区添加关系节点
+     * @param definition 主模型定义
+     * @param relationNode 关系节点
+     * @return 添加成功后返回节点，失败返回null
+     */
+    public RelationNode addRefersNode(BaseModelDefinition definition, RelationNode relationNode) {
+        return addNode(definition.alias(), relationNode, refers);
+    }
+
+    /**
+     * 被引用区添加关系节点
+     * @param definition 主模型定义
+     * @param relationNode 关系节点
+     * @return 添加成功后返回节点，失败返回null
+     */
+    public RelationNode addBeRefersNode(BaseModelDefinition definition, RelationNode relationNode) {
+        return addNode(definition.alias(), relationNode, beRefers);
+    }
+
+    /**
+     * 引用区或被引用区添加关系节点
+     * @param alias 别名
+     * @param relationNode 关系节点
+     * @param refersMap 引用区或被引用区
+     * @return 添加成功后返回节点，失败返回null
+     */
+    private RelationNode addNode(String alias, RelationNode relationNode, ConcurrentMap<String, ConcurrentMap<String, RelationNode>> refersMap) {
+        ConcurrentMap<String, RelationNode> relationMap = refersMap.get(alias);
+        return relationMap == null ? null : relationMap.put(relationNode.alias(), relationNode);
+    }
+
 
 //    @Deprecated
 //    public void handler(BaseModelDefinition definition) {
