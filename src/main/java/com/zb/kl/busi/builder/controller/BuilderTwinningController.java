@@ -44,6 +44,26 @@ public class BuilderTwinningController {
         return twinningService.release(text);
     }
 
+    @ApiOperation(value = "更新", notes = "更新（孪生体模型）")
+    @ApiImplicitParams(value = {
+            @ApiImplicitParam(paramType = "query", name = "text", value = "模型定义", required = true, dataType = "String")
+    })
+    @PostMapping(value = "/upgrade")
+    public APIResponse<Object> upgrade(@RequestBody String text) {
+        log.info("BuilderTwinningController.upgrade:更新（孪生体模型）请求参数:text:{}",  text);
+        return twinningService.upgrade(text);
+    }
+
+    @ApiOperation(value = "删除", notes = "删除（孪生体模型）")
+    @ApiImplicitParams(value = {
+            @ApiImplicitParam(paramType = "query", name = "text", value = "模型定义", required = true, dataType = "String")
+    })
+    @PostMapping(value = "/delete")
+    public APIResponse<Object> delete(@RequestBody String text) {
+        log.info("BuilderTwinningController.delete:删除（孪生体模型）请求参数:text:{}",  text);
+        return APIResponse.success(twinningService.delete(text));
+    }
+
     @ApiOperation(value = "撤销发布", notes = "撤销发布（孪生体模型）")
     @ApiImplicitParams(value = {
             @ApiImplicitParam(paramType = "query", name = "text", value = "模型定义", required = true, dataType = "String")

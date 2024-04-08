@@ -265,6 +265,16 @@ public class RelationManager {
         return relationMap == null ? null : relationMap.put(relationNode.alias(), relationNode);
     }
 
+    public boolean removeRefersNode(BaseModelDefinition definition, RelationNode relationNode) {
+        ConcurrentMap<String, RelationNode> subRefersMap = refers.get(definition.alias());
+        return subRefersMap != null && subRefersMap.remove(relationNode.alias(), relationNode);
+    }
+
+    public boolean removeBeRefersNode(BaseModelDefinition definition, RelationNode relationNode) {
+        ConcurrentMap<String, RelationNode> subBeRefersMap = beRefers.get(definition.alias());
+        return subBeRefersMap != null && subBeRefersMap.remove(relationNode.alias(), relationNode);
+    }
+
 
 //    @Deprecated
 //    public void handler(BaseModelDefinition definition) {

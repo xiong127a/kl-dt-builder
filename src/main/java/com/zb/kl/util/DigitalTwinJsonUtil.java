@@ -55,6 +55,14 @@ public class DigitalTwinJsonUtil {
         return true;
     }
 
+    public void removeObject(String fileName) {
+        removeObject(bucketName, fileName);
+    }
+
+    public void removeObject(String bucketName, String fileName) {
+        minioComponent.removeObject(bucketName, fileName);
+    }
+
     public Map<String, Object> getDigitalTwinDefine(String twinId) {
         InputStream inputStream = minioComponent.getObject(bucketName, twinId);
 

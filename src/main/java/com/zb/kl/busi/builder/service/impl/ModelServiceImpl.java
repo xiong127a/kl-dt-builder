@@ -68,6 +68,21 @@ public abstract class ModelServiceImpl<M extends BaseMapper<T>, T> extends Servi
             return APIResponse.failure(ResponseCode.FAILED.getCode(), resp.getMsg());
         }
         BaseModelDefinition definition = resp.getData();
+        // 判断当前模型的操作是更新操作
+        if (checkIfUpgrade(definition.getId())) {
+            log.info("当前是更新操作！" + definition);
+            return mainUpgrade(definition);
+        }
+        log.info("当前是发布操作！" + definition);
+        return mainRelease(definition);
+    }
+
+    /**
+     * 模型发布主要部分
+     * @param definition 要发布的模型
+     * @return 发布结果，成功后包含版本号
+     */
+    protected APIResponse<Object> mainRelease(BaseModelDefinition definition) {
         // 构建完整模型
         BaseModelDefinition fullDefinition = this.buildFull(definition);
         // 存入数据库
@@ -75,9 +90,86 @@ public abstract class ModelServiceImpl<M extends BaseMapper<T>, T> extends Servi
         // 缓存管理
         this.doManager(fullDefinition);
         // 关系管理
-//        this.doRelationManager(definition);
+        this.doRelationManager(definition);
         return APIResponse.success(result);
     }
+
+    public APIResponse<Object> upgrade(String text) {
+        APIResponse<BaseModelDefinition> resp = baseRelease(text);
+        if (!RC.SUCCESS.getCode().equals(resp.getCode())) {
+            return APIResponse.failure(ResponseCode.FAILED.getCode(), resp.getMsg());
+        }
+        BaseModelDefinition definition = resp.getData();
+        // 判断当前模型的操作是更新操作
+        if (!checkIfUpgrade(definition.getId())) {
+            log.info("模型更新操作转到模型发布操作！");
+            return APIResponse.failure(ResponseCode.FAILED.getCode(), "Illegal model operation! The model doesn't exist!");
+        }
+        // 查找出所有此孪生体变更操作影响到的关联孪生体
+        // 重新构建所有查找出的孪生体
+        // 根据是否被数字线程使用进行分组
+        // 发送预更新指令
+        // 根据预更新结果来进行更新操作还是回滚操作
+        // 更新操作
+        // 回滚操作
+        return mainUpgrade(definition);
+    }
+
+    /**
+     * // 查找出所有此孪生体变更操作影响到的关联孪生体
+     * // 重新构建所有查找出的孪生体
+     * // 根据是否被数字线程使用进行分组
+     * // 发送预更新指令
+     * // 根据预更新结果来进行更新操作还是回滚操作
+     * // 更新操作
+     * // 回滚操作
+     * @param definition 需要更新的新模型定义
+     * @return 响应
+     */
+    protected abstract APIResponse<Object> mainUpgrade(BaseModelDefinition definition);
+
+    /**
+     * 删除发布时所有创建出的内容<p>
+     * 孪生体撤回、数字模型删除等使用<p>
+     * <p>
+     * 删除步骤：
+     * <ol>
+     *     <li>删除数据库内的模型定义（孪生体模型表（含孪生体版本本）、数字模型表）</li>
+     *     <li>删除模型缓存</li>
+     *     <li>删除模型关系（含模型关系表）</li>
+     * </ol>
+     * </p>
+     * @param text 模型定义
+     * @return 是否删除成功
+     */
+    public APIResponse<Object> delete(String text) {
+        /*
+           1. 删除数据库内的模型定义（孪生体模型表（含孪生体版本本）、数字模型表）
+           2. 删除模型缓存
+           3. 删除模型关系（含模型关系表）
+         */
+        APIResponse<BaseModelDefinition> resp = baseRelease(text);
+        if (!RC.SUCCESS.getCode().equals(resp.getCode())) {
+            return APIResponse.failure(ResponseCode.FAILED.getCode(), resp.getMsg());
+        }
+        BaseModelDefinition definition = resp.getData();
+        return mainDelete(text);
+    }
+
+    /**
+     * 删除发布时所有创建出的内容
+     * 孪生体撤回、数字模型删除等使用
+     * @param id 模型id
+     * @return 响应
+     */
+    protected abstract APIResponse<Object> mainDelete(String id);
+
+    /**
+     * 检查是否当前模型是否是做更新操作的
+     * @param definitionId 需要检查的模型
+     * @return 是否是更新操作
+     */
+    protected abstract boolean checkIfUpgrade(String definitionId);
 
     /**
      * 模型撤销发布

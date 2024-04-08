@@ -8,16 +8,17 @@ import com.alibaba.fastjson.JSONObject;
 import com.alibaba.fastjson.serializer.SerializerFeature;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
+import com.zb.kl.busi.builder.entity.BuilderRelation;
 import com.zb.kl.busi.builder.entity.BuilderTwinning;
 import com.zb.kl.busi.builder.entity.BuilderTwinningVersion;
 import com.zb.kl.busi.builder.manager.*;
 import com.zb.kl.busi.builder.mapper.BuilderTwinningMapper;
-import com.zb.kl.busi.builder.service.IBuilderTwinningService;
-import com.zb.kl.busi.builder.service.IBuilderTwinningVersionService;
+import com.zb.kl.busi.builder.service.*;
 import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.ResponseCode;
 import com.zb.kl.kldtcommons.metadata.*;
 import com.zb.kl.kldtcommons.types.ModelType;
+import com.zb.kl.kldtcommons.types.RelationshipType;
 import com.zb.kl.kldtcommons.utils.response.R;
 import com.zb.kl.kldtcommons.utils.response.RC;
 import com.zb.kl.util.DigitalTwinJsonUtil;
@@ -28,9 +29,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.List;
+import java.util.*;
 
 /**
  * <p>
@@ -55,9 +54,150 @@ public class BuilderTwinningServiceImpl extends ModelServiceImpl<BuilderTwinning
     private IBuilderTwinningVersionService twinningVersionService;
     @Resource
     private DigitalTwinJsonUtil digitalTwinJsonUtil;
+    @Resource
+    private ICallService callService;
+    @Resource
+    private IBuilderRelationService builderRelationService;
 
     @Value("${minio.bucketNameTest}")
     private String bucketNameTest;
+
+    @Override
+    protected APIResponse<Object> mainUpgrade(BaseModelDefinition definition) {
+        TwinningDefinition twinningDefinition = (TwinningDefinition) definition;
+        // 查找出所有此孪生体变更操作影响到的关联孪生体
+        // And 重新构建所有查找出的孪生体
+        List<TwinningDefinition> fullDefinitionList = getUpgradeModelList(twinningDefinition);
+        // 根据是否被数字线程使用进行分组
+        Map<String, Map<String, List<TwinningDefinition>>> groupMap = callService.group(fullDefinitionList);
+        // - 已上线分组（按数字线程区分）
+        Map<String, List<TwinningDefinition>> onlineMap = groupMap.get("online");
+        // - 非已上线分组（只有other一个key）
+        Map<String, List<TwinningDefinition>> otherMap = groupMap.get("other");
+        // 寻址、已上线分组的孪生体模型进行数据组装并上传MinIO、并发送预更新指令
+        Object result = null;
+        if (callService.tryOperation(onlineMap)) {
+            // 预更新成功则发送激活指令
+            callService.confirmOperation(onlineMap);
+            /*
+             与已上线状态的数字线程关联的孪生体分组
+             - 变更的孪生体本体需要更新缓存（已构建定义）、数据库（未构建定义）、关系
+             - 与变更的孪生体相关联的孪生体需要更新缓存（已构建定义）、关系
+             已上线状态的数字线程不相关联的孪生体分组
+             - 变更的孪生体本体需要更新缓存（已构建定义）、数据库（未构建定义）、关系
+             - 与变更的孪生体相关联的孪生体需要更新缓存（已构建定义）、关系
+             */
+            // 找出当前需要变更的孪生体本体，更新库，其它孪生体操作一致
+            List<TwinningDefinition> allUpgradeFullDefinition = new ArrayList<>();
+            onlineMap.values().forEach(allUpgradeFullDefinition::addAll);
+            otherMap.values().forEach(allUpgradeFullDefinition::addAll);
+            // 此处全部是已构建的孪生体
+            for (TwinningDefinition fullDefinition : allUpgradeFullDefinition) {
+                // 是否为当前变更的孪生体本体
+                if (fullDefinition.getId().equalsIgnoreCase(definition.getId())) {
+                    // 存入数据库返回版本号
+                    result = this.saveDefinitionObject(definition);
+                }
+                // 缓存管理
+                this.doManager(fullDefinition);
+                // 关系管理
+                this.doRelationManager(definition);
+            }
+        } else {
+            // 预更新失败则回滚   删除MinIO上update_开头对象
+            callService.cancelOperation(onlineMap);
+        }
+        return APIResponse.success(result);
+    }
+
+    @Override
+    protected APIResponse<Object> mainDelete(String id) {
+        // 当前孪生体与数字线程有关系则不删除，返回操作失败
+        LambdaQueryWrapper<BuilderRelation> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(BuilderRelation::getReferId, id);
+        List<BuilderRelation> list = builderRelationService.list(wrapper);
+        if (list.size() > 0) {
+            return APIResponse.failure(ResponseCode.FAILED.getCode(), "操作失败：该孪生体模型已被数字线程使用！");
+        }
+        // 当前孪生体有子孪生体则不删除，返回操作失败
+        LambdaQueryWrapper<BuilderTwinning> twinWrapper = new LambdaQueryWrapper<>();
+        twinWrapper.eq(BuilderTwinning::getParentId, id);
+        List<BuilderTwinning> twinList = this.list(twinWrapper);
+        if (twinList.size() > 0) {
+            return APIResponse.failure(ResponseCode.FAILED.getCode(), "操作失败：该孪生体模型存在子孪生体！");
+        }
+        BuilderTwinning builderTwinning = this.getById(id);
+        if (builderTwinning != null) {
+            // 删除孪生体模型表
+            this.removeById(id);
+            // 删除孪生体模型版本表
+            LambdaQueryWrapper<BuilderTwinningVersion> versionWrapper = new LambdaQueryWrapper<>();
+            versionWrapper.eq(BuilderTwinningVersion::getTid, id);
+            twinningVersionService.remove(versionWrapper);
+            // 删除缓存
+            twinningManager.remove(id);
+            // 删除关系
+            relationManager.unmanage(TwinningDefinition.from(builderTwinning.getData()));
+        }
+        return APIResponse.success();
+    }
+
+    private List<TwinningDefinition> getUpgradeModelList(TwinningDefinition definition) {
+        // 现阶段只查找当前孪生体的子孪生体
+        return descendant(definition);
+    }
+
+    /**
+     * 查找当前孪生体的所有子孙后代孪生体
+     * @param definition 当前孪生体模型定义
+     * @return 所有子孙后代孪生体
+     */
+    private List<TwinningDefinition> descendant(TwinningDefinition definition) {
+        List<TwinningDefinition> data = new ArrayList<>();
+        BaseModelDefinition fullDefinition = this.buildFull(definition);
+        if (fullDefinition == null) {
+            log.info("更新操作时，当前孪生体构建失败！");
+            return null;
+        }
+        TwinningDefinition fullTwinningDefinition = (TwinningDefinition) fullDefinition;
+        data.add(fullTwinningDefinition);
+        return descendant(fullTwinningDefinition, data);
+    }
+
+    /**
+     * 查找当前孪生体的所有子孙后代孪生体
+     * @param fullDefinition 当前完整的孪生体模型定义 （构建后的完整定义）
+     * @param data 数据容器（返回值）
+     * @return 所有子孙后代孪生体
+     */
+    private List<TwinningDefinition> descendant(TwinningDefinition fullDefinition, List<TwinningDefinition> data) {
+        JSONArray beRefersReference = relationManager.getBeRefersReference(fullDefinition.alias());
+        for (Object o : beRefersReference) {
+            RelationNode relationNode = (RelationNode) o;
+            // 判断是否是继承关系（是当前孪生体的子孪生体）
+            if (RelationshipType.EXTEND.name().equalsIgnoreCase(relationNode.getRelationshipType().name())
+                    || ModelType.DigitalTwin.name().equalsIgnoreCase(relationNode.getModelType().name())) {
+//                TwinningDefinition oldTwinningDefinition = (TwinningDefinition) twinningManager.get(relationNode.getId());
+//                TwinningDefinition copyOldTwinningDefinition = JSON.parseObject(JSON.toJSONString(oldTwinningDefinition), TwinningDefinition.class);
+                // 取子孪生体模型的原始定义（未构建定义）
+                BuilderTwinning builderTwinning = this.getById(relationNode.getId());
+                TwinningDefinition oldTwinningDefinition = TwinningDefinition.from(builderTwinning.getData());
+                TwinningDefinition buildOldTwinningDefinition = oldTwinningDefinition.build(fullDefinition);
+                if (buildOldTwinningDefinition == null) {
+                    log.info("更新操作时，当前孪生体构建失败！");
+                    return null;
+                }
+                data.add(buildOldTwinningDefinition);
+                descendant(buildOldTwinningDefinition, data);
+            }
+        }
+        return data;
+    }
+
+    @Override
+    public boolean checkIfUpgrade(String definitionId) {
+        return twinningManager.get(definitionId) != null;
+    }
 
     @Override
     protected APIResponse<Object> unreleaseReal(String id) {

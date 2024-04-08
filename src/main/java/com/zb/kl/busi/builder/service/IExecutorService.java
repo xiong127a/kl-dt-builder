@@ -36,4 +36,12 @@ public interface IExecutorService {
      */
     APIResponse<Object> offlineDigitalThread(DigitalThreadRequest request);
 
+    /**
+     * 搜集数据并上传MinIO
+     * @param id 孪生体模型id
+     * @param objectName MinIO对象名字，若为null则使用id做为名字
+     * @return 是否成功
+     */
+    boolean collectSend(String id, String objectName);
+
 }

@@ -1,12 +1,18 @@
 package com.zb.kl.busi.builder.service.impl;
 
+import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.zb.kl.busi.builder.entity.BuilderRelation;
 import com.zb.kl.busi.builder.entity.DigitalSystemPathEntity;
 import com.zb.kl.busi.builder.manager.AspectManager;
+import com.zb.kl.busi.builder.manager.RelationManager;
+import com.zb.kl.busi.builder.manager.RelationNode;
 import com.zb.kl.busi.builder.manager.TwinningManager;
+import com.zb.kl.busi.builder.service.IBuilderRelationService;
 import com.zb.kl.busi.builder.service.IDigitalSystemPathService;
 import com.zb.kl.busi.builder.vo.DigitalThreadDefinitionRequest;
 import com.zb.kl.busi.builder.vo.DigitalThreadOnlineRequest;
@@ -57,9 +63,13 @@ public class ExecutorServiceImpl implements IExecutorService {
     @Resource
     private AspectManager aspectManager;
     @Resource
+    private RelationManager relationManager;
+    @Resource
     private DigitalTwinJsonUtil digitalTwinJsonUtil;
     @Resource
     private IDigitalSystemPathService digitalSystemPathService;
+    @Resource
+    private IBuilderRelationService builderRelationService;
 
     @Value("${app.http.dolphin-release-process-url}")
     private String dolphinReleaseProcessUrl;
@@ -86,6 +96,11 @@ public class ExecutorServiceImpl implements IExecutorService {
             return buildResp;
         }
 
+        APIResponse<Object> resp = this.doRelationBind(request);
+        if (resp != null) {
+            return resp;
+        }
+
         try {
 
             return this.process(this.dolphinReleaseProcessUrl, request);
@@ -100,6 +115,12 @@ public class ExecutorServiceImpl implements IExecutorService {
     public APIResponse<Object> revokeDigitalThread(DigitalThreadRequest request) {
         log.info("enter ExecutorServiceImpl.revokeDigitalThread() request = {} ", request);
 
+        // TODO 调用数字线程和孪生体关系管理方法，参数得调整
+//        APIResponse<Object> resp = this.doRelationUnbind(request);
+//        if (resp != null) {
+//            return resp;
+//        }
+
         // todo 撤销已发布数字线程
 
         return APIResponse.success();
@@ -107,7 +128,7 @@ public class ExecutorServiceImpl implements IExecutorService {
 
     @Override
     public APIResponse<Object> onlineDigitalThread(DigitalThreadOnlineRequest request) {
-        log.info("enter ExecutorServiceImpl.onlineDigitalThread()");
+        log.info("enter ExecutorServiceImpl.onlineDigitalThread() request = {} ", request);
 
         // todo 校验数字线程中设计孪生体是否已发布 且设计服务存在且可用
 
@@ -176,43 +197,54 @@ public class ExecutorServiceImpl implements IExecutorService {
             if (StrUtil.isEmpty(id)) {
                 return APIResponse.failure();
             }
-            // 取孪生体完整定义替换  添加关联的数字模型定义
-            JSONArray aspectArr = new JSONArray();
-            TwinningDefinition twinningDefinition = (TwinningDefinition) twinningManager.getBuiltModelInAllScopesById(id);
-            JSONArray digitalSystemArr = new JSONArray();
-            Set<String> aspectIdSet = new HashSet<>();
-            for (int j = 0; j < twinningDefinition.getPropertyBindings().size(); j++) {
-                PropertyBindingDefinition propertyBindingDefinition = twinningDefinition.getPropertyBindings().get(j);
-                String aspectId = propertyBindingDefinition.getAspectId();
-                if (StrUtil.isEmpty(aspectId)) {
-                    log.warn("孪生体{}绑定的数字模型不存在！", twinningDefinition.getName());
-                    continue;
-                }
-                if (aspectIdSet.contains(aspectId)) {
-                    continue;
-                }
-                aspectIdSet.add(aspectId);
-                AspectDefinition aspectDefinition = (AspectDefinition) aspectManager.getBuiltModelInAllScopesById(aspectId);
-                String s = JSONObject.toJSONString(aspectDefinition);
-                aspectDefinition = JSONObject.parseObject(s, AspectDefinition.class);
-                aspectArr.add(aspectDefinition);
-                String digitalSystemId = propertyBindingDefinition.getDigitalSystemID();
-                if (StrUtil.isNotEmpty(digitalSystemId)) {
-                    JSONObject digitalSystemObj = doDigitalSystem(digitalSystemId);
-                    if (digitalSystemObj != null) {
-                        log.info("digitalSystemObj -> " + digitalSystemObj.toJSONString());
-                        digitalSystemArr.add(digitalSystemObj);
-                    }
-                }
-            }
-//            dtDefineObj.replace("aspect", aspectArr);
-            dtDefineObj.put("aspect", aspectArr);
-            dtDefineObj.replace("twin", twinningDefinition);
-            dtDefineObj.put("system", digitalSystemArr);
-            // MinIO传递
-            digitalTwinJsonUtil.uploadDigitalTwinDefine(id, dtDefineObj.toJSONString());
+            collectSend(id, id);
         }
         return null;
+    }
+
+    /**
+     * 搜集数据并上传MinIO
+     * @param id 孪生体模型id
+     * @param objectName MinIO对象名字，若为null则使用id做为名字
+     * @return 是否成功
+     */
+    @Override
+    public boolean collectSend(String id, String objectName) {
+        JSONObject dtDefineObj = new JSONObject();
+        // 取孪生体完整定义替换  添加关联的数字模型定义
+        JSONArray aspectArr = new JSONArray();
+        TwinningDefinition twinningDefinition = (TwinningDefinition) twinningManager.getBuiltModelInAllScopesById(id);
+        JSONArray digitalSystemArr = new JSONArray();
+        Set<String> aspectIdSet = new HashSet<>();
+        for (int j = 0; j < twinningDefinition.getPropertyBindings().size(); j++) {
+            PropertyBindingDefinition propertyBindingDefinition = twinningDefinition.getPropertyBindings().get(j);
+            String aspectId = propertyBindingDefinition.getAspectId();
+            if (StrUtil.isEmpty(aspectId)) {
+                log.warn("孪生体{}绑定的数字模型不存在！", twinningDefinition.getName());
+                continue;
+            }
+            if (aspectIdSet.contains(aspectId)) {
+                continue;
+            }
+            aspectIdSet.add(aspectId);
+            AspectDefinition aspectDefinition = (AspectDefinition) aspectManager.getBuiltModelInAllScopesById(aspectId);
+            String s = JSONObject.toJSONString(aspectDefinition);
+            aspectDefinition = JSONObject.parseObject(s, AspectDefinition.class);
+            aspectArr.add(aspectDefinition);
+            String digitalSystemId = propertyBindingDefinition.getDigitalSystemID();
+            if (StrUtil.isNotEmpty(digitalSystemId)) {
+                JSONObject digitalSystemObj = doDigitalSystem(digitalSystemId);
+                if (digitalSystemObj != null) {
+                    log.info("digitalSystemObj -> " + digitalSystemObj.toJSONString());
+                    digitalSystemArr.add(digitalSystemObj);
+                }
+            }
+        }
+        dtDefineObj.put("aspect", aspectArr);
+        dtDefineObj.replace("twin", twinningDefinition);
+        dtDefineObj.put("system", digitalSystemArr);
+        // MinIO传递
+        return digitalTwinJsonUtil.uploadDigitalTwinDefine(objectName == null ? id : objectName, dtDefineObj.toJSONString());
     }
 
     private JSONObject doDigitalSystem(String digitalSystemId) {
@@ -273,6 +305,75 @@ public class ExecutorServiceImpl implements IExecutorService {
                     return digitalSystemObj;
                 }
             }
+        }
+        return null;
+    }
+
+    private APIResponse<Object> doRelationBind(DigitalThreadDefinitionRequest request) {
+        String taskDefinitionJson = request.getTaskDefinitionJson();
+        Long digitalThreadCode = request.getDigitalThreadCode();
+        Long projectCode = request.getProjectCode();
+        JSONArray jsonArr = JSONArray.parseArray(taskDefinitionJson);
+        for (int i = 0; i < jsonArr.size(); i++) {
+            JSONObject eleObj = jsonArr.getJSONObject(i);
+            String taskType = eleObj.getString("taskType");
+            if (!ModelType.DigitalTwin.name().equalsIgnoreCase(taskType)) {
+                continue;
+            }
+            JSONObject taskParamsObj = eleObj.getJSONObject("taskParams");
+            JSONObject dtDefineObj = taskParamsObj.getJSONObject("dtDefine");
+            JSONObject twinObj = dtDefineObj.getJSONObject("twin");
+            String id = twinObj.getString("id");
+            if (StrUtil.isEmpty(id)) {
+                return APIResponse.failure();
+            }
+            TwinningDefinition twinningDefinition = (TwinningDefinition) twinningManager.getBuiltModelInAllScopesById(id);
+            RelationNode relationNode = new RelationNode();
+            relationNode.setId(digitalThreadCode + "");
+            relationNode.setName(projectCode + "");
+            relationNode.setModelType(ModelType.DigitalThread);
+            relationManager.addBeRefersNode(twinningDefinition, relationNode);
+            BuilderRelation builderRelation = new BuilderRelation();
+            builderRelation.setId(IdUtil.fastUUID());
+            builderRelation.setMainId(relationNode.getId());
+            builderRelation.setMainName(relationNode.getName());
+            builderRelation.setMainType(relationNode.getModelType().name());
+            builderRelation.setReferId(twinningDefinition.getId());
+            builderRelation.setReferName(twinningDefinition.getName());
+            builderRelation.setReferType(twinningDefinition.getModelType().name());
+            builderRelationService.saveOrUpdate(builderRelation);
+        }
+        return null;
+    }
+
+    private APIResponse<Object> doRelationUnbind(DigitalThreadDefinitionRequest request) {
+        String taskDefinitionJson = request.getTaskDefinitionJson();
+        Long digitalThreadCode = request.getDigitalThreadCode();
+        Long projectCode = request.getProjectCode();
+        JSONArray jsonArr = JSONArray.parseArray(taskDefinitionJson);
+        for (int i = 0; i < jsonArr.size(); i++) {
+            JSONObject eleObj = jsonArr.getJSONObject(i);
+            String taskType = eleObj.getString("taskType");
+            if (!ModelType.DigitalTwin.name().equalsIgnoreCase(taskType)) {
+                continue;
+            }
+            JSONObject taskParamsObj = eleObj.getJSONObject("taskParams");
+            JSONObject dtDefineObj = taskParamsObj.getJSONObject("dtDefine");
+            JSONObject twinObj = dtDefineObj.getJSONObject("twin");
+            String id = twinObj.getString("id");
+            if (StrUtil.isEmpty(id)) {
+                return APIResponse.failure();
+            }
+            TwinningDefinition twinningDefinition = (TwinningDefinition) twinningManager.getBuiltModelInAllScopesById(id);
+            RelationNode relationNode = new RelationNode();
+            relationNode.setId(digitalThreadCode + "");
+            relationNode.setName(projectCode + "");
+            relationNode.setModelType(ModelType.DigitalThread);
+            relationManager.removeBeRefersNode(twinningDefinition, relationNode);
+            LambdaQueryWrapper<BuilderRelation> wrapper = new LambdaQueryWrapper<>();
+            wrapper.eq(BuilderRelation::getMainId, relationNode.getId());
+            wrapper.eq(BuilderRelation::getReferId, twinningDefinition.getId());
+            builderRelationService.remove(wrapper);
         }
         return null;
     }

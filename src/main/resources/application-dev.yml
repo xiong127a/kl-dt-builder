@@ -55,6 +55,7 @@ app:
     dolphin-save-project-url: ${api.dolphin-server}/projects
     dolphin-delete-project-url: ${api.dolphin-server}/projects/%s
     dolphin-datasources-get: ${api.dolphin-server}/datasources/%s
+    dolphin-process-definition: ${api.dolphin-server}/projects/%s/process-definition/%s
 
 minio:
   endpoint: http://192.168.5.224 # http://192.168.1.44
