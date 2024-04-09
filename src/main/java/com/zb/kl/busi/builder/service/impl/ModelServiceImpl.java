@@ -153,7 +153,7 @@ public abstract class ModelServiceImpl<M extends BaseMapper<T>, T> extends Servi
             return APIResponse.failure(ResponseCode.FAILED.getCode(), resp.getMsg());
         }
         BaseModelDefinition definition = resp.getData();
-        return mainDelete(text);
+        return mainDelete(definition.getId());
     }
 
     /**
