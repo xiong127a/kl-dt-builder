@@ -24,6 +24,7 @@ import com.zb.kl.kldtcommons.metadata.AspectDefinition;
 import com.zb.kl.kldtcommons.metadata.PropertyBindingDefinition;
 import com.zb.kl.kldtcommons.metadata.TwinningDefinition;
 import com.zb.kl.kldtcommons.types.ModelType;
+import com.zb.kl.kldtcommons.types.RelationshipType;
 import com.zb.kl.util.DigitalTwinJsonUtil;
 import com.zb.util.http.Httpclient;
 import lombok.RequiredArgsConstructor;
@@ -37,10 +38,8 @@ import org.springframework.util.ObjectUtils;
 import org.springframework.web.client.RestTemplate;
 
 import javax.annotation.Resource;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.Map;
-import java.util.Set;
+import java.time.LocalDateTime;
+import java.util.*;
 
 /**
  * @author: guo hao
@@ -313,6 +312,7 @@ public class ExecutorServiceImpl implements IExecutorService {
         String taskDefinitionJson = request.getTaskDefinitionJson();
         Long digitalThreadCode = request.getDigitalThreadCode();
         Long projectCode = request.getProjectCode();
+        String name = request.getName();
         JSONArray jsonArr = JSONArray.parseArray(taskDefinitionJson);
         for (int i = 0; i < jsonArr.size(); i++) {
             JSONObject eleObj = jsonArr.getJSONObject(i);
@@ -330,8 +330,9 @@ public class ExecutorServiceImpl implements IExecutorService {
             TwinningDefinition twinningDefinition = (TwinningDefinition) twinningManager.getBuiltModelInAllScopesById(id);
             RelationNode relationNode = new RelationNode();
             relationNode.setId(digitalThreadCode + "");
-            relationNode.setName(projectCode + "");
+            relationNode.setName(name);
             relationNode.setModelType(ModelType.DigitalThread);
+            relationNode.setRelationshipType(RelationshipType.DEPENDENCY);
             relationManager.addBeRefersNode(twinningDefinition, relationNode);
             BuilderRelation builderRelation = new BuilderRelation();
             builderRelation.setId(IdUtil.fastUUID());
@@ -341,7 +342,21 @@ public class ExecutorServiceImpl implements IExecutorService {
             builderRelation.setReferId(twinningDefinition.getId());
             builderRelation.setReferName(twinningDefinition.getName());
             builderRelation.setReferType(twinningDefinition.getModelType().name());
-            builderRelationService.saveOrUpdate(builderRelation);
+            builderRelation.setRelationType(relationNode.getRelationshipType().name());
+            builderRelation.setCreateTime(LocalDateTime.now());
+            builderRelation.setUpdateTime(LocalDateTime.now());
+            LambdaQueryWrapper<BuilderRelation> wrapper = new LambdaQueryWrapper<>();
+            wrapper.eq(BuilderRelation::getMainId, builderRelation.getMainId());
+//            wrapper.eq(BuilderRelation::getMainName, builderRelation.getMainName());
+//            wrapper.eq(BuilderRelation::getMainType, builderRelation.getMainType());
+            wrapper.eq(BuilderRelation::getReferId, builderRelation.getReferId());
+//            wrapper.eq(BuilderRelation::getReferName, builderRelation.getReferName());
+//            wrapper.eq(BuilderRelation::getReferType, builderRelation.getReferType());
+            wrapper.eq(BuilderRelation::getRelationType, builderRelation.getRelationType());
+            List<BuilderRelation> relationList = builderRelationService.list(wrapper);
+            if (relationList.size() == 0) {
+                builderRelationService.saveOrUpdate(builderRelation);
+            }
         }
         return null;
     }
