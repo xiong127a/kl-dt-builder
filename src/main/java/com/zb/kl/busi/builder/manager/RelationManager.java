@@ -160,7 +160,9 @@ public class RelationManager {
 
     private JSONArray getReference(ConcurrentMap<String, RelationNode> references) {
         JSONArray retArr = new JSONArray();
-        retArr.addAll(references.values());
+        if (references != null) {
+            retArr.addAll(references.values());
+        }
         return retArr;
     }
 
