@@ -241,7 +241,7 @@ public class ExecutorServiceImpl implements IExecutorService {
             }
         }
         dtDefineObj.put("aspect", aspectArr);
-        dtDefineObj.replace("twin", twinningDefinition);
+        dtDefineObj.put("twin", twinningDefinition);
         dtDefineObj.put("system", digitalSystemArr);
         // MinIO传递
         return digitalTwinJsonUtil.uploadDigitalTwinDefine(objectName == null ? id : objectName, dtDefineObj.toJSONString());
