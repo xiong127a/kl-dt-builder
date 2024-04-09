@@ -106,6 +106,7 @@ public class BuilderTwinningServiceImpl extends ModelServiceImpl<BuilderTwinning
         } else {
             // 预更新失败则回滚   删除MinIO上update_开头对象
             callService.cancelOperation(onlineMap);
+            return APIResponse.failure(ResponseCode.FAILED.getCode(), "寻址或发送数据到引擎失败！");
         }
         return APIResponse.success(result);
     }
