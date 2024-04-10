@@ -48,6 +48,16 @@ public class BuilderAspectController {
         return aspectService.upgrade(text);
     }
 
+    @ApiOperation(value = "删除", notes = "删除（数字模型）")
+    @ApiImplicitParams(value = {
+            @ApiImplicitParam(paramType = "query", name = "id", value = "模型定义id", required = true, dataType = "String")
+    })
+    @PostMapping(value = "/delete")
+    public APIResponse<Object> delete(@RequestBody String id) {
+        log.info("BuilderAspectController.delete:删除（数字模型）请求参数:id:{}",  id);
+        return aspectService.delete(id);
+    }
+
     @ApiOperation(value = "模型查询（内置）", notes = "根据id查询内置孪生体")
     @ApiImplicitParams(value = {
             @ApiImplicitParam(paramType = "query", name = "id", value = "模型id", required = true, dataType = "String")

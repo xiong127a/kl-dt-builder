@@ -95,9 +95,30 @@ public class BuilderAspectServiceImpl extends ModelServiceImpl<BuilderAspectMapp
         return APIResponse.success();
     }
 
+    /**
+     * 查询当前id对应的数字模型是否存在
+     * 当前数字模型是否被孪生体模型使用
+     * 删除数字模型对应库表数据
+     * 删除对应缓存
+     * 删除对应关系
+     * @param id 模型id（数字模型）
+     * @return 响应
+     */
     @Override
-    protected APIResponse<Object> mainDelete(String text) {
-        return null;
+    protected APIResponse<Object> mainDelete(String id) {
+        BuilderAspect builderAspect = this.getById(id);
+        if (builderAspect == null) {
+            return APIResponse.failure(ResponseCode.FAILED.getCode(), "参数错误：对应的数字模型不存在！");
+        }
+        AspectDefinition aspectDefinition = AspectDefinition.from(builderAspect.getData());
+        JSONArray beRefersReferenceArr = relationManager.getBeRefersReferenceByModelType(aspectDefinition.alias(), ModelType.DigitalTwin);
+        if (beRefersReferenceArr.size() > 0) {
+            return APIResponse.failure(ResponseCode.FAILED.getCode(), "操作失败：对应的数字模型被孪生体模型使用，请先解除关系！");
+        }
+        this.removeById(id);
+        aspectManager.remove(id);
+        relationManager.unmanage(aspectDefinition.alias());
+        return APIResponse.success();
     }
 
     @Override
