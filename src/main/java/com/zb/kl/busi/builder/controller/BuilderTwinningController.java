@@ -56,12 +56,12 @@ public class BuilderTwinningController {
 
     @ApiOperation(value = "删除", notes = "删除（孪生体模型）")
     @ApiImplicitParams(value = {
-            @ApiImplicitParam(paramType = "query", name = "text", value = "模型定义", required = true, dataType = "String")
+            @ApiImplicitParam(paramType = "query", name = "id", value = "模型定义id", required = true, dataType = "String")
     })
     @PostMapping(value = "/delete")
-    public APIResponse<Object> delete(@RequestBody String text) {
-        log.info("BuilderTwinningController.delete:删除（孪生体模型）请求参数:text:{}",  text);
-        return APIResponse.success(twinningService.delete(text));
+    public APIResponse<Object> delete(@RequestBody String id) {
+        log.info("BuilderTwinningController.delete:删除（孪生体模型）请求参数:id:{}",  id);
+        return APIResponse.success(twinningService.delete(id));
     }
 
     @ApiOperation(value = "撤销发布", notes = "撤销发布（孪生体模型）")

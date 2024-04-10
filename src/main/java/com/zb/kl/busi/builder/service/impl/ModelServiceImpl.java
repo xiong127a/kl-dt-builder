@@ -139,21 +139,16 @@ public abstract class ModelServiceImpl<M extends BaseMapper<T>, T> extends Servi
      *     <li>删除模型关系（含模型关系表）</li>
      * </ol>
      * </p>
-     * @param text 模型定义
+     * @param id 模型定义id
      * @return 是否删除成功
      */
-    public APIResponse<Object> delete(String text) {
+    public APIResponse<Object> delete(String id) {
         /*
            1. 删除数据库内的模型定义（孪生体模型表（含孪生体版本本）、数字模型表）
            2. 删除模型缓存
            3. 删除模型关系（含模型关系表）
          */
-        APIResponse<BaseModelDefinition> resp = baseRelease(text);
-        if (!RC.SUCCESS.getCode().equals(resp.getCode())) {
-            return APIResponse.failure(ResponseCode.FAILED.getCode(), resp.getMsg());
-        }
-        BaseModelDefinition definition = resp.getData();
-        return mainDelete(definition.getId());
+        return mainDelete(id);
     }
 
     /**

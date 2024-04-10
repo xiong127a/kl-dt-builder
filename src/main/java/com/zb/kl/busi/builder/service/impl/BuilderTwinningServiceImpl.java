@@ -128,18 +128,19 @@ public class BuilderTwinningServiceImpl extends ModelServiceImpl<BuilderTwinning
             return APIResponse.failure(ResponseCode.FAILED.getCode(), "操作失败：该孪生体模型存在子孪生体！");
         }
         BuilderTwinning builderTwinning = this.getById(id);
-        if (builderTwinning != null) {
-            // 删除孪生体模型表
-            this.removeById(id);
-            // 删除孪生体模型版本表
-            LambdaQueryWrapper<BuilderTwinningVersion> versionWrapper = new LambdaQueryWrapper<>();
-            versionWrapper.eq(BuilderTwinningVersion::getTid, id);
-            twinningVersionService.remove(versionWrapper);
-            // 删除缓存
-            twinningManager.remove(id);
-            // 删除关系
-            relationManager.unmanage(TwinningDefinition.from(builderTwinning.getData()));
+        if (builderTwinning == null) {
+            return APIResponse.failure(ResponseCode.FAILED.getCode(), "操作失败：参数错误，对应的孪生体模型不存在！");
         }
+        // 删除孪生体模型表
+        this.removeById(id);
+        // 删除孪生体模型版本表
+        LambdaQueryWrapper<BuilderTwinningVersion> versionWrapper = new LambdaQueryWrapper<>();
+        versionWrapper.eq(BuilderTwinningVersion::getTid, id);
+        twinningVersionService.remove(versionWrapper);
+        // 删除缓存
+        twinningManager.remove(id);
+        // 删除关系
+        relationManager.unmanage(TwinningDefinition.from(builderTwinning.getData()));
         return APIResponse.success();
     }
 
