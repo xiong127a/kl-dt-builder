@@ -61,7 +61,7 @@ public class BuilderTwinningController {
     @PostMapping(value = "/delete")
     public APIResponse<Object> delete(@RequestBody String id) {
         log.info("BuilderTwinningController.delete:删除（孪生体模型）请求参数:id:{}",  id);
-        return APIResponse.success(twinningService.delete(id));
+        return twinningService.delete(id);
     }
 
     @ApiOperation(value = "撤销发布", notes = "撤销发布（孪生体模型）")
