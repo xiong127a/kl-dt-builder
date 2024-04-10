@@ -38,6 +38,16 @@ public class BuilderAspectController {
         return aspectService.release(text);
     }
 
+    @ApiOperation(value = "更新", notes = "更新（数字模型）")
+    @ApiImplicitParams(value = {
+            @ApiImplicitParam(paramType = "query", name = "text", value = "模型定义", required = true, dataType = "String")
+    })
+    @PostMapping(value = "/upgrade")
+    public APIResponse<Object> upgrade(@RequestBody String text) {
+        log.info("BuilderAspectController.upgrade:更新（数字模型）请求参数:text:{}",  text);
+        return aspectService.upgrade(text);
+    }
+
     @ApiOperation(value = "模型查询（内置）", notes = "根据id查询内置孪生体")
     @ApiImplicitParams(value = {
             @ApiImplicitParam(paramType = "query", name = "id", value = "模型id", required = true, dataType = "String")

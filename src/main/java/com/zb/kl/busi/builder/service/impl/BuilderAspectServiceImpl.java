@@ -1,12 +1,19 @@
 package com.zb.kl.busi.builder.service.impl;
 
+import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
 import com.zb.kl.busi.builder.entity.BuilderAspect;
 import com.zb.kl.busi.builder.manager.AspectManager;
+import com.zb.kl.busi.builder.manager.RelationManager;
+import com.zb.kl.busi.builder.manager.RelationNode;
+import com.zb.kl.busi.builder.manager.TwinningManager;
 import com.zb.kl.busi.builder.mapper.BuilderAspectMapper;
 import com.zb.kl.busi.builder.service.IBuilderAspectService;
+import com.zb.kl.busi.builder.service.ICallService;
+import com.zb.kl.common.ResponseCode;
 import com.zb.kl.kldtcommons.metadata.AspectDefinition;
 import com.zb.kl.kldtcommons.metadata.BaseModelDefinition;
+import com.zb.kl.kldtcommons.metadata.TwinningDefinition;
 import com.zb.kl.kldtcommons.types.ModelType;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -17,6 +24,7 @@ import javax.annotation.Resource;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 /**
@@ -34,10 +42,57 @@ public class BuilderAspectServiceImpl extends ModelServiceImpl<BuilderAspectMapp
 
     @Resource
     private AspectManager aspectManager;
+    @Resource
+    private TwinningManager twinningManager;
+    @Resource
+    private RelationManager relationManager;
+    @Resource
+    private ICallService callService;
 
+    /**
+     * 查找出所有此模型（数字模型）变更操作影响到的关联模型（孪生体模型）
+     * 重新构建所有查找出的模型
+     * 根据是否被数字线程使用进行分组
+     * 发送预更新指令
+     * 根据预更新结果来进行更新操作还是回滚操作
+     * 更新操作（包含更新数字模型数据库表和缓存）
+     * 回滚操作
+     * @param definition 需要更新的新模型定义（数字模型）
+     * @return 响应
+     */
     @Override
     protected APIResponse<Object> mainUpgrade(BaseModelDefinition definition) {
-        return null;
+        AspectDefinition aspectDefinition = (AspectDefinition) definition;
+        log.info("enter BuilderAspectServiceImpl.mainUpgrade():definitionList = {}", aspectDefinition);
+        JSONArray beRefersReferenceArr = relationManager.getBeRefersReferenceByModelType(aspectDefinition.alias(), ModelType.DigitalTwin);
+        List<TwinningDefinition> fullDefinitionList = new ArrayList<>();
+        for (int i = 0; i < beRefersReferenceArr.size(); i++) {
+            RelationNode relationNode = (RelationNode) beRefersReferenceArr.get(i);
+            TwinningDefinition twinningDefinition = (TwinningDefinition) twinningManager.get(relationNode.getId());
+            if (twinningDefinition == null) {
+                log.error("对应关系节点与孪生体定义模型缓存不一致！relationNode.getId():" + relationNode.getId());
+                return APIResponse.failure(ResponseCode.FAILED.getCode(), "操作失败：对应关系节点与孪生体定义模型缓存不一致！");
+            }
+            fullDefinitionList.add(twinningDefinition);
+        }
+        // 根据是否被数字线程使用进行分组
+        Map<String, Map<String, List<TwinningDefinition>>> groupMap = callService.group(fullDefinitionList);
+        // - 已上线分组（按数字线程区分）
+        Map<String, List<TwinningDefinition>> onlineMap = groupMap.get("online");
+        // 寻址、已上线分组的孪生体模型进行数据组装并上传MinIO、并发送预更新指令
+        if (callService.tryOperation(onlineMap)) {
+            // 预更新成功则发送激活指令
+            callService.confirmOperation(onlineMap);
+            // 更新数字模型库表
+            this.saveDefinitionObject(aspectDefinition);
+            // 更新数字模型缓存
+            this.doManager(aspectDefinition);
+        } else {
+            // 预更新失败则回滚   删除MinIO上update_开头对象
+            callService.cancelOperation(onlineMap);
+            return APIResponse.failure(ResponseCode.FAILED.getCode(), "寻址或发送数据到引擎失败！");
+        }
+        return APIResponse.success();
     }
 
     @Override

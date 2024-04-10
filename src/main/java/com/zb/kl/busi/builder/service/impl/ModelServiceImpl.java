@@ -105,8 +105,8 @@ public abstract class ModelServiceImpl<M extends BaseMapper<T>, T> extends Servi
             log.info("模型更新操作转到模型发布操作！");
             return APIResponse.failure(ResponseCode.FAILED.getCode(), "Illegal model operation! The model doesn't exist!");
         }
-        // 查找出所有此孪生体变更操作影响到的关联孪生体
-        // 重新构建所有查找出的孪生体
+        // 查找出所有此模型变更操作影响到的关联模型
+        // 重新构建所有查找出的模型
         // 根据是否被数字线程使用进行分组
         // 发送预更新指令
         // 根据预更新结果来进行更新操作还是回滚操作
@@ -116,8 +116,8 @@ public abstract class ModelServiceImpl<M extends BaseMapper<T>, T> extends Servi
     }
 
     /**
-     * // 查找出所有此孪生体变更操作影响到的关联孪生体
-     * // 重新构建所有查找出的孪生体
+     * // 查找出所有此模型变更操作影响到的关联模型
+     * // 重新构建所有查找出的模型
      * // 根据是否被数字线程使用进行分组
      * // 发送预更新指令
      * // 根据预更新结果来进行更新操作还是回滚操作
