@@ -5,6 +5,8 @@ import com.alibaba.fastjson.JSONObject;
 import com.zb.kl.kldtcommons.metadata.BaseModelDefinition;
 import com.zb.kl.kldtcommons.metadata.EntityReferencesDefinition;
 import com.zb.kl.kldtcommons.metadata.RelationshipDefinition;
+import com.zb.kl.kldtcommons.types.ModelType;
+import com.zb.kl.kldtcommons.types.RelationshipType;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
@@ -158,10 +160,100 @@ public class RelationManager {
         return getReference(beRefers.get(alias));
     }
 
+    /**
+     * 获取指定模型的关系集合
+     * @param references 关系集合
+     * @return 关系集合值
+     */
     private JSONArray getReference(ConcurrentMap<String, RelationNode> references) {
         JSONArray retArr = new JSONArray();
         if (references != null) {
             retArr.addAll(references.values());
+        }
+        return retArr;
+    }
+
+    /**
+     * 获取某一别名模型的指定关系类型的引用关系集合
+     * @param alias 模型别名
+     * @param relationshipType 关系类型
+     * @return 受影响的模型节点集合
+     */
+    public JSONArray getRefersReferenceByRelationshipType(String alias, RelationshipType relationshipType) {
+        return getReference(refers.get(alias), relationshipType);
+    }
+
+    /**
+     * 获取某一别名模型的指定关系类型的被引用关系集合
+     * @param alias 模型别名
+     * @param relationshipType 关系类型
+     * @return 受影响的模型节点集合
+     */
+    public JSONArray getBeRefersReferenceByRelationshipType(String alias, RelationshipType relationshipType) {
+        return getReference(beRefers.get(alias), relationshipType);
+    }
+
+    /**
+     * 查找某一模型的关系集合中指定关系类型的模型
+     * @param references 某一模型关系集合
+     * @param relationshipType 关系类型
+     * @return 受影响的模型节点集合
+     */
+    private JSONArray getReference(ConcurrentMap<String, RelationNode> references, RelationshipType relationshipType) {
+        JSONArray retArr = new JSONArray();
+        if (references != null) {
+            if (relationshipType == null) {
+                retArr.addAll(references.values());
+            } else {
+                for (RelationNode node : references.values()) {
+                    if (relationshipType == node.getRelationshipType()) {
+                        retArr.add(node);
+                    }
+                }
+            }
+        }
+        return retArr;
+    }
+
+    /**
+     * 查找某一别名模型的指定模型类型的引用关系集合
+     * @param alias 模型别名
+     * @param modelType 模型类型
+     * @return 受影响的模型节点集合
+     */
+    public JSONArray getRefersReferenceByModelType(String alias, ModelType modelType) {
+        return getReference(refers.get(alias), modelType);
+    }
+
+    /**
+     * 查找某一别名模型的指定模型类型的被引用关系集合
+     * @param alias 模型别名
+     * @param modelType 模型类型
+     * @return 受影响的模型节点集合
+     */
+    public JSONArray getBeRefersReferenceByModelType(String alias, ModelType modelType) {
+        return getReference(beRefers.get(alias), modelType);
+    }
+
+    /**
+     * 查找某一模型关系集合中指定模型类型的模型
+     * @param references 某一模型关系集合
+     * @param modelType 模型类型
+     * @see ModelType
+     * @return 受影响的模型节点集合
+     */
+    private JSONArray getReference(ConcurrentMap<String, RelationNode> references, ModelType modelType) {
+        JSONArray retArr = new JSONArray();
+        if (references != null) {
+            if (modelType == null) {
+                retArr.addAll(references.values());
+            } else {
+                for (RelationNode node : references.values()) {
+                    if (modelType == node.getModelType()) {
+                        retArr.add(node);
+                    }
+                }
+            }
         }
         return retArr;
     }
