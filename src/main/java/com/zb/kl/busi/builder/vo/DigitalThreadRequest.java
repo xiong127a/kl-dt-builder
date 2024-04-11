@@ -24,10 +24,13 @@ public class DigitalThreadRequest implements Serializable {
 
     private String username;
 
+    //项目 code(能力中心id)
     private Long projectCode;
 
+    //数字线程 code
     private Long digitalThreadCode;
 
+    //数字线程版本
     private Integer digitalThreadVersion;
 
     private Integer timeout;
