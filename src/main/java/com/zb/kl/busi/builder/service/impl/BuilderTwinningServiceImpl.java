@@ -76,39 +76,60 @@ public class BuilderTwinningServiceImpl extends ModelServiceImpl<BuilderTwinning
         Map<String, List<TwinningDefinition>> otherMap = groupMap.get("other");
         // 寻址、已上线分组的孪生体模型进行数据组装并上传MinIO、并发送预更新指令
         Object result = null;
-        if (callService.tryOperation(onlineMap)) {
-            // 预更新成功则发送激活指令
-            callService.confirmOperation(onlineMap);
-            /*
-             与已上线状态的数字线程关联的孪生体分组
-             - 变更的孪生体本体需要更新缓存（已构建定义）、数据库（未构建定义）、关系
-             - 与变更的孪生体相关联的孪生体需要更新缓存（已构建定义）、关系
-             已上线状态的数字线程不相关联的孪生体分组
-             - 变更的孪生体本体需要更新缓存（已构建定义）、数据库（未构建定义）、关系
-             - 与变更的孪生体相关联的孪生体需要更新缓存（已构建定义）、关系
-             */
-            // 找出当前需要变更的孪生体本体，更新库，其它孪生体操作一致
-            List<TwinningDefinition> allUpgradeFullDefinition = new ArrayList<>();
-            onlineMap.values().forEach(allUpgradeFullDefinition::addAll);
-            otherMap.values().forEach(allUpgradeFullDefinition::addAll);
-            // 此处全部是已构建的孪生体
-            for (TwinningDefinition fullDefinition : allUpgradeFullDefinition) {
-                // 是否为当前变更的孪生体本体
-                if (fullDefinition.getId().equalsIgnoreCase(definition.getId())) {
-                    // 存入数据库返回版本号
-                    result = this.saveDefinitionObject(definition);
-                }
-                // 缓存管理
-                this.doManager(fullDefinition);
-                // 关系管理
-                this.doRelationManager(definition);
+        if (onlineMap.size() > 0) {
+            if (callService.tryOperation(onlineMap)) {
+                // 预更新成功则发送激活指令
+                callService.confirmOperation(onlineMap);
+                /*
+                 与已上线状态的数字线程关联的孪生体分组
+                 - 变更的孪生体本体需要更新缓存（已构建定义）、数据库（未构建定义）、关系
+                 - 与变更的孪生体相关联的孪生体需要更新缓存（已构建定义）、关系
+                 已上线状态的数字线程不相关联的孪生体分组
+                 - 变更的孪生体本体需要更新缓存（已构建定义）、数据库（未构建定义）、关系
+                 - 与变更的孪生体相关联的孪生体需要更新缓存（已构建定义）、关系
+                 */
+                // 找出当前需要变更的孪生体本体，更新库，其它孪生体操作一致
+                // 此处全部是已构建的孪生体
+                List<TwinningDefinition> allUpgradeFullDefinition = new ArrayList<>();
+                onlineMap.values().forEach(allUpgradeFullDefinition::addAll);
+                otherMap.values().forEach(allUpgradeFullDefinition::addAll);
+                result = this.localUpgradeOperation(definition, allUpgradeFullDefinition);
+            } else {
+                // 预更新失败则回滚   删除MinIO上update_开头对象
+                callService.cancelOperation(onlineMap);
+                return APIResponse.failure(ResponseCode.FAILED.getCode(), "寻址或发送数据到引擎失败！");
             }
         } else {
-            // 预更新失败则回滚   删除MinIO上update_开头对象
-            callService.cancelOperation(onlineMap);
-            return APIResponse.failure(ResponseCode.FAILED.getCode(), "寻址或发送数据到引擎失败！");
+            // 找出当前需要变更的孪生体本体，更新库，其它孪生体操作一致
+            // 此处全部是已构建的孪生体
+            List<TwinningDefinition> allUpgradeFullDefinition = new ArrayList<>();
+            otherMap.values().forEach(allUpgradeFullDefinition::addAll);
+            result = this.localUpgradeOperation(definition, allUpgradeFullDefinition);
         }
         return APIResponse.success(result);
+    }
+
+    /**
+     * 构建模块本地升级操作
+     * @param definition 需要更新的孪生体模型定义（主）
+     * @param allUpgradeFullDefinition 所有关联的需要更新的完整孪生体模型定义
+     * @return 孪生体版本号
+     */
+    private Object localUpgradeOperation(BaseModelDefinition definition, List<TwinningDefinition> allUpgradeFullDefinition) {
+        Object result = null;
+        // 此处全部是已构建的孪生体
+        for (TwinningDefinition fullDefinition : allUpgradeFullDefinition) {
+            // 是否为当前变更的孪生体本体
+            if (fullDefinition.getId().equalsIgnoreCase(definition.getId())) {
+                // 存入数据库返回版本号
+                result = this.saveDefinitionObject(definition);
+            }
+            // 缓存管理
+            this.doManager(fullDefinition);
+            // 关系管理
+            this.doRelationManager(definition);
+        }
+        return result;
     }
 
     @Override
