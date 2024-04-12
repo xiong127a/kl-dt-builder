@@ -327,6 +327,7 @@ public class ExecutorServiceImpl implements IExecutorService {
             if (StrUtil.isEmpty(id)) {
                 return APIResponse.failure();
             }
+
             TwinningDefinition twinningDefinition = (TwinningDefinition) twinningManager.getBuiltModelInAllScopesById(id);
             RelationNode relationNode = new RelationNode();
             relationNode.setId(digitalThreadCode + "");
@@ -334,6 +335,7 @@ public class ExecutorServiceImpl implements IExecutorService {
             relationNode.setModelType(ModelType.DigitalThread);
             relationNode.setRelationshipType(RelationshipType.DEPENDENCY);
             relationManager.addBeRefersNode(twinningDefinition, relationNode);
+
             BuilderRelation builderRelation = new BuilderRelation();
             builderRelation.setId(IdUtil.fastUUID());
             builderRelation.setMainId(relationNode.getId());
@@ -345,6 +347,7 @@ public class ExecutorServiceImpl implements IExecutorService {
             builderRelation.setRelationType(relationNode.getRelationshipType().name());
             builderRelation.setCreateTime(LocalDateTime.now());
             builderRelation.setUpdateTime(LocalDateTime.now());
+
             LambdaQueryWrapper<BuilderRelation> wrapper = new LambdaQueryWrapper<>();
             wrapper.eq(BuilderRelation::getMainId, builderRelation.getMainId());
 //            wrapper.eq(BuilderRelation::getMainName, builderRelation.getMainName());
