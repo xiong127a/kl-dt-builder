@@ -34,6 +34,14 @@ public class RelationManager {
      */
     private final ConcurrentMap<String, ConcurrentMap<String, RelationNode>> beRefers = new ConcurrentHashMap<>();
 
+    public ConcurrentMap<String, ConcurrentMap<String, RelationNode>> getRefers() {
+        return refers;
+    }
+
+    public ConcurrentMap<String, ConcurrentMap<String, RelationNode>> getBeRefers() {
+        return beRefers;
+    }
+
 //    public ReferenceNode add(ReferenceNode node) {
 //        return relationCache.put(node.alias(), node);
 //    }
@@ -334,7 +342,11 @@ public class RelationManager {
      * @return 添加成功后返回节点，失败返回null
      */
     public RelationNode addRefersNode(BaseModelDefinition definition, RelationNode relationNode) {
-        return addNode(definition.alias(), relationNode, refers);
+        return addRefersNode(definition.alias(), relationNode);
+    }
+
+    public RelationNode addRefersNode(String alias, RelationNode relationNode) {
+        return addNode(alias, relationNode, refers);
     }
 
     /**
@@ -344,7 +356,11 @@ public class RelationManager {
      * @return 添加成功后返回节点，失败返回null
      */
     public RelationNode addBeRefersNode(BaseModelDefinition definition, RelationNode relationNode) {
-        return addNode(definition.alias(), relationNode, beRefers);
+        return addBeRefersNode(definition.alias(), relationNode);
+    }
+
+    public RelationNode addBeRefersNode(String alias, RelationNode relationNode) {
+        return addNode(alias, relationNode, beRefers);
     }
 
     /**
@@ -356,17 +372,31 @@ public class RelationManager {
      */
     private RelationNode addNode(String alias, RelationNode relationNode, ConcurrentMap<String, ConcurrentMap<String, RelationNode>> refersMap) {
         ConcurrentMap<String, RelationNode> relationMap = refersMap.get(alias);
-        return relationMap == null ? null : relationMap.put(relationNode.alias(), relationNode);
+        if (relationMap == null) {
+            relationMap = new ConcurrentHashMap<>();
+            refersMap.put(alias, relationMap);
+        }
+        return relationMap.put(relationNode.alias(), relationNode);
     }
 
     public boolean removeRefersNode(BaseModelDefinition definition, RelationNode relationNode) {
         ConcurrentMap<String, RelationNode> subRefersMap = refers.get(definition.alias());
-        return subRefersMap != null && subRefersMap.remove(relationNode.alias(), relationNode);
+        return subRefersMap != null && subRefersMap.remove(relationNode.alias()) != null;
+    }
+
+    public boolean removeRefersNode(String alias, RelationNode relationNode) {
+        ConcurrentMap<String, RelationNode> subRefersMap = refers.get(alias);
+        return subRefersMap != null && subRefersMap.remove(relationNode.alias()) != null;
     }
 
     public boolean removeBeRefersNode(BaseModelDefinition definition, RelationNode relationNode) {
         ConcurrentMap<String, RelationNode> subBeRefersMap = beRefers.get(definition.alias());
-        return subBeRefersMap != null && subBeRefersMap.remove(relationNode.alias(), relationNode);
+        return subBeRefersMap != null && subBeRefersMap.remove(relationNode.alias()) != null;
+    }
+
+    public boolean removeBeRefersNode(String alias, RelationNode relationNode) {
+        ConcurrentMap<String, RelationNode> subBeRefersMap = beRefers.get(alias);
+        return subBeRefersMap != null && subBeRefersMap.remove(relationNode.alias()) != null;
     }
 
 
