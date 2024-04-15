@@ -114,11 +114,8 @@ public class ExecutorServiceImpl implements IExecutorService {
     public APIResponse<Object> revokeDigitalThread(DigitalThreadRequest request) {
         log.info("enter ExecutorServiceImpl.revokeDigitalThread() request = {} ", request);
 
-        // TODO 调用数字线程和孪生体关系管理方法，参数得调整
-//        APIResponse<Object> resp = this.doRelationUnbind(request);
-//        if (resp != null) {
-//            return resp;
-//        }
+        // 调用数字线程和孪生体关系管理方法，解除数字线程和孪生体的关系
+        APIResponse<Object> resp = this.doRelationUnbind(request);
 
         // todo 撤销已发布数字线程
 
@@ -335,9 +332,22 @@ public class ExecutorServiceImpl implements IExecutorService {
             relationNode.setModelType(ModelType.DigitalThread);
             relationNode.setRelationshipType(RelationshipType.DEPENDENCY);
             relationManager.addBeRefersNode(twinningDefinition, relationNode);
+            RelationNode refersRelationNode = new RelationNode();
+            refersRelationNode.setId(twinningDefinition.getId());
+            refersRelationNode.setName(twinningDefinition.getName());
+            refersRelationNode.setModelType(twinningDefinition.getModelType());
+            relationManager.addRefersNode(relationNode.alias(), refersRelationNode);
 
-            BuilderRelation builderRelation = new BuilderRelation();
-            builderRelation.setId(IdUtil.fastUUID());
+            LambdaQueryWrapper<BuilderRelation> wrapper = new LambdaQueryWrapper<>();
+            wrapper.eq(BuilderRelation::getMainId, relationNode.getId());
+            wrapper.eq(BuilderRelation::getReferId, twinningDefinition.getId());
+            wrapper.eq(BuilderRelation::getRelationType, relationNode.getRelationshipType().name());
+            BuilderRelation builderRelation = builderRelationService.getOne(wrapper);
+            if (builderRelation == null) {
+                builderRelation = new BuilderRelation();
+                builderRelation.setId(IdUtil.fastUUID());
+                builderRelation.setCreateTime(LocalDateTime.now());
+            }
             builderRelation.setMainId(relationNode.getId());
             builderRelation.setMainName(relationNode.getName());
             builderRelation.setMainType(relationNode.getModelType().name());
@@ -345,55 +355,43 @@ public class ExecutorServiceImpl implements IExecutorService {
             builderRelation.setReferName(twinningDefinition.getName());
             builderRelation.setReferType(twinningDefinition.getModelType().name());
             builderRelation.setRelationType(relationNode.getRelationshipType().name());
-            builderRelation.setCreateTime(LocalDateTime.now());
             builderRelation.setUpdateTime(LocalDateTime.now());
-
-            LambdaQueryWrapper<BuilderRelation> wrapper = new LambdaQueryWrapper<>();
-            wrapper.eq(BuilderRelation::getMainId, builderRelation.getMainId());
-//            wrapper.eq(BuilderRelation::getMainName, builderRelation.getMainName());
-//            wrapper.eq(BuilderRelation::getMainType, builderRelation.getMainType());
-            wrapper.eq(BuilderRelation::getReferId, builderRelation.getReferId());
-//            wrapper.eq(BuilderRelation::getReferName, builderRelation.getReferName());
-//            wrapper.eq(BuilderRelation::getReferType, builderRelation.getReferType());
-            wrapper.eq(BuilderRelation::getRelationType, builderRelation.getRelationType());
-            List<BuilderRelation> relationList = builderRelationService.list(wrapper);
-            if (relationList.size() == 0) {
-                builderRelationService.saveOrUpdate(builderRelation);
-            }
+            builderRelationService.saveOrUpdate(builderRelation);
         }
         return null;
     }
 
-    private APIResponse<Object> doRelationUnbind(DigitalThreadDefinitionRequest request) {
-        String taskDefinitionJson = request.getTaskDefinitionJson();
-        Long digitalThreadCode = request.getDigitalThreadCode();
+    private APIResponse<Object> doRelationUnbind(DigitalThreadRequest request) {
+        // 能力中心code
         Long projectCode = request.getProjectCode();
-        JSONArray jsonArr = JSONArray.parseArray(taskDefinitionJson);
-        for (int i = 0; i < jsonArr.size(); i++) {
-            JSONObject eleObj = jsonArr.getJSONObject(i);
-            String taskType = eleObj.getString("taskType");
-            if (!ModelType.DigitalTwin.name().equalsIgnoreCase(taskType)) {
+        // 数字线程code
+        Long digitalThreadCode = request.getDigitalThreadCode();
+        LambdaQueryWrapper<BuilderRelation> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(BuilderRelation::getMainId, digitalThreadCode + "");
+        wrapper.eq(BuilderRelation::getMainType, ModelType.DigitalThread.name());
+        wrapper.eq(BuilderRelation::getRelationType, RelationshipType.DEPENDENCY.name());
+        wrapper.eq(BuilderRelation::getReferType, ModelType.DigitalTwin.name());
+        List<BuilderRelation> relationList = builderRelationService.list(wrapper);
+        // 遍历该数字线程关联的所有孪生体模型
+        for (BuilderRelation relation : relationList) {
+            TwinningDefinition twinningDefinition = (TwinningDefinition) twinningManager.getBuiltModelInAllScopesById(relation.getReferId());
+            if (twinningDefinition == null) {
+                log.error("数字模型关联的孪生体不存在！relation.getMainId:{}, relation.getReferId:{}", relation.getMainId(), relation.getReferId());
                 continue;
             }
-            JSONObject taskParamsObj = eleObj.getJSONObject("taskParams");
-            JSONObject dtDefineObj = taskParamsObj.getJSONObject("dtDefine");
-            JSONObject twinObj = dtDefineObj.getJSONObject("twin");
-            String id = twinObj.getString("id");
-            if (StrUtil.isEmpty(id)) {
-                return APIResponse.failure();
-            }
-            TwinningDefinition twinningDefinition = (TwinningDefinition) twinningManager.getBuiltModelInAllScopesById(id);
             RelationNode relationNode = new RelationNode();
             relationNode.setId(digitalThreadCode + "");
-            relationNode.setName(projectCode + "");
+            relationNode.setName(relation.getMainName());
             relationNode.setModelType(ModelType.DigitalThread);
             relationManager.removeBeRefersNode(twinningDefinition, relationNode);
-            LambdaQueryWrapper<BuilderRelation> wrapper = new LambdaQueryWrapper<>();
-            wrapper.eq(BuilderRelation::getMainId, relationNode.getId());
-            wrapper.eq(BuilderRelation::getReferId, twinningDefinition.getId());
-            builderRelationService.remove(wrapper);
+            RelationNode refersRelationNode = new RelationNode();
+            refersRelationNode.setId(twinningDefinition.getId());
+            refersRelationNode.setName(twinningDefinition.getName());
+            refersRelationNode.setModelType(twinningDefinition.getModelType());
+            relationManager.removeRefersNode(relationNode.alias(), refersRelationNode);
+            builderRelationService.removeById(relation.getId());
         }
-        return null;
+        return APIResponse.success();
     }
 
     private Httpclient httpclient() {
