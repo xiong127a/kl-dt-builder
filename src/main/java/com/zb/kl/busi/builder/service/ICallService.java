@@ -1,5 +1,6 @@
 package com.zb.kl.busi.builder.service;
 
+import com.zb.kl.common.APIResponse;
 import com.zb.kl.kldtcommons.metadata.TwinningDefinition;
 
 import java.util.List;
@@ -19,9 +20,9 @@ public interface ICallService {
      * 已上线分组的孪生体模型进行数据组装并上传MinIO
      * 寻址、上传数据、发送预更新指令
      * @param upgradeMap 需要处理的按数字线程code分组的孪生体数据
-     * @return 是否成功
+     * @return 响应
      */
-    boolean tryOperation(Map<String, List<TwinningDefinition>> upgradeMap);
+    APIResponse<Object> tryOperation(Map<String, List<TwinningDefinition>> upgradeMap);
 
     /**
      * 确认操作

@@ -4,6 +4,7 @@ import com.zb.kl.busi.builder.vo.DigitalThreadDefinitionRequest;
 import com.zb.kl.busi.builder.vo.DigitalThreadOnlineRequest;
 import com.zb.kl.busi.builder.vo.DigitalThreadRequest;
 import com.zb.kl.common.APIResponse;
+import com.zb.kl.kldtcommons.metadata.TwinningDefinition;
 
 /**
  * @author: guo hao
@@ -35,6 +36,14 @@ public interface IExecutorService {
      * @param request
      */
     APIResponse<Object> offlineDigitalThread(DigitalThreadRequest request);
+
+    /**
+     * 搜集数据并上传MinIO
+     * @param twinningDefinition 孪生体模型
+     * @param objectName MinIO对象名字，若为null则使用id做为名字
+     * @return 是否成功
+     */
+    boolean collectSend(TwinningDefinition twinningDefinition, String objectName);
 
     /**
      * 搜集数据并上传MinIO

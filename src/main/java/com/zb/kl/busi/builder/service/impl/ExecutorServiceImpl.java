@@ -198,18 +198,11 @@ public class ExecutorServiceImpl implements IExecutorService {
         return null;
     }
 
-    /**
-     * 搜集数据并上传MinIO
-     * @param id 孪生体模型id
-     * @param objectName MinIO对象名字，若为null则使用id做为名字
-     * @return 是否成功
-     */
     @Override
-    public boolean collectSend(String id, String objectName) {
+    public boolean collectSend(TwinningDefinition twinningDefinition, String objectName) {
         JSONObject dtDefineObj = new JSONObject();
         // 取孪生体完整定义替换  添加关联的数字模型定义
         JSONArray aspectArr = new JSONArray();
-        TwinningDefinition twinningDefinition = (TwinningDefinition) twinningManager.getBuiltModelInAllScopesById(id);
         JSONArray digitalSystemArr = new JSONArray();
         Set<String> aspectIdSet = new HashSet<>();
         for (int j = 0; j < twinningDefinition.getPropertyBindings().size(); j++) {
@@ -240,7 +233,19 @@ public class ExecutorServiceImpl implements IExecutorService {
         dtDefineObj.put("twin", twinningDefinition);
         dtDefineObj.put("system", digitalSystemArr);
         // MinIO传递
-        return digitalTwinJsonUtil.uploadDigitalTwinDefine(objectName == null ? id : objectName, dtDefineObj.toJSONString());
+        return digitalTwinJsonUtil.uploadDigitalTwinDefine(objectName == null ? twinningDefinition.getId() : objectName, dtDefineObj.toJSONString());
+    }
+
+    /**
+     * 搜集数据并上传MinIO
+     * @param id 孪生体模型id
+     * @param objectName MinIO对象名字，若为null则使用id做为名字
+     * @return 是否成功
+     */
+    @Override
+    public boolean collectSend(String id, String objectName) {
+        TwinningDefinition twinningDefinition = (TwinningDefinition) twinningManager.getBuiltModelInAllScopesById(id);
+        return collectSend(twinningDefinition, objectName);
     }
 
     private JSONObject doDigitalSystem(String digitalSystemId) {
