@@ -11,6 +11,8 @@ import com.zb.kl.busi.builder.manager.RelationManager;
 import com.zb.kl.busi.builder.service.IBuilderRelationService;
 import com.zb.kl.busi.builder.service.ICallService;
 import com.zb.kl.busi.builder.service.IExecutorService;
+import com.zb.kl.common.APIResponse;
+import com.zb.kl.common.ResponseCode;
 import com.zb.kl.kldtcommons.metadata.TwinningDefinition;
 import com.zb.kl.kldtcommons.types.ModelType;
 import com.zb.kl.kldtcommons.utils.RedisUtil;
@@ -53,9 +55,8 @@ public class EngineCallService implements ICallService {
      * 寻址、上传数据、发送预更新指令
      * @return 是否成功
      */
-    public boolean tryOperation(Map<String, List<TwinningDefinition>> upgradeMap) {
+    public APIResponse<Object> tryOperation(Map<String, List<TwinningDefinition>> upgradeMap) {
         log.info("enter EngineCallService.tryOperation():upgradeMap:{}", upgradeMap);
-        Set<Boolean> finallySet = new HashSet<>();
         for (String flowCode : upgradeMap.keySet()) {
             JSONArray paramArr = new JSONArray();
             List<TwinningDefinition> upgradeList = upgradeMap.get(flowCode);
@@ -64,15 +65,18 @@ public class EngineCallService implements ICallService {
                 // 寻址    Redis key 格式：update_[能力中心]_[数字线程code]_[孪生体模型id]
                 preUpgradeAddress = addressingPreUpgrade(definition, flowCode);
                 if (StrUtil.isEmpty(preUpgradeAddress)) {
-                    log.info("获取预更新地址失败！" + String.format("update_%s_%s_%s", definition.getCentre(), flowCode, definition.getId()));
-                    return false;
+                    String msg = "获取预更新地址失败！";
+                    log.info(msg + String.format("update_%s_%s_%s", definition.getCentre(), flowCode, definition.getId()));
+                    return APIResponse.failure(ResponseCode.FAILED.getCode(), msg);
                 }
                 // 整合数据且上传MinIO
                 String objectName = "update_" + definition.getId();
-                boolean isSuccess = executorService.collectSend(definition.getId(), objectName);
+                // 此处发送给MinIO的数据需要使用当前传递的，而不是使用缓存中的上一版本的数据
+                boolean isSuccess = executorService.collectSend(definition, objectName);
                 if (!isSuccess) {
-                    log.info("整合数据且上传MinIO失败！" + objectName);
-                    return false;
+                    String msg = "整合数据且上传MinIO失败！";
+                    log.info(msg + objectName);
+                    return APIResponse.failure(ResponseCode.FAILED.getCode(), msg);
                 }
                 JSONObject paramObj = new JSONObject();
                 paramObj.put("center", definition.getCentre());
@@ -81,25 +85,22 @@ public class EngineCallService implements ICallService {
                 paramArr.add(paramObj);
             }
             if (StrUtil.isEmpty(preUpgradeAddress)) {
-                log.info("获取预更新地址失败！");
-                return false;
+                String msg = "获取预更新地址失败！";
+                log.info(msg);
+                return APIResponse.failure(ResponseCode.FAILED.getCode(), msg);
             }
             // 发送预更新指令
             String result = HttpUtil.post(preUpgradeAddress, paramArr.toJSONString());
             JSONObject resultObj = JSON.parseObject(result);
             int code = resultObj.getIntValue("code");
-            if (code == 0) {
-                boolean dataBool = resultObj.getBoolean("data");
-                finallySet.add(dataBool);
+            if (code != 100000) {
+                String msg = "预更新结果错误：" + resultObj.getString("data");
+                log.info(msg);
+                return APIResponse.failure(ResponseCode.FAILED.getCode(), msg);
             }
         }
-        if (finallySet.size() != 1) {
-            return false;
-        }
-        for (Boolean result : finallySet) {
-            return result;
-        }
-        return false;
+        log.info("预更新tryOperation操作成功！");
+        return APIResponse.success();
     }
 
     public void confirmOperation(Map<String, List<TwinningDefinition>> upgradeMap) {
@@ -125,6 +126,7 @@ public class EngineCallService implements ICallService {
                 paramObj.put("center", definition.getCentre());
                 paramObj.put("flowId", flowCode);
                 paramObj.put("twinId", definition.getId());
+                paramObj.put("twinName", definition.getName());
                 paramArr.add(paramObj);
             }
             if (StrUtil.isEmpty(activeAddress)) {
@@ -177,7 +179,7 @@ public class EngineCallService implements ICallService {
      * @return 孪生体所在节点地址
      */
     private String addressing(TwinningDefinition definition, String flowCode) {
-        String address = String.format("update_%s_%s_%s", definition.getCentre(), flowCode, definition.getId());
+        String address = String.format("update_%s_%s_%s", definition.getCentre(), flowCode, definition.getName());
         Map<Object, Object> hashEntries = RedisUtil.getHashEntries(address);
         if (hashEntries.size() == 0) {
             log.info("查找孪生体所在节点失败！" + address);
@@ -244,6 +246,8 @@ public class EngineCallService implements ICallService {
             JSONObject processDefinitionObj = dataObj.getJSONObject("processDefinition");
             String releaseStateStr = processDefinitionObj.getString("releaseState");
             return "ONLINE".equalsIgnoreCase(releaseStateStr);
+        } else {
+            log.error("调用调度框架判断数字线程是否在线出错！");
         }
         return false;
     }

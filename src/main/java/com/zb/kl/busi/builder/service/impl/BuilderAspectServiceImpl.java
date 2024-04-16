@@ -80,7 +80,8 @@ public class BuilderAspectServiceImpl extends ModelServiceImpl<BuilderAspectMapp
         // - 已上线分组（按数字线程区分）
         Map<String, List<TwinningDefinition>> onlineMap = groupMap.get("online");
         // 寻址、已上线分组的孪生体模型进行数据组装并上传MinIO、并发送预更新指令
-        if (callService.tryOperation(onlineMap)) {
+        APIResponse<Object> response = callService.tryOperation(onlineMap);
+        if (ResponseCode.SUCCESS.getCode().equals(response.getCode())) {
             // 预更新成功则发送激活指令
             callService.confirmOperation(onlineMap);
             // 更新数字模型库表
@@ -90,7 +91,7 @@ public class BuilderAspectServiceImpl extends ModelServiceImpl<BuilderAspectMapp
         } else {
             // 预更新失败则回滚   删除MinIO上update_开头对象
             callService.cancelOperation(onlineMap);
-            return APIResponse.failure(ResponseCode.FAILED.getCode(), "寻址或发送数据到引擎失败！");
+            return APIResponse.failure(ResponseCode.FAILED.getCode(), response.getMsg());
         }
         return APIResponse.success();
     }

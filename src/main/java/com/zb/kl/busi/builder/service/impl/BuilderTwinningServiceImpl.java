@@ -77,7 +77,8 @@ public class BuilderTwinningServiceImpl extends ModelServiceImpl<BuilderTwinning
         // 寻址、已上线分组的孪生体模型进行数据组装并上传MinIO、并发送预更新指令
         Object result = null;
         if (onlineMap.size() > 0) {
-            if (callService.tryOperation(onlineMap)) {
+            APIResponse<Object> response = callService.tryOperation(onlineMap);
+            if (ResponseCode.SUCCESS.getCode().equals(response.getCode())) {
                 // 预更新成功则发送激活指令
                 callService.confirmOperation(onlineMap);
                 /*
@@ -97,7 +98,7 @@ public class BuilderTwinningServiceImpl extends ModelServiceImpl<BuilderTwinning
             } else {
                 // 预更新失败则回滚   删除MinIO上update_开头对象
                 callService.cancelOperation(onlineMap);
-                return APIResponse.failure(ResponseCode.FAILED.getCode(), "寻址或发送数据到引擎失败！");
+                return APIResponse.failure(ResponseCode.FAILED.getCode(), response.getMsg());
             }
         } else {
             // 找出当前需要变更的孪生体本体，更新库，其它孪生体操作一致
