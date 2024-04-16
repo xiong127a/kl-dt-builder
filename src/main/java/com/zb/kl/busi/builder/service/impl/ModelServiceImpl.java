@@ -239,6 +239,7 @@ public abstract class ModelServiceImpl<M extends BaseMapper<T>, T> extends Servi
             notBuildList.addAll(page.getRecords());
         }
         List<T> tempFailList = new ArrayList<>();
+        List<BaseModelDefinition> fullDefinitionList = new ArrayList<>();
         for (T t : notBuildList) {
             BaseModelDefinition definition;
             if (t instanceof BuilderTwinning) {
@@ -255,6 +256,9 @@ public abstract class ModelServiceImpl<M extends BaseMapper<T>, T> extends Servi
                 continue;
             }
             this.doManager(fullDefinition);
+            fullDefinitionList.add(fullDefinition);
+        }
+        for (BaseModelDefinition fullDefinition : fullDefinitionList) {
             this.doRelationManager(fullDefinition);
         }
         if (tempFailList.size() == 0) {

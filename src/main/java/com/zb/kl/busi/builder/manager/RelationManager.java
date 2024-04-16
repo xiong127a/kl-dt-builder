@@ -5,10 +5,12 @@ import com.alibaba.fastjson.JSONObject;
 import com.zb.kl.kldtcommons.metadata.BaseModelDefinition;
 import com.zb.kl.kldtcommons.metadata.EntityReferencesDefinition;
 import com.zb.kl.kldtcommons.metadata.RelationshipDefinition;
+import com.zb.kl.kldtcommons.metadata.TwinningDefinition;
 import com.zb.kl.kldtcommons.types.ModelType;
 import com.zb.kl.kldtcommons.types.RelationshipType;
 import org.springframework.stereotype.Component;
 
+import javax.annotation.Resource;
 import java.util.List;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
@@ -21,6 +23,9 @@ import java.util.concurrent.ConcurrentMap;
  */
 @Component
 public class RelationManager {
+
+    @Resource
+    private TwinningManager twinningManager;
 
 //    private final ConcurrentMap<String, ReferenceNode> relationCache = new ConcurrentHashMap<>();
 
@@ -112,6 +117,33 @@ public class RelationManager {
                 beRefers.put(relationAlias, subBeRefersRelationMap);
             }
             subBeRefersRelationMap.put(mainDefAlias, mainRelationNode);
+        }
+        // 判断是否是孪生体模型，若是则加上继承关系
+        if (definition instanceof TwinningDefinition) {
+            TwinningDefinition twinningDefinition = (TwinningDefinition) definition;
+            BaseModelDefinition parentDefinition = twinningManager.getBuiltModelInAllScopesById(twinningDefinition.getParentId());
+            RelationNode subRelationNode = new RelationNode();
+            subRelationNode.setId(twinningDefinition.getId());
+            subRelationNode.setName(twinningDefinition.getName());
+            subRelationNode.setModelType(twinningDefinition.getModelType());
+            subRelationNode.setRelationshipType(RelationshipType.EXTEND);
+            RelationNode parentRelationNode = new RelationNode();
+            parentRelationNode.setId(parentDefinition.getId());
+            parentRelationNode.setName(parentDefinition.getName());
+            parentRelationNode.setModelType(parentDefinition.getModelType());
+            parentRelationNode.setRelationshipType(RelationshipType.EXTEND);
+            ConcurrentMap<String, RelationNode> subRefersRelationMap = refers.get(twinningDefinition.alias());
+            if (subRefersRelationMap == null) {
+                subRefersRelationMap = new ConcurrentHashMap<>();
+                refers.put(twinningDefinition.alias(), subRefersRelationMap);
+            }
+            subRefersRelationMap.put(parentRelationNode.alias(), parentRelationNode);
+            ConcurrentMap<String, RelationNode> subBeRefersRelationMap = beRefers.get(parentRelationNode.alias());
+            if (subBeRefersRelationMap == null) {
+                subBeRefersRelationMap = new ConcurrentHashMap<>();
+                beRefers.put(parentRelationNode.alias(), subBeRefersRelationMap);
+            }
+            subBeRefersRelationMap.put(subRelationNode.alias(), subRelationNode);
         }
     }
 
