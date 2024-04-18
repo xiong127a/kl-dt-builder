@@ -7,13 +7,11 @@ import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.zb.kl.busi.builder.entity.BuilderRelation;
-import com.zb.kl.busi.builder.entity.DigitalSystemPathEntity;
 import com.zb.kl.busi.builder.manager.AspectManager;
 import com.zb.kl.busi.builder.manager.RelationManager;
 import com.zb.kl.busi.builder.manager.RelationNode;
 import com.zb.kl.busi.builder.manager.TwinningManager;
 import com.zb.kl.busi.builder.service.IBuilderRelationService;
-import com.zb.kl.busi.builder.service.IDigitalSystemPathService;
 import com.zb.kl.busi.builder.vo.DigitalThreadDefinitionRequest;
 import com.zb.kl.busi.builder.vo.DigitalThreadOnlineRequest;
 import com.zb.kl.busi.builder.vo.DigitalThreadRequest;
@@ -65,8 +63,6 @@ public class ExecutorServiceImpl implements IExecutorService {
     private RelationManager relationManager;
     @Resource
     private DigitalTwinJsonUtil digitalTwinJsonUtil;
-    @Resource
-    private IDigitalSystemPathService digitalSystemPathService;
     @Resource
     private IBuilderRelationService builderRelationService;
 
@@ -290,21 +286,23 @@ public class ExecutorServiceImpl implements IExecutorService {
                 connectionParamsObj.put("systemKey", systemKey);
                 connectionParamsObj.put("kafkaUrl", kafkaUrl);
                 digitalSystemConnParamObj.put("connectionParams", connectionParamsObj.toJSONString());
+                digitalSystemConnParamObj.put("id", digitalSystemId);
                 digitalSystemObj.put("digitalSystemConnParam", digitalSystemConnParamObj);
-                Set<String> types = new HashSet<>();
-                types.add(type);
-                Map<String, DigitalSystemPathEntity> digitalSystemMap = digitalSystemPathService.getDigitalSystemByModels(types);
-                DigitalSystemPathEntity digitalSystemPathEntity = digitalSystemMap.get(type);
-                if (digitalSystemPathEntity != null) {
-                    log.info("digitalSystemPathEntity -> " + digitalSystemPathEntity);
-                    JSONObject digitalSystemDataObj = new JSONObject();
-                    digitalSystemDataObj.put("id", digitalSystemId);
-                    digitalSystemDataObj.put("digitalSystemCode", digitalSystemPathEntity.getDigitalSystemCode());
-                    digitalSystemDataObj.put("digitalSystemPath", digitalSystemPathEntity.getDigitalSystemPath());
-                    digitalSystemDataObj.put("digitalSystemConnectionPath", digitalSystemPathEntity.getDigitalSystemConnectionPath());
-                    digitalSystemObj.put("digitalSystemData", digitalSystemDataObj);
-                    return digitalSystemObj;
-                }
+                return digitalSystemObj;
+//                Set<String> types = new HashSet<>();
+//                types.add(type);
+//                Map<String, DigitalSystemPathEntity> digitalSystemMap = digitalSystemPathService.getDigitalSystemByModels(types);
+//                DigitalSystemPathEntity digitalSystemPathEntity = digitalSystemMap.get(type);
+//                if (digitalSystemPathEntity != null) {
+//                    log.info("digitalSystemPathEntity -> " + digitalSystemPathEntity);
+//                    JSONObject digitalSystemDataObj = new JSONObject();
+//                    digitalSystemDataObj.put("id", digitalSystemId);
+//                    digitalSystemDataObj.put("digitalSystemCode", digitalSystemPathEntity.getDigitalSystemCode());
+//                    digitalSystemDataObj.put("digitalSystemPath", digitalSystemPathEntity.getDigitalSystemPath());
+//                    digitalSystemDataObj.put("digitalSystemConnectionPath", digitalSystemPathEntity.getDigitalSystemConnectionPath());
+//                    digitalSystemObj.put("digitalSystemData", digitalSystemDataObj);
+//                    return digitalSystemObj;
+//                }
             }
         }
         return null;

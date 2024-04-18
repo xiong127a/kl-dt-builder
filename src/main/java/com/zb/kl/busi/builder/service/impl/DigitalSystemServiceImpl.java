@@ -1,11 +1,13 @@
 package com.zb.kl.busi.builder.service.impl;
 
 import com.alibaba.fastjson.JSONObject;
+import com.zb.kl.busi.builder.manager.DigitalSystemManager;
 import com.zb.kl.busi.builder.service.IDigitalSystemService;
 import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.Constant;
 import com.zb.kl.common.ResponseCode;
 import com.zb.kl.exception.GlobalException;
+import com.zb.kl.kldtcommons.metadata.BaseModelDefinition;
 import com.zb.util.http.Httpclient;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -19,7 +21,9 @@ import org.springframework.util.MultiValueMap;
 import org.springframework.util.ObjectUtils;
 import org.springframework.web.client.RestTemplate;
 
+import javax.annotation.Resource;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
@@ -46,6 +50,9 @@ public class DigitalSystemServiceImpl implements IDigitalSystemService {
 
     @Value("${app.dolphin.token}")
     private String dolphinToken;
+
+    @Resource
+    private DigitalSystemManager digitalSystemManager;
 
     /**
      * 调用外部接口
@@ -139,5 +146,10 @@ public class DigitalSystemServiceImpl implements IDigitalSystemService {
             log.error("Failed to post dolphin-digital-system-list-url!", e);
             return APIResponse.failure();
         }
+    }
+
+    @Override
+    public List<BaseModelDefinition> listModels() {
+        return digitalSystemManager.list();
     }
 }

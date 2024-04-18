@@ -1,6 +1,9 @@
 package com.zb.kl.busi.builder.service;
 
 import com.zb.kl.common.APIResponse;
+import com.zb.kl.kldtcommons.metadata.BaseModelDefinition;
+
+import java.util.List;
 
 /**
  * @author: guo hao
@@ -30,4 +33,9 @@ public interface IDigitalSystemService {
      */
     APIResponse<Object> listDataSource(String name);
 
+    /**
+     * 数字系统模型列表
+     * @return 数字系统模型列表
+     */
+    List<BaseModelDefinition> listModels();
 }

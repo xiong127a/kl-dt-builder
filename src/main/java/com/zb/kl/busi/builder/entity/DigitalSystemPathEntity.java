@@ -21,6 +21,7 @@ import java.util.Date;
 @NoArgsConstructor
 @AllArgsConstructor
 @TableName("digital_system_path")
+@Deprecated
 public class DigitalSystemPathEntity implements Serializable {
 
     private static final long serialVersionUID = -242292702457819076L;

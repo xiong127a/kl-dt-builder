@@ -32,7 +32,7 @@ public class StatServiceImpl implements IStatService {
         if (ids != null && ids.size() > 0 && StrUtil.isNotEmpty(name)) {
             List<TwinningDefinition> defList = new ArrayList<>();
             for (String id : ids) {
-                TwinningDefinition twinningDefinition = (TwinningDefinition) twinningManager.getIdDefinitionCache().get(id);
+                TwinningDefinition twinningDefinition = (TwinningDefinition) twinningManager.getDefinitionCache().get(id);
                 if (twinningDefinition != null) {
                     defList.add(twinningDefinition);
                 }
@@ -46,7 +46,7 @@ public class StatServiceImpl implements IStatService {
         } else if (ids != null && ids.size() > 0) {
             List<TwinningDefinition> defList = new ArrayList<>();
             for (String id : ids) {
-                TwinningDefinition twinningDefinition = (TwinningDefinition) twinningManager.getIdDefinitionCache().get(id);
+                TwinningDefinition twinningDefinition = (TwinningDefinition) twinningManager.getDefinitionCache().get(id);
                 if (twinningDefinition != null) {
                     defList.add(twinningDefinition);
                 }

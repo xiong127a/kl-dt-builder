@@ -3,10 +3,7 @@ package com.zb.kl.busi.builder.manager;
 import cn.hutool.core.util.StrUtil;
 import com.zb.kl.kldtcommons.metadata.BaseModelDefinition;
 
-import java.util.Collection;
-import java.util.HashMap;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
@@ -22,17 +19,31 @@ public abstract class BuilderManager {
     protected final Map<String, String> name2IdCache = new ConcurrentHashMap<>();
     protected final Map<String, String> id2NameCache = new HashMap<>();
 
-
-
+    /**
+     * 查询所有模型的key集合
+     * @return 所有模型的key集合
+     */
     public Set<String> keySet() {
         return idDefinitionCache.keySet();
     }
 
+    /**
+     * 查询所有模型集合
+     * @return 所有模型集合
+     */
     public Collection<BaseModelDefinition> values() {
         return idDefinitionCache.values();
     }
 
-    public Map<String, BaseModelDefinition> getIdDefinitionCache() {
+    /**
+     * 查询所有模型集合
+     * @return 所有模型集合
+     */
+    public List<BaseModelDefinition> list() {
+        return new ArrayList<>(idDefinitionCache.values());
+    }
+
+    public Map<String, BaseModelDefinition> getDefinitionCache() {
         return idDefinitionCache;
     }
 

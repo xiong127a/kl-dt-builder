@@ -3,6 +3,7 @@ package com.zb.kl.runner;
 import com.zb.kl.busi.builder.service.impl.BuilderAspectServiceImpl;
 import com.zb.kl.busi.builder.service.impl.BuilderTwinningServiceImpl;
 import com.zb.kl.parser.AspectParser;
+import com.zb.kl.parser.DigitalSystemParser;
 import com.zb.kl.parser.TwinningParser;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.ApplicationArguments;
@@ -26,6 +27,8 @@ public class MyApplicationRunner implements ApplicationRunner {
     @Resource
     private AspectParser aspectParser;
     @Resource
+    private DigitalSystemParser digitalSystemParser;
+    @Resource
     private BuilderTwinningServiceImpl twinningService;
     @Resource
     private BuilderAspectServiceImpl aspectService;
@@ -42,7 +45,8 @@ public class MyApplicationRunner implements ApplicationRunner {
     private void runBuiltinModel() {
         twinningParser.init();
         aspectParser.init();
-        log.info("-The built-in model initialization is complete!");
+        digitalSystemParser.init();
+        log.info("------- The built-in model initialization is complete! -------");
     }
 
     /**
@@ -53,6 +57,6 @@ public class MyApplicationRunner implements ApplicationRunner {
         int size = 100;
         twinningService.regain(current, size, null, true);
         aspectService.regain(current, size, null, true);
-        log.info("-model regain completed!");
+        log.info("------- model regain completed! -------");
     }
 }

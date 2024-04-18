@@ -49,4 +49,12 @@ public class DigitalSystemController {
         return this.digitalSystemService.listDataSource(name);
     }
 
+    @ApiOperation(value = "数字系统模型列表")
+    @PostMapping("/listModels")
+    public APIResponse<Object> listModels() {
+        log.info("enter DigitalSystemController.listModels()");
+
+        return APIResponse.success(this.digitalSystemService.listModels());
+    }
+
 }

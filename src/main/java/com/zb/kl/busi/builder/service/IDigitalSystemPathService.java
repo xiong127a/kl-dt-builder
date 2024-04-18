@@ -11,6 +11,7 @@ import java.util.Set;
  * @date: 2024/2/2 16:22
  * @description: digital system path service
  */
+@Deprecated
 public interface IDigitalSystemPathService extends IService<DigitalSystemPathEntity> {
 
     /**

@@ -1,0 +1,70 @@
+package com.zb.kl.busi.builder.manager;
+
+import com.zb.kl.kldtcommons.metadata.BaseModelDefinition;
+import com.zb.kl.kldtcommons.metadata.DigitalSystemDefinition;
+import com.zb.kl.parser.DigitalSystemParser;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Component;
+
+import javax.annotation.Resource;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.List;
+
+/**
+ * 数字系统管理器
+ *
+ * @author qianyue
+ * @since 2024-04-17
+ */
+@Slf4j
+@Component
+public class DigitalSystemManager extends BuilderManager {
+
+    @Resource
+    private DigitalSystemParser digitalSystemParser;
+
+    public DigitalSystemParser getParser() {
+        return digitalSystemParser;
+    }
+
+    @Override
+    public BaseModelDefinition getBuiltModelInAllScopesById(String id) {
+        DigitalSystemDefinition digitalSystemDefinition = digitalSystemParser.getCacheMap().get(id);
+        if (digitalSystemDefinition != null) {
+            return digitalSystemDefinition;
+        }
+        return super.get(id);
+    }
+
+    /**
+     * 获取数字系统模型（内置、自定义）
+     * @param id 模型id
+     * @return 数字系统模型
+     */
+    @Override
+    public BaseModelDefinition get(String id) {
+        DigitalSystemDefinition digitalSystemDefinition = digitalSystemParser.getCacheMap().get(id);
+        if (digitalSystemDefinition != null) {
+            return digitalSystemDefinition;
+        }
+        return super.get(id);
+    }
+
+    @Override
+    public String getName(BaseModelDefinition definition) {
+        return definition.getName();
+    }
+
+    @Override
+    public BaseModelDefinition build(BaseModelDefinition currDefinition) {
+        return null;
+    }
+
+    @Override
+    public List<BaseModelDefinition> list() {
+        List<BaseModelDefinition> retList = new ArrayList<>(digitalSystemParser.getCacheMap().values());
+        retList.addAll(super.list());
+        return retList;
+    }
+}

@@ -1,19 +1,15 @@
 package com.zb.kl.parser;
 
 import com.alibaba.fastjson.JSONObject;
-import com.zb.kl.kldtcommons.metadata.AspectDefinition;
-import com.zb.kl.kldtcommons.metadata.TwinningDefinition;
-import com.zb.kl.kldtcommons.metadata.annotations.KLAspectModel;
+import com.zb.kl.kldtcommons.metadata.*;
+import com.zb.kl.kldtcommons.metadata.annotations.*;
 import com.zb.kl.kldtcommons.parser.AnnotationParser;
 import com.zb.kl.kldtcommons.skeleton.AspectModel;
 import lombok.extern.slf4j.Slf4j;
 import org.reflections.Reflections;
 import org.springframework.stereotype.Component;
 
-import java.util.HashMap;
-import java.util.Map;
-import java.util.Objects;
-import java.util.Set;
+import java.util.*;
 
 @Slf4j
 @Component
@@ -90,5 +86,23 @@ public class AspectParser extends AnnotationParser<AspectModel, AspectDefinition
     public AspectDefinition builtinBuild(AspectDefinition currentDefinition) {
         AspectDefinition baseDefinition = this.getCacheMap().get("AspectModel");
         return currentDefinition.build(baseDefinition);
+    }
+
+    @Override
+    public void fillSubscriptionDefinition(AspectDefinition baseModelDocument, Class<? extends AspectModel> clazz) {
+        KLSubscriptionDefinitions subscriptionDefinitions = clazz.getAnnotation(KLSubscriptionDefinitions.class);
+        if (Objects.isNull(subscriptionDefinitions)) {
+            return;
+        }
+        for (KLSubscriptionDefinition internalSubscriptionDefinition : subscriptionDefinitions.subscriptions()) {
+            SubscriptionDefinition subscriptionDefinition = new SubscriptionDefinition();
+            subscriptionDefinition.setName(internalSubscriptionDefinition.name());
+            subscriptionDefinition.setDescription(internalSubscriptionDefinition.description());
+            subscriptionDefinition.setSourceEntity(internalSubscriptionDefinition.sourceEntity());
+            subscriptionDefinition.setSourceType(internalSubscriptionDefinition.sourceType());
+            subscriptionDefinition.setEventName(internalSubscriptionDefinition.eventName());
+            subscriptionDefinition.setHandler(internalSubscriptionDefinition.handler());
+            baseModelDocument.getSubscriptions().add(subscriptionDefinition);
+        }
     }
 }

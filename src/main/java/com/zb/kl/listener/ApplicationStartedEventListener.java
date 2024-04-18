@@ -16,6 +16,7 @@ import org.springframework.stereotype.Component;
 @Slf4j
 @Component
 @RequiredArgsConstructor
+@Deprecated
 public class ApplicationStartedEventListener implements ApplicationListener<ApplicationStartedEvent> {
 
     private final IDigitalSystemPathService digitalSystemPathService;

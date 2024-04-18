@@ -28,6 +28,7 @@ import java.util.stream.Collectors;
 @Slf4j
 @Service
 @RequiredArgsConstructor
+@Deprecated
 public class DigitalSystemPathServiceImpl extends ServiceImpl<DigitalSystemPathMapper, DigitalSystemPathEntity>
         implements IDigitalSystemPathService {
 
