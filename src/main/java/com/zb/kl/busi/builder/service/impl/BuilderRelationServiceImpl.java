@@ -1,11 +1,19 @@
 package com.zb.kl.busi.builder.service.impl;
 
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.zb.kl.busi.builder.entity.BuilderRelation;
+import com.zb.kl.busi.builder.manager.RelationManager;
+import com.zb.kl.busi.builder.manager.RelationNode;
 import com.zb.kl.busi.builder.mapper.BuilderRelationMapper;
 import com.zb.kl.busi.builder.service.IBuilderRelationService;
+import com.zb.kl.kldtcommons.types.ModelType;
+import com.zb.kl.kldtcommons.types.RelationshipType;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+
+import javax.annotation.Resource;
+import java.util.List;
 
 /**
  * <p>
@@ -19,5 +27,27 @@ import org.springframework.stereotype.Service;
 @Service
 public class BuilderRelationServiceImpl extends ServiceImpl<BuilderRelationMapper, BuilderRelation> implements IBuilderRelationService {
 
+    @Resource
+    private RelationManager relationManager;
 
+    @Override
+    public void regain() {
+        LambdaQueryWrapper<BuilderRelation> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(BuilderRelation::getMainType, ModelType.DigitalThread.name());
+        List<BuilderRelation> list = this.list(wrapper);
+        for (BuilderRelation builderRelation : list) {
+            RelationNode relationNode = new RelationNode();
+            relationNode.setId(builderRelation.getMainId());
+            relationNode.setName(builderRelation.getMainName());
+            relationNode.setModelType(ModelType.valueOf(builderRelation.getMainType()));
+            relationNode.setRelationshipType(RelationshipType.DEPENDENCY);
+            RelationNode refersRelationNode = new RelationNode();
+            refersRelationNode.setId(builderRelation.getReferId());
+            refersRelationNode.setName(builderRelation.getReferName());
+            refersRelationNode.setModelType(ModelType.valueOf(builderRelation.getReferType()));
+            refersRelationNode.setRelationshipType(RelationshipType.DEPENDENCY);
+            relationManager.addRefersNode(relationNode.alias(), refersRelationNode);
+            relationManager.addBeRefersNode(refersRelationNode.alias(), relationNode);
+        }
+    }
 }

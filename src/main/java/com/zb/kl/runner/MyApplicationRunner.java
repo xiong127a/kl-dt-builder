@@ -1,5 +1,6 @@
 package com.zb.kl.runner;
 
+import com.zb.kl.busi.builder.service.IBuilderRelationService;
 import com.zb.kl.busi.builder.service.impl.BuilderAspectServiceImpl;
 import com.zb.kl.busi.builder.service.impl.BuilderTwinningServiceImpl;
 import com.zb.kl.parser.AspectParser;
@@ -32,6 +33,8 @@ public class MyApplicationRunner implements ApplicationRunner {
     private BuilderTwinningServiceImpl twinningService;
     @Resource
     private BuilderAspectServiceImpl aspectService;
+    @Resource
+    private IBuilderRelationService relationService;
 
     @Override
     public void run(ApplicationArguments args) throws Exception {
@@ -57,6 +60,8 @@ public class MyApplicationRunner implements ApplicationRunner {
         int size = 100;
         twinningService.regain(current, size, null, true);
         aspectService.regain(current, size, null, true);
-        log.info("------- model regain completed! -------");
+        log.info("------- Model regain completed! -------");
+        relationService.regain();
+        log.info("------- Relationship regain completed! -------");
     }
 }

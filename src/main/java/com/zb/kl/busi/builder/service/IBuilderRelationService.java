@@ -14,5 +14,5 @@ import com.zb.kl.busi.builder.entity.BuilderRelation;
  */
 public interface IBuilderRelationService extends IService<BuilderRelation> {
 
-
+    void regain();
 }
