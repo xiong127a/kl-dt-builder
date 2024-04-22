@@ -3,13 +3,12 @@ package com.zb.kl.busi.builder.controller;
 import com.zb.kl.busi.builder.service.IDigitalSystemService;
 import com.zb.kl.common.APIResponse;
 import io.swagger.annotations.Api;
+import io.swagger.annotations.ApiImplicitParam;
+import io.swagger.annotations.ApiImplicitParams;
 import io.swagger.annotations.ApiOperation;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 /**
  * @author: guo hao
@@ -55,6 +54,17 @@ public class DigitalSystemController {
         log.info("enter DigitalSystemController.listModels()");
 
         return APIResponse.success(this.digitalSystemService.listModels());
+    }
+
+    @ApiOperation(value = "模型查询", notes = "根据id查询数字系统模型定义（id）")
+    @ApiImplicitParams(value = {
+            @ApiImplicitParam(paramType = "query", name = "id", value = "数字系统模型id", required = true, dataType = "String")
+    })
+    @GetMapping("/getModelById")
+    public APIResponse<Object> getModelById(String id) {
+        log.info("enter DigitalSystemController.getModelById()");
+
+        return APIResponse.success(this.digitalSystemService.getModelById(id));
     }
 
 }

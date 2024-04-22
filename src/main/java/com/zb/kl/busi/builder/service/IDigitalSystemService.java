@@ -38,4 +38,11 @@ public interface IDigitalSystemService {
      * @return 数字系统模型列表
      */
     List<BaseModelDefinition> listModels();
+
+    /**
+     * 根据数字系统id查询数字系统详情
+     * @param id 数字系统id
+     * @return 数字系统详情
+     */
+    BaseModelDefinition getModelById(String id);
 }

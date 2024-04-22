@@ -152,4 +152,9 @@ public class DigitalSystemServiceImpl implements IDigitalSystemService {
     public List<BaseModelDefinition> listModels() {
         return digitalSystemManager.list();
     }
+
+    @Override
+    public BaseModelDefinition getModelById(String id) {
+        return digitalSystemManager.get(id);
+    }
 }
