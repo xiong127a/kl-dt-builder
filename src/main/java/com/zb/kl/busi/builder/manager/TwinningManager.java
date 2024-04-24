@@ -1,11 +1,9 @@
 package com.zb.kl.busi.builder.manager;
 
 import cn.hutool.core.util.StrUtil;
-import com.zb.kl.kldtcommons.metadata.AspectDefinition;
 import com.zb.kl.kldtcommons.metadata.BaseModelDefinition;
 import com.zb.kl.kldtcommons.metadata.TwinningDefinition;
-import com.zb.kl.kldtcommons.types.ModelType;
-import com.zb.kl.parser.TwinningParser;
+import com.zb.kl.kldtcommons.parser.TwinningParser;
 import org.springframework.stereotype.Component;
 
 import javax.annotation.Resource;

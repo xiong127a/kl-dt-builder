@@ -2,13 +2,12 @@ package com.zb.kl.busi.builder.manager;
 
 import com.zb.kl.kldtcommons.metadata.BaseModelDefinition;
 import com.zb.kl.kldtcommons.metadata.DigitalSystemDefinition;
-import com.zb.kl.parser.DigitalSystemParser;
+import com.zb.kl.kldtcommons.parser.DigitalSystemParser;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
 import javax.annotation.Resource;
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.List;
 
 /**

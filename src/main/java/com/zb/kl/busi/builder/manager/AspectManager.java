@@ -4,8 +4,7 @@ import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
 import com.zb.kl.kldtcommons.metadata.AspectDefinition;
 import com.zb.kl.kldtcommons.metadata.BaseModelDefinition;
-import com.zb.kl.kldtcommons.types.ModelType;
-import com.zb.kl.parser.AspectParser;
+import com.zb.kl.kldtcommons.parser.AspectParser;
 import org.springframework.stereotype.Component;
 
 import javax.annotation.Resource;

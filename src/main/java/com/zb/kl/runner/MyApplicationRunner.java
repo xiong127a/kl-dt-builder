@@ -3,9 +3,9 @@ package com.zb.kl.runner;
 import com.zb.kl.busi.builder.service.IBuilderRelationService;
 import com.zb.kl.busi.builder.service.impl.BuilderAspectServiceImpl;
 import com.zb.kl.busi.builder.service.impl.BuilderTwinningServiceImpl;
-import com.zb.kl.parser.AspectParser;
-import com.zb.kl.parser.DigitalSystemParser;
-import com.zb.kl.parser.TwinningParser;
+import com.zb.kl.kldtcommons.parser.AspectParser;
+import com.zb.kl.kldtcommons.parser.DigitalSystemParser;
+import com.zb.kl.kldtcommons.parser.TwinningParser;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
@@ -46,9 +46,9 @@ public class MyApplicationRunner implements ApplicationRunner {
      * 内置孪生体模型、数字模型初始化
      */
     private void runBuiltinModel() {
-        twinningParser.init();
-        aspectParser.init();
-        digitalSystemParser.init();
+//        twinningParser.init();
+//        aspectParser.init();
+//        digitalSystemParser.init();
         log.info("------- The built-in model initialization is complete! -------");
     }
 
