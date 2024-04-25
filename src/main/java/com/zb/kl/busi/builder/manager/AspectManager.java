@@ -4,7 +4,7 @@ import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
 import com.zb.kl.kldtcommons.metadata.AspectDefinition;
 import com.zb.kl.kldtcommons.metadata.BaseModelDefinition;
-import com.zb.kl.kldtcommons.parser.AspectParser;
+import com.zb.kl.kldtcommons.parser.managers.InternalAspectManager;
 import org.springframework.stereotype.Component;
 
 import javax.annotation.Resource;
@@ -18,16 +18,16 @@ import javax.annotation.Resource;
 public class AspectManager extends BuilderManager {
 
     @Resource
-    private AspectParser aspectParser;
+    private InternalAspectManager internalAspectManager;
 
-    public AspectParser getParser() {
-        return aspectParser;
+    public InternalAspectManager getInternalManager() {
+        return internalAspectManager;
     }
 
     @Override
     public BaseModelDefinition getBuiltModelInAllScopesById(String id) {
         // 内置模型，不需要构建
-        AspectDefinition builtinDefinition = aspectParser.getCacheMap().get(id);
+        AspectDefinition builtinDefinition = internalAspectManager.get(id);
         if (builtinDefinition != null) {
 //            if (ModelType.AspectModel.name().equalsIgnoreCase(builtinDefinition.getId())) {
 //                return builtinDefinition;
@@ -48,7 +48,7 @@ public class AspectManager extends BuilderManager {
     @Override
     public BaseModelDefinition build(BaseModelDefinition currDefinition) {
         AspectDefinition definition = (AspectDefinition) currDefinition;
-        AspectDefinition baseDefinition = aspectParser.getCacheMap().get("AspectModel");
+        AspectDefinition baseDefinition = internalAspectManager.get("AspectModel");
         // 获取内置数字模型
         return definition.build(baseDefinition);
     }

@@ -2,7 +2,7 @@ package com.zb.kl.busi.builder.manager;
 
 import com.zb.kl.kldtcommons.metadata.BaseModelDefinition;
 import com.zb.kl.kldtcommons.metadata.DigitalSystemDefinition;
-import com.zb.kl.kldtcommons.parser.DigitalSystemParser;
+import com.zb.kl.kldtcommons.parser.managers.InternalDigitalSystemManager;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
@@ -21,15 +21,15 @@ import java.util.List;
 public class DigitalSystemManager extends BuilderManager {
 
     @Resource
-    private DigitalSystemParser digitalSystemParser;
+    private InternalDigitalSystemManager internalDigitalSystemManager;
 
-    public DigitalSystemParser getParser() {
-        return digitalSystemParser;
+    public InternalDigitalSystemManager getInternalManager() {
+        return internalDigitalSystemManager;
     }
 
     @Override
     public BaseModelDefinition getBuiltModelInAllScopesById(String id) {
-        DigitalSystemDefinition digitalSystemDefinition = digitalSystemParser.getCacheMap().get(id);
+        DigitalSystemDefinition digitalSystemDefinition = internalDigitalSystemManager.get(id);
         if (digitalSystemDefinition != null) {
             return digitalSystemDefinition;
         }
@@ -43,7 +43,7 @@ public class DigitalSystemManager extends BuilderManager {
      */
     @Override
     public BaseModelDefinition get(String id) {
-        DigitalSystemDefinition digitalSystemDefinition = digitalSystemParser.getCacheMap().get(id);
+        DigitalSystemDefinition digitalSystemDefinition = internalDigitalSystemManager.get(id);
         if (digitalSystemDefinition != null) {
             return digitalSystemDefinition;
         }
@@ -62,7 +62,7 @@ public class DigitalSystemManager extends BuilderManager {
 
     @Override
     public List<BaseModelDefinition> list() {
-        List<BaseModelDefinition> retList = new ArrayList<>(digitalSystemParser.getCacheMap().values());
+        List<BaseModelDefinition> retList = new ArrayList<>(internalDigitalSystemManager.values());
         retList.addAll(super.list());
         return retList;
     }
