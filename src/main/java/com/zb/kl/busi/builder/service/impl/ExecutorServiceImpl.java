@@ -2,6 +2,7 @@ package com.zb.kl.busi.builder.service.impl;
 
 import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.StrUtil;
+import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
@@ -168,7 +169,7 @@ public class ExecutorServiceImpl implements IExecutorService {
     public APIResponse<Object> process(String url, DigitalThreadRequest request) throws Exception {
         String body = this.objectMapper.writeValueAsString(request);
 
-        log.info("The post request is {}", body);
+        log.info("调用DS开始,url={},The post request is {}", url, body);
 
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_JSON);
@@ -177,6 +178,7 @@ public class ExecutorServiceImpl implements IExecutorService {
 
         APIResponse response = restTemplate.postForObject(url, requestEntity, APIResponse.class);
         if (ObjectUtils.isEmpty(response) || response.getFailed()) {
+            log.info("调用DS失败,url={},requestEntity={},原因={}", url, JSON.toJSON(requestEntity), response.getMsg());
             return APIResponse.failure(-1, response.getMsg());
         }
 
