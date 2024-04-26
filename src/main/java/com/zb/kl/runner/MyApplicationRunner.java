@@ -3,9 +3,9 @@ package com.zb.kl.runner;
 import com.zb.kl.busi.builder.service.IBuilderRelationService;
 import com.zb.kl.busi.builder.service.impl.BuilderAspectServiceImpl;
 import com.zb.kl.busi.builder.service.impl.BuilderTwinningServiceImpl;
-import com.zb.kl.kldtcommons.parser.AspectParser;
-import com.zb.kl.kldtcommons.parser.DigitalSystemParser;
-import com.zb.kl.kldtcommons.parser.TwinningParser;
+import com.zb.kl.kldtcommons.parser.managers.InternalAspectManager;
+import com.zb.kl.kldtcommons.parser.managers.InternalDigitalSystemManager;
+import com.zb.kl.kldtcommons.parser.managers.InternalTwinningManager;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
@@ -24,11 +24,11 @@ import javax.annotation.Resource;
 public class MyApplicationRunner implements ApplicationRunner {
 
     @Resource
-    private TwinningParser twinningParser;
+    private InternalTwinningManager internalTwinningManager;
     @Resource
-    private AspectParser aspectParser;
+    private InternalAspectManager internalAspectManager;
     @Resource
-    private DigitalSystemParser digitalSystemParser;
+    private InternalDigitalSystemManager internalDigitalSystemManager;
     @Resource
     private BuilderTwinningServiceImpl twinningService;
     @Resource

@@ -19,7 +19,6 @@ import com.zb.kl.common.ResponseCode;
 import com.zb.kl.kldtcommons.metadata.*;
 import com.zb.kl.kldtcommons.types.ModelType;
 import com.zb.kl.kldtcommons.types.RelationshipType;
-import com.zb.kl.kldtcommons.utils.response.R;
 import com.zb.kl.kldtcommons.utils.response.RC;
 import com.zb.kl.util.DigitalTwinJsonUtil;
 import lombok.extern.slf4j.Slf4j;
@@ -262,7 +261,7 @@ public class BuilderTwinningServiceImpl extends ModelServiceImpl<BuilderTwinning
     protected APIResponse<BaseModelDefinition> checkParentModel(BaseModelDefinition currDefinition) {
         TwinningDefinition definition = (TwinningDefinition) currDefinition;
         String parentId = definition.getParentId();
-        if (StrUtil.isNotEmpty(parentId) && !twinningManager.keySet().contains(parentId) && ! twinningManager.getParser().getCacheMap().containsKey(parentId)) {
+        if (StrUtil.isNotEmpty(parentId) && !twinningManager.keySet().contains(parentId) && ! twinningManager.getInternalManager().getCacheMap().containsKey(parentId)) {
             return APIResponse.failure(ResponseCode.FAILED.getCode(), "The parent twin does not exist!");
         }
         return null;
@@ -377,12 +376,12 @@ public class BuilderTwinningServiceImpl extends ModelServiceImpl<BuilderTwinning
 
     @Override
     public List<BaseModelDefinition> listBuiltinModels() {
-        return new ArrayList<>(twinningManager.getParser().getCacheMap().values());
+        return new ArrayList<>(twinningManager.getInternalManager().getCacheMap().values());
     }
 
     @Override
     public BaseModelDefinition getBuiltinModelById(String id) {
-        return (TwinningDefinition) twinningManager.getParser().getCacheMap().get(id);
+        return (TwinningDefinition) twinningManager.getInternalManager().getCacheMap().get(id);
     }
 
     @Override
@@ -475,7 +474,7 @@ public class BuilderTwinningServiceImpl extends ModelServiceImpl<BuilderTwinning
 
     public JSONArray twinningTree(JSONArray dataArr, String pid, String center) {
         // 内置
-        Collection<TwinningDefinition> values = twinningManager.getParser().getCacheMap().values();
+        Collection<TwinningDefinition> values = twinningManager.getInternalManager().getCacheMap().values();
         List<String> builtinIds = new ArrayList<>();
         for (TwinningDefinition def : values) {
             if (pid.equals(def.getParentId())) {
@@ -485,7 +484,7 @@ public class BuilderTwinningServiceImpl extends ModelServiceImpl<BuilderTwinning
         List<TwinningDefinition> listData = new ArrayList<>();
         // 内置
         for (String tid : builtinIds) {
-            TwinningDefinition twinningDefinition = (TwinningDefinition) twinningManager.getParser().twinningCache.get(tid);
+            TwinningDefinition twinningDefinition = (TwinningDefinition) twinningManager.getInternalManager().get(tid);
             if (twinningDefinition != null) {
                 listData.add(twinningDefinition);
             }

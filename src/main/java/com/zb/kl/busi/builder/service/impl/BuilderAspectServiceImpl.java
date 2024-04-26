@@ -186,11 +186,11 @@ public class BuilderAspectServiceImpl extends ModelServiceImpl<BuilderAspectMapp
 
     @Override
     public List<BaseModelDefinition> listBuiltinModels() {
-        Set<String> keySet = aspectManager.getParser().getCacheMap().keySet();
+        Set<String> keySet = aspectManager.getInternalManager().keySet();
         List<BaseModelDefinition> data = new ArrayList<>();
         for (String key : keySet) {
             if (!ModelType.AspectModel.name().equalsIgnoreCase(key)) {
-                data.add((AspectDefinition) aspectManager.getParser().getCacheMap().get(key));
+                data.add((AspectDefinition) aspectManager.getInternalManager().get(key));
             }
         }
         return data;
@@ -198,7 +198,7 @@ public class BuilderAspectServiceImpl extends ModelServiceImpl<BuilderAspectMapp
 
     @Override
     public BaseModelDefinition getBuiltinModelById(String id) {
-        return (AspectDefinition) aspectManager.getParser().getCacheMap().get(id);
+        return (AspectDefinition) aspectManager.getInternalManager().get(id);
     }
 
     @Override
