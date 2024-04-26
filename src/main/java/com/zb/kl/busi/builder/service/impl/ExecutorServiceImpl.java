@@ -18,6 +18,7 @@ import com.zb.kl.busi.builder.vo.DigitalThreadRequest;
 import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.Constant;
 import com.zb.kl.busi.builder.service.IExecutorService;
+import com.zb.kl.common.ResponseCode;
 import com.zb.kl.kldtcommons.metadata.AspectDefinition;
 import com.zb.kl.kldtcommons.metadata.PropertyBindingDefinition;
 import com.zb.kl.kldtcommons.metadata.TwinningDefinition;
@@ -69,6 +70,9 @@ public class ExecutorServiceImpl implements IExecutorService {
     @Value("${app.http.dolphin-release-process-url}")
     private String dolphinReleaseProcessUrl;
 
+    @Value("${app.http.dolphin-delete-process-url}")
+    private String dolphinDeleteProcessUrl;
+
     @Value("${app.http.dolphin-start-process-url}")
     private String dolphinStartProcessUrl;
 
@@ -113,7 +117,13 @@ public class ExecutorServiceImpl implements IExecutorService {
         // 调用数字线程和孪生体关系管理方法，解除数字线程和孪生体的关系
         APIResponse<Object> resp = this.doRelationUnbind(request);
 
-        // todo 撤销已发布数字线程
+        //删除DS工作流
+        try {
+            APIResponse<Object> apiResponse = this.process(this.dolphinDeleteProcessUrl, request);
+        } catch (Exception e) {
+            log.error("Failed to delete DS digital thread!", e);
+            return APIResponse.failure();
+        }
 
         return APIResponse.success();
     }
@@ -167,10 +177,10 @@ public class ExecutorServiceImpl implements IExecutorService {
 
         APIResponse response = restTemplate.postForObject(url, requestEntity, APIResponse.class);
         if (ObjectUtils.isEmpty(response) || response.getFailed()) {
-            return APIResponse.failure();
+            return APIResponse.failure(-1, response.getMsg());
         }
 
-        return APIResponse.success();
+        return APIResponse.success("delete DS digital thread success");
     }
 
     private APIResponse<Object> doBuild(DigitalThreadDefinitionRequest request) {
