@@ -13,8 +13,10 @@ import com.zb.kl.busi.builder.service.ICallService;
 import com.zb.kl.common.ResponseCode;
 import com.zb.kl.kldtcommons.metadata.AspectDefinition;
 import com.zb.kl.kldtcommons.metadata.BaseModelDefinition;
+import com.zb.kl.kldtcommons.metadata.SubscriptionDefinition;
 import com.zb.kl.kldtcommons.metadata.TwinningDefinition;
 import com.zb.kl.kldtcommons.types.ModelType;
+import com.zb.kl.kldtcommons.types.ProcessType;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import com.zb.kl.common.APIResponse;
@@ -22,10 +24,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 
 /**
  * <p>
@@ -63,7 +62,21 @@ public class BuilderAspectServiceImpl extends ModelServiceImpl<BuilderAspectMapp
     @Override
     protected APIResponse<Object> mainUpgrade(BaseModelDefinition definition) {
         AspectDefinition aspectDefinition = (AspectDefinition) definition;
-        log.info("enter BuilderAspectServiceImpl.mainUpgrade():definitionList = {}", aspectDefinition);
+        log.info("enter BuilderAspectServiceImpl.mainUpgrade():aspectDefinition = {}", aspectDefinition);
+
+        // TODO 模拟订阅
+        SubscriptionDefinition subscriptionDefinition = new SubscriptionDefinition();
+        subscriptionDefinition.setSourceEntity("NOAH");
+        subscriptionDefinition.setSourceType(ModelType.DigitalSystem);
+        subscriptionDefinition.setEventName("FlightPathDataEvent");
+        subscriptionDefinition.setName("mock subscribe");
+        subscriptionDefinition.setEnabled(true);
+        subscriptionDefinition.setProcessType(ProcessType.JS);
+        Map<String, Object> extraInfo = new HashMap<>();
+        extraInfo.put("code", "result = eventData;");
+        subscriptionDefinition.setExtraInfos(extraInfo);
+        aspectDefinition.getSubscriptions().add(subscriptionDefinition);
+
         JSONArray beRefersReferenceArr = relationManager.getBeRefersReferenceByModelType(aspectDefinition.alias(), ModelType.DigitalTwin);
         List<TwinningDefinition> fullDefinitionList = new ArrayList<>();
         for (int i = 0; i < beRefersReferenceArr.size(); i++) {
