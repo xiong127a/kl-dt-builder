@@ -199,7 +199,7 @@ public class ExecutorServiceImpl implements IExecutorService {
             JSONObject twinObj = dtDefineObj.getJSONObject("twin");
             String id = twinObj.getString("id");
             if (StrUtil.isEmpty(id)) {
-                return APIResponse.failure();
+                return APIResponse.failure(ResponseCode.FAILED.getCode(), "孪生体模型id不存在！[taskParams -> dtDefine -> twin -> id]");
             }
             collectSend(id, id);
         }
