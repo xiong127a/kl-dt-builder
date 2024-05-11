@@ -69,11 +69,12 @@ public abstract class ModelServiceImpl<M extends BaseMapper<T>, T> extends Servi
         }
         BaseModelDefinition definition = resp.getData();
         // 判断当前模型的操作是更新操作
+        String definitionStr = JSONObject.toJSONString(definition);
         if (checkIfUpgrade(definition.getId())) {
-            log.info("当前是更新操作！" + definition);
+            log.info("当前是更新操作！ -> " + definitionStr);
             return mainUpgrade(definition);
         }
-        log.info("当前是发布操作！" + definition);
+        log.info("当前是发布操作！ -> " + definitionStr);
         return mainRelease(definition);
     }
 

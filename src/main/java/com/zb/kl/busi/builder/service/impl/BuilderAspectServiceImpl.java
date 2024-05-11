@@ -62,7 +62,7 @@ public class BuilderAspectServiceImpl extends ModelServiceImpl<BuilderAspectMapp
     @Override
     protected APIResponse<Object> mainUpgrade(BaseModelDefinition definition) {
         AspectDefinition aspectDefinition = (AspectDefinition) definition;
-        log.info("enter BuilderAspectServiceImpl.mainUpgrade():aspectDefinition = {}", aspectDefinition);
+        log.info("enter BuilderAspectServiceImpl.mainUpgrade():aspectDefinition = {}", JSONObject.toJSONString(aspectDefinition));
 
         // TODO 模拟订阅
         SubscriptionDefinition subscriptionDefinition = new SubscriptionDefinition();
