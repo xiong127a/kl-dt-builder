@@ -548,4 +548,6 @@ public class BuilderTwinningServiceImpl extends ModelServiceImpl<BuilderTwinning
         definition.setParentId("11111232");
         new BuilderTwinningServiceImpl().buildFull(definition);
     }
+
 }
+

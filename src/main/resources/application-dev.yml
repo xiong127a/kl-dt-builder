@@ -66,3 +66,4 @@ minio:
   secure: false
   bucketName: digital-twin
   bucketNameTest: digital-twin-test
+
