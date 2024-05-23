@@ -11,7 +11,8 @@
             <useProjectArtifact>false</useProjectArtifact>
             <outputDirectory>lib</outputDirectory>
             <unpack>false</unpack>
-            <outputFileNameMapping>${artifact.artifactId}-${artifact.version}-${artifact.baseVersion}</outputFileNameMapping>
+            <!--${artifact.artifactId}-${artifact.version}${dashClassifier?}.${artifact.extension}-->
+            <outputFileNameMapping>${artifact.artifactId}-${artifact.version}.${artifact.extension}</outputFileNameMapping>
         </dependencySet>
     </dependencySets>
     <fileSets>
