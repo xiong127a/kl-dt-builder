@@ -1,7 +1,7 @@
 <assembly>
     <id>1.0-SNAPSHOT-bin</id>
     <formats>
-        <format>tar</format>
+        <format>tar.gz</format>
     </formats>
 
     <!--第三方依赖设置-->
@@ -11,6 +11,7 @@
             <useProjectArtifact>false</useProjectArtifact>
             <outputDirectory>lib</outputDirectory>
             <unpack>false</unpack>
+            <outputFileNameMapping>${artifact.artifactId}-${artifact.version}-${artifact.baseVersion}</outputFileNameMapping>
         </dependencySet>
     </dependencySets>
     <fileSets>
