@@ -180,7 +180,22 @@
         </dependency>
         <dependency>
             <groupId>com.zb.kl</groupId>
-            <artifactId>kl-dt-commons</artifactId>
+            <artifactId>kl-dt-base</artifactId>
+            <version>0.0.1-SNAPSHOT</version>
+        </dependency>
+        <dependency>
+            <groupId>com.zb.kl</groupId>
+            <artifactId>kl-dt-connector-noah</artifactId>
+            <version>0.0.1-SNAPSHOT</version>
+        </dependency>
+        <dependency>
+            <groupId>com.zb.kl</groupId>
+            <artifactId>kl-dt-connector-mysql</artifactId>
+            <version>0.0.1-SNAPSHOT</version>
+        </dependency>
+        <dependency>
+            <groupId>com.zb.kl</groupId>
+            <artifactId>kl-dt-connector-kafka</artifactId>
             <version>0.0.1-SNAPSHOT</version>
         </dependency>
         <dependency>
