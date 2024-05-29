@@ -306,19 +306,27 @@ public class ExecutorServiceImpl implements IExecutorService {
                 String port = dataObj.getString("port");
                 String type = dataObj.getString("type");
                 String url = dataObj.getString("url");
+                String topicName = dataObj.getString("topicName");
                 String systemKey = dataObj.getString("systemKey");
                 String kafkaUrl = dataObj.getString("kafkaUrl");
+
                 JSONObject digitalSystemConnParamObj = new JSONObject();
                 digitalSystemConnParamObj.put("host", host);
                 digitalSystemConnParamObj.put("port", port);
                 digitalSystemConnParamObj.put("dbType", type);
+
                 JSONObject connectionParamsObj = new JSONObject();
                 connectionParamsObj.put("url", url);
                 connectionParamsObj.put("systemKey", systemKey);
                 connectionParamsObj.put("kafkaUrl", kafkaUrl);
+                connectionParamsObj.put("topicName", topicName);
+                if (dataObj.containsKey("isSendEvent")) {
+                    connectionParamsObj.put("isSendEvent", dataObj.get("isSendEvent"));
+                }
                 digitalSystemConnParamObj.put("connectionParams", connectionParamsObj.toJSONString());
                 digitalSystemConnParamObj.put("id", digitalSystemId);
                 digitalSystemObj.put("digitalSystemConnParam", digitalSystemConnParamObj);
+
                 return digitalSystemObj;
 //                Set<String> types = new HashSet<>();
 //                types.add(type);
