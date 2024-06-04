@@ -6,13 +6,13 @@ spring:
         master:
           url: jdbc:dm://192.168.4.120:5236
           driver-class-name: dm.jdbc.driver.DmDriver
-          username: BUILDER2
+          username: BUILDER
           password: BUILDER2
         slave: # 模拟从库，可根据自己需要修改 # 模拟从库，可根据自己需要修改
           url: jdbc:dm://192.168.4.120:5236
           driver-class-name: dm.jdbc.driver.DmDriver
-          username: BUILDER2
-          password: BUILDER2
+          username: BUILDER
+          password: BUILDER
   redis:
     database: 2
     password: 'zb@123'
@@ -55,8 +55,8 @@ app:
     dolphin-process-definition: ${api.dolphin-server}/projects/%s/process-definition/%s
 
 minio:
-  endpoint: http://192.168.4.120:9001
-  endpointNginx: http://192.168.4.120:9001
+  endpoint: http://192.168.4.120:36201
+  endpointNginx: http://192.168.4.120:36201
   accessKey: root
   secretKey: 1234qwer #ENC(HygbFzaZ59NmL81vEXbceNXuU2fLGAf3)
   secure: false
