@@ -7,7 +7,7 @@ spring:
           url: jdbc:dm://192.168.4.120:5236
           driver-class-name: dm.jdbc.driver.DmDriver
           username: BUILDER
-          password: BUILDER2
+          password: BUILDER
         slave: # 模拟从库，可根据自己需要修改 # 模拟从库，可根据自己需要修改
           url: jdbc:dm://192.168.4.120:5236
           driver-class-name: dm.jdbc.driver.DmDriver
