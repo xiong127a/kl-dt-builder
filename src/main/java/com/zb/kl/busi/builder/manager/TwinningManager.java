@@ -94,7 +94,7 @@ public class TwinningManager extends BuilderManager {
     @Override
     public BaseModelDefinition build(BaseModelDefinition currDefinition) {
         TwinningDefinition definition = (TwinningDefinition) currDefinition;
-        if (StrUtil.isNotEmpty(definition.getParentId())) {
+        if (definition != null && StrUtil.isNotEmpty(definition.getParentId())) {
             // 获取缓存孪生体
             TwinningDefinition parentDefinition = (TwinningDefinition) this.get(definition.getParentId());
             if (parentDefinition == null) {

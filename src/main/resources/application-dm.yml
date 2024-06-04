@@ -1,0 +1,64 @@
+spring:
+  datasource:
+    dynamic: # 多数据源配置
+      primary: master
+      datasource:
+        master:
+          url: jdbc:dm://192.168.4.120:5236
+          driver-class-name: dm.jdbc.driver.DmDriver
+          username: BUILDER2
+          password: BUILDER2
+        slave: # 模拟从库，可根据自己需要修改 # 模拟从库，可根据自己需要修改
+          url: jdbc:dm://192.168.4.120:5236
+          driver-class-name: dm.jdbc.driver.DmDriver
+          username: BUILDER2
+          password: BUILDER2
+  redis:
+    database: 2
+    password: 'zb@123'
+    timeout: 3000
+    cluster:
+      nodes:
+        - 192.168.4.120:6379
+    jedis:
+      pool:
+        max-active: 100
+        max-wait: -1
+        max-idle: 20
+        min-idle: 8
+
+#swagger 开关（生产系统请关闭）
+swagger-show: true
+
+# app config
+api:
+  dolphin-server: http://192.168.4.124:12345/dolphinscheduler
+app:
+  dolphin:   # 登录或 token 访问都可 建议 token
+    username: admin
+    password: dolphinscheduler123
+    token: 4a707fde9865025b85022c77d594b4e1
+  http:
+    dolphin-login-url: ${api.dolphin-server}/login
+    dolphin-release-process-url: ${api.dolphin-server}/digitalThread/addDigitalThread
+    dolphin-start-process-url: ${api.dolphin-server}/digitalThread/onlineDigitalThread
+    dolphin-stop-process-url: ${api.dolphin-server}/digitalThread/offlineDigitalThread
+    dolphin-delete-process-url: ${api.dolphin-server}/digitalThread/deleteDigitalThread
+    dolphin-digital-system-check-url: ${api.dolphin-server}/digitalSystem/checkDigitalSystem
+    dolphin-digital-system-test-connect-url: ${api.dolphin-server}/digitalSystem/testConnect
+    dolphin-digital-system-list-url: ${api.dolphin-server}/digitalSystem/listDataSource
+    dolphin-ability-center-list-by-ids: ${api.dolphin-server}/twinAbilityCenter/listAbilityCenterByIds
+    dolphin-query-project-url: ${api.dolphin-server}/twinAbilityCenter
+    dolphin-save-project-url: ${api.dolphin-server}/projects
+    dolphin-delete-project-url: ${api.dolphin-server}/projects/%s
+    dolphin-datasources-get: ${api.dolphin-server}/datasources/%s
+    dolphin-process-definition: ${api.dolphin-server}/projects/%s/process-definition/%s
+
+minio:
+  endpoint: http://192.168.4.120:9001
+  endpointNginx: http://192.168.4.120:9001
+  accessKey: root
+  secretKey: 1234qwer #ENC(HygbFzaZ59NmL81vEXbceNXuU2fLGAf3)
+  secure: false
+  bucketName: digital-twin-dm
+  bucketNameTest: digital-twin-test
