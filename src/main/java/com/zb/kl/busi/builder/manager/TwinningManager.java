@@ -5,6 +5,7 @@ import com.zb.kl.kldtcommons.metadata.BaseModelDefinition;
 import com.zb.kl.kldtcommons.metadata.TwinningDefinition;
 import com.zb.kl.kldtcommons.parser.managers.InternalTwinningManager;
 import org.springframework.stereotype.Component;
+import org.springframework.util.ObjectUtils;
 
 import javax.annotation.Resource;
 import java.util.*;
@@ -93,6 +94,10 @@ public class TwinningManager extends BuilderManager {
 
     @Override
     public BaseModelDefinition build(BaseModelDefinition currDefinition) {
+        if (currDefinition == null) {
+            return null;
+        }
+
         TwinningDefinition definition = (TwinningDefinition) currDefinition;
         if (definition != null && StrUtil.isNotEmpty(definition.getParentId())) {
             // 获取缓存孪生体

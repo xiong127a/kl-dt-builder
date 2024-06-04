@@ -47,6 +47,10 @@ public class AspectManager extends BuilderManager {
 
     @Override
     public BaseModelDefinition build(BaseModelDefinition currDefinition) {
+        if (currDefinition == null) {
+            return null;
+        }
+
         AspectDefinition definition = (AspectDefinition) currDefinition;
         AspectDefinition baseDefinition = internalAspectManager.get("AspectModel");
         // 获取内置数字模型
