@@ -1,6 +1,8 @@
 package com.zb.kl.busi.builder.service.impl;
 
 import com.alibaba.fastjson.JSONObject;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
@@ -17,6 +19,7 @@ import com.zb.kl.kldtcommons.utils.ValidUtil;
 import com.zb.kl.kldtcommons.utils.response.R;
 import com.zb.kl.kldtcommons.utils.response.RC;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.poi.ss.formula.functions.T;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -231,13 +234,19 @@ public abstract class ModelServiceImpl<M extends BaseMapper<T>, T> extends Servi
         }
         IPage<T> page = null;
         if (isSearch) {
+//            QueryWrapper<T> wrapper = new QueryWrapper<>();
+//            wrapper.orderByAsc("create_time");
+//            page = this.page(new Page<>(current, size), wrapper);
             page = this.page(new Page<>(current, size));
-            if (page.getRecords().size() == 0) {
+            if (page.getRecords().isEmpty() || page.getRecords().size() < size) {
                 isSearch = false;
             }
         }
         if (page != null) {
             notBuildList.addAll(page.getRecords());
+        }
+        if (notBuildList.isEmpty()) {
+            return;
         }
         List<T> tempFailList = new ArrayList<>();
         List<BaseModelDefinition> fullDefinitionList = new ArrayList<>();
@@ -262,9 +271,9 @@ public abstract class ModelServiceImpl<M extends BaseMapper<T>, T> extends Servi
         for (BaseModelDefinition fullDefinition : fullDefinitionList) {
             this.doRelationManager(fullDefinition);
         }
-        if (tempFailList.size() == 0) {
-            return;
-        }
+//        if (tempFailList.size() == 0) {
+//            return;
+//        }
         if (notBuildList.size() == tempFailList.size()) {
             log.error("部分孪生体定义无法重新载入！");
             return;

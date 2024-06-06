@@ -56,7 +56,7 @@ public class MyApplicationRunner implements ApplicationRunner {
      * 孪生体模型、数字模型重启恢复
      */
     private void runRegainModel() {
-        int current = 0;
+        int current = 1;
         int size = 100;
         twinningService.regain(current, size, null, true);
         aspectService.regain(current, size, null, true);
