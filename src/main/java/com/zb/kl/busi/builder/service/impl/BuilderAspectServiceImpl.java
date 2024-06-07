@@ -61,7 +61,13 @@ public class BuilderAspectServiceImpl extends ModelServiceImpl<BuilderAspectMapp
      */
     @Override
     protected APIResponse<Object> mainUpgrade(BaseModelDefinition definition) {
-        AspectDefinition aspectDefinition = (AspectDefinition) definition;
+        // 数字模型更新时也得构建
+        BaseModelDefinition fullDefinition = this.buildFull(definition);
+        if (fullDefinition == null) {
+            log.info("更新操作时，当前数字模型构建失败！id:" + definition.getId());
+            return APIResponse.failure(ResponseCode.FAILED.getCode(), "操作失败：更新时构建操作失败！");
+        }
+        AspectDefinition aspectDefinition = (AspectDefinition) fullDefinition;
         log.info("enter BuilderAspectServiceImpl.mainUpgrade():aspectDefinition = {}", JSONObject.toJSONString(aspectDefinition));
 
         // TODO 模拟订阅
