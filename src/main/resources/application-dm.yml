@@ -14,12 +14,19 @@ spring:
           username: BUILDER
           password: BUILDER
   redis:
+    host: 192.168.4.120
+    port: 6379
     database: 2
-    password: 'zb@123'
+    password: zb@123
     timeout: 3000
-    cluster:
-      nodes:
-        - 192.168.4.120:6379
+    #    cluster:
+    #      nodes:
+    #        - 192.168.5.160:6379
+    #        - 192.168.5.160:6380
+    #        - 192.168.5.161:6379
+    #        - 192.168.5.161:6380
+    #        - 192.168.5.162:6379
+    #        - 192.168.5.162:6380
     jedis:
       pool:
         max-active: 100
