@@ -79,8 +79,8 @@ public class EngineCallService implements ICallService {
                     return APIResponse.failure(ResponseCode.FAILED.getCode(), msg);
                 }
                 JSONObject paramObj = new JSONObject();
-                paramObj.put("center", definition.getCentre());
-                paramObj.put("flowId", flowCode);
+                paramObj.put("abilityId", definition.getCentre());
+                paramObj.put("processCode", flowCode);
                 paramObj.put("twinId", definition.getId());
                 paramArr.add(paramObj);
             }

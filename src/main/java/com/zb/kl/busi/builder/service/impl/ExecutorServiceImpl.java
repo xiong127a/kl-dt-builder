@@ -231,8 +231,8 @@ public class ExecutorServiceImpl implements IExecutorService {
             aspectDefinition = JSONObject.parseObject(s, AspectDefinition.class);
 
             // TODO 模拟订阅 （包含内置数字模型、自定义数字模型模拟）
-            List<SubscriptionDefinition> subscriptions = aspectDefinition.getSubscriptions();
-            if (subscriptions.isEmpty()) {
+           /*  List<SubscriptionDefinition> subscriptions = aspectDefinition.getSubscriptions();
+           if (subscriptions.isEmpty()) {
                 SubscriptionDefinition subscriptionDefinition = new SubscriptionDefinition();
                 subscriptionDefinition.setSourceEntity("NOAH");
                 subscriptionDefinition.setSourceType(ModelType.DigitalSystem);
@@ -244,7 +244,7 @@ public class ExecutorServiceImpl implements IExecutorService {
                 extraInfo.put("code", "result = eventData;");
                 subscriptionDefinition.setExtraInfos(extraInfo);
                 aspectDefinition.getSubscriptions().add(subscriptionDefinition);
-            }
+            }*/
 
             aspectArr.add(aspectDefinition);
             String digitalSystemId = propertyBindingDefinition.getDigitalSystemID();
