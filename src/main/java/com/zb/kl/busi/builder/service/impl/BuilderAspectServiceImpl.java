@@ -98,6 +98,7 @@ public class BuilderAspectServiceImpl extends ModelServiceImpl<BuilderAspectMapp
         Map<String, Map<String, List<TwinningDefinition>>> groupMap = callService.group(fullDefinitionList);
         // - 已上线分组（按数字线程区分）
         Map<String, List<TwinningDefinition>> onlineMap = groupMap.get("online");
+        //
         // 寻址、已上线分组的孪生体模型进行数据组装并上传MinIO、并发送预更新指令
         APIResponse<Object> response = callService.tryOperation(onlineMap);
         if (ResponseCode.SUCCESS.getCode().equals(response.getCode())) {
@@ -194,6 +195,8 @@ public class BuilderAspectServiceImpl extends ModelServiceImpl<BuilderAspectMapp
     @Override
     protected void doRelationManager(BaseModelDefinition definition) {
         // TODO
+        log.info("数字模型关系初始化 => " + JSONObject.toJSONString(definition));
+        relationManager.manage(definition);
     }
 
     @Override
