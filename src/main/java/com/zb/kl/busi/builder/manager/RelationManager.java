@@ -102,12 +102,15 @@ public class RelationManager {
             relationNode.setName(def.getModelName());
             relationNode.setModelType(def.getModelType());
             relationNode.setRelationshipType(def.getRelationshipType());
-            ConcurrentMap<String, RelationNode> subRefersRelationMap = refers.get(mainDefAlias);
-            if (subRefersRelationMap == null) {
-                subRefersRelationMap = new ConcurrentHashMap<>();
-                refers.put(mainDefAlias, subRefersRelationMap);
-            }
+
+//            ConcurrentMap<String, RelationNode> subRefersRelationMap = refers.get(mainDefAlias);
+//            if (subRefersRelationMap == null) {
+//                subRefersRelationMap = new ConcurrentHashMap<>();
+//                refers.put(mainDefAlias, subRefersRelationMap);
+//            }
+            ConcurrentMap<String, RelationNode> subRefersRelationMap = refers.computeIfAbsent(mainDefAlias, k -> new ConcurrentHashMap<>());
             subRefersRelationMap.put(relationNode.alias(), relationNode);
+
             // 被引用区
             mainRelationNode.setRelationshipType(def.getRelationshipType());
             String relationAlias = RelationNode.alias(def.getModelId(), def.getModelName(), def.getModelType());
@@ -132,12 +135,15 @@ public class RelationManager {
             parentRelationNode.setName(parentDefinition.getName());
             parentRelationNode.setModelType(parentDefinition.getModelType());
             parentRelationNode.setRelationshipType(RelationshipType.EXTEND);
-            ConcurrentMap<String, RelationNode> subRefersRelationMap = refers.get(twinningDefinition.alias());
-            if (subRefersRelationMap == null) {
-                subRefersRelationMap = new ConcurrentHashMap<>();
-                refers.put(twinningDefinition.alias(), subRefersRelationMap);
-            }
+
+//            ConcurrentMap<String, RelationNode> subRefersRelationMap = refers.get(twinningDefinition.alias());
+//            if (subRefersRelationMap == null) {
+//                subRefersRelationMap = new ConcurrentHashMap<>();
+//                refers.put(twinningDefinition.alias(), subRefersRelationMap);
+//            }
+            ConcurrentMap<String, RelationNode> subRefersRelationMap = refers.computeIfAbsent(twinningDefinition.alias(), k -> new ConcurrentHashMap<>());
             subRefersRelationMap.put(parentRelationNode.alias(), parentRelationNode);
+
             ConcurrentMap<String, RelationNode> subBeRefersRelationMap = beRefers.get(parentRelationNode.alias());
             if (subBeRefersRelationMap == null) {
                 subBeRefersRelationMap = new ConcurrentHashMap<>();
@@ -172,12 +178,14 @@ public class RelationManager {
 
     private void unmanager(String mainAlias, ConcurrentMap<String, ConcurrentMap<String, RelationNode>> refers, ConcurrentMap<String, ConcurrentMap<String, RelationNode>> beRefers) {
         ConcurrentMap<String, RelationNode> subRefersRelationMap = refers.get(mainAlias);
-        for (String key : subRefersRelationMap.keySet()) {
-            RelationNode relationNode = subRefersRelationMap.get(key);
-            ConcurrentMap<String, RelationNode> subBeRefersRelationMap = beRefers.get(relationNode.alias());
-            subBeRefersRelationMap.remove(mainAlias);
+        if (subRefersRelationMap != null) {
+            for (String key : subRefersRelationMap.keySet()) {
+                RelationNode relationNode = subRefersRelationMap.get(key);
+                ConcurrentMap<String, RelationNode> subBeRefersRelationMap = beRefers.get(relationNode.alias());
+                subBeRefersRelationMap.remove(mainAlias);
+            }
+            refers.remove(mainAlias);
         }
-        refers.remove(mainAlias);
     }
 
 
