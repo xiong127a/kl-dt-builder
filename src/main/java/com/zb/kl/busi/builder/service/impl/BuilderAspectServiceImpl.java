@@ -100,10 +100,10 @@ public class BuilderAspectServiceImpl extends ModelServiceImpl<BuilderAspectMapp
         Map<String, List<TwinningDefinition>> onlineMap = groupMap.get("online");
         //
         // 寻址、已上线分组的孪生体模型进行数据组装并上传MinIO、并发送预更新指令
-        APIResponse<Object> response = callService.tryOperation(onlineMap);
+        APIResponse<Object> response = callService.tryOperation(onlineMap, aspectDefinition);
         if (ResponseCode.SUCCESS.getCode().equals(response.getCode())) {
             // 预更新成功则发送激活指令
-            callService.confirmOperation(onlineMap);
+            callService.confirmOperation(onlineMap, aspectDefinition);
             // 更新数字模型库表
             this.saveDefinitionObject(aspectDefinition);
             // 更新数字模型缓存

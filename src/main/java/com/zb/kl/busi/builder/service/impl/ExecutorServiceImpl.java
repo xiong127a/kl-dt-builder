@@ -203,18 +203,17 @@ public class ExecutorServiceImpl implements IExecutorService {
             if (StrUtil.isEmpty(id)) {
                 return APIResponse.failure(ResponseCode.FAILED.getCode(), "孪生体模型id不存在！[taskParams -> dtDefine -> twin -> id]");
             }
-            collectSend(id, id);
+            collectSend(id, id, null);
         }
         return null;
     }
 
     @Override
-    public boolean collectSend(TwinningDefinition twinningDefinition, String objectName) {
+    public boolean collectSend(TwinningDefinition twinningDefinition, String objectName, AspectDefinition aspectDefinition) {
         JSONObject dtDefineObj = new JSONObject();
         // 取孪生体完整定义替换  添加关联的数字模型定义
         JSONArray aspectArr = new JSONArray();
         JSONArray digitalSystemArr = new JSONArray();
-        Set<String> aspectIdSet = new HashSet<>();
         for (int j = 0; j < twinningDefinition.getPropertyBindings().size(); j++) {
             PropertyBindingDefinition propertyBindingDefinition = twinningDefinition.getPropertyBindings().get(j);
             String aspectId = propertyBindingDefinition.getAspectId();
@@ -222,13 +221,15 @@ public class ExecutorServiceImpl implements IExecutorService {
                 log.warn("孪生体{}绑定的数字模型不存在！", twinningDefinition.getName());
                 continue;
             }
-            if (aspectIdSet.contains(aspectId)) {
-                continue;
+            // 需要使用最新的数字模型定义，修复数字模型更新时此处获取的上一版的模型定义（最新的数字模型定义还未存到缓存）
+            AspectDefinition aspectDefinitionTemp;
+            if (aspectDefinition != null && aspectId.equals(aspectDefinition.getId())) {
+                aspectDefinitionTemp = aspectDefinition;
+            } else {
+                aspectDefinitionTemp = (AspectDefinition) aspectManager.getBuiltModelInAllScopesById(aspectId);
             }
-            aspectIdSet.add(aspectId);
-            AspectDefinition aspectDefinition = (AspectDefinition) aspectManager.getBuiltModelInAllScopesById(aspectId);
-            String s = JSONObject.toJSONString(aspectDefinition);
-            aspectDefinition = JSONObject.parseObject(s, AspectDefinition.class);
+            String s = JSONObject.toJSONString(aspectDefinitionTemp);
+            aspectDefinitionTemp = JSONObject.parseObject(s, AspectDefinition.class);
 
             // TODO 模拟订阅 （包含内置数字模型、自定义数字模型模拟）
            /*  List<SubscriptionDefinition> subscriptions = aspectDefinition.getSubscriptions();
@@ -246,7 +247,7 @@ public class ExecutorServiceImpl implements IExecutorService {
                 aspectDefinition.getSubscriptions().add(subscriptionDefinition);
             }*/
 
-            aspectArr.add(aspectDefinition);
+            aspectArr.add(aspectDefinitionTemp);
             String digitalSystemId = propertyBindingDefinition.getDigitalSystemID();
             if (StrUtil.isNotEmpty(digitalSystemId)) {
                 JSONObject digitalSystemObj = doDigitalSystem(digitalSystemId);
@@ -270,9 +271,9 @@ public class ExecutorServiceImpl implements IExecutorService {
      * @return 是否成功
      */
     @Override
-    public boolean collectSend(String id, String objectName) {
+    public boolean collectSend(String id, String objectName, AspectDefinition aspectDefinition) {
         TwinningDefinition twinningDefinition = (TwinningDefinition) twinningManager.getBuiltModelInAllScopesById(id);
-        return collectSend(twinningDefinition, objectName);
+        return collectSend(twinningDefinition, objectName, aspectDefinition);
     }
 
     private JSONObject doDigitalSystem(String digitalSystemId) {

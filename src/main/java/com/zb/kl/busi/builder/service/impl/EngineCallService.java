@@ -13,6 +13,7 @@ import com.zb.kl.busi.builder.service.ICallService;
 import com.zb.kl.busi.builder.service.IExecutorService;
 import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.ResponseCode;
+import com.zb.kl.kldtcommons.metadata.AspectDefinition;
 import com.zb.kl.kldtcommons.metadata.TwinningDefinition;
 import com.zb.kl.kldtcommons.types.ModelType;
 import com.zb.kl.kldtcommons.utils.RedisUtil;
@@ -55,7 +56,7 @@ public class EngineCallService implements ICallService {
      * 寻址、上传数据、发送预更新指令
      * @return 是否成功
      */
-    public APIResponse<Object> tryOperation(Map<String, List<TwinningDefinition>> upgradeMap) {
+    public APIResponse<Object> tryOperation(Map<String, List<TwinningDefinition>> upgradeMap, AspectDefinition aspectDefinition) {
         log.info("enter EngineCallService.tryOperation():upgradeMap:{}", upgradeMap);
         for (String flowCode : upgradeMap.keySet()) {
             JSONArray paramArr = new JSONArray();
@@ -72,7 +73,7 @@ public class EngineCallService implements ICallService {
                 // 整合数据且上传MinIO
                 String objectName = "update_" + definition.getId();
                 // 此处发送给MinIO的数据需要使用当前传递的，而不是使用缓存中的上一版本的数据
-                boolean isSuccess = executorService.collectSend(definition, objectName);
+                boolean isSuccess = executorService.collectSend(definition, objectName, aspectDefinition);
                 if (!isSuccess) {
                     String msg = "整合数据且上传MinIO失败！";
                     log.info(msg + objectName);
@@ -103,7 +104,7 @@ public class EngineCallService implements ICallService {
         return APIResponse.success();
     }
 
-    public void confirmOperation(Map<String, List<TwinningDefinition>> upgradeMap) {
+    public void confirmOperation(Map<String, List<TwinningDefinition>> upgradeMap, AspectDefinition aspectDefinition) {
         log.info("enter EngineCallService.confirmOperation():upgradeMap:{}", upgradeMap);
         for (String flowCode : upgradeMap.keySet()) {
             JSONArray paramArr = new JSONArray();
@@ -117,7 +118,7 @@ public class EngineCallService implements ICallService {
                     return;
                 }
                 // 整合数据且上传MinIO
-                boolean isSuccess = executorService.collectSend(definition.getId(), definition.getId());
+                boolean isSuccess = executorService.collectSend(definition.getId(), definition.getId(), aspectDefinition);
                 if (!isSuccess) {
                     log.info("整合数据且上传MinIO失败！" + definition.getId());
                     return;
