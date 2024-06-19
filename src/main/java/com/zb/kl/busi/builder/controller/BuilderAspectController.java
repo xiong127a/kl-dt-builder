@@ -52,8 +52,8 @@ public class BuilderAspectController {
     @ApiImplicitParams(value = {
             @ApiImplicitParam(paramType = "query", name = "id", value = "模型定义id", required = true, dataType = "String")
     })
-    @PostMapping(value = "/delete")
-    public APIResponse<Object> delete(@RequestBody String id) {
+    @GetMapping(value = "/delete")
+    public APIResponse<Object> delete(String id) {
         log.info("BuilderAspectController.delete:删除（数字模型）请求参数:id:{}",  id);
         return aspectService.delete(id);
     }
