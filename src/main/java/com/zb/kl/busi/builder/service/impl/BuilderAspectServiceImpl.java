@@ -175,6 +175,7 @@ public class BuilderAspectServiceImpl extends ModelServiceImpl<BuilderAspectMapp
             entity.setCreateTime(LocalDateTime.now());
         }
         entity.setId(currDefinition.getId());
+        entity.setCode(currDefinition.getCode());
         entity.setAbility(currDefinition.getCentre());
         entity.setOwner("");
         entity.setData(JSONObject.toJSONString(currDefinition));

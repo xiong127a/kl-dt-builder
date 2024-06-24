@@ -37,6 +37,13 @@ public class BuilderAspect implements Serializable {
     private String id;
 
     /**
+     * 编码
+     */
+    @ApiModelProperty("编码")
+    @TableField("code")
+    private String code;
+
+    /**
      * 创建时间
     */
     

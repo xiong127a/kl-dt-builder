@@ -18,7 +18,7 @@ public class RNode {
     /**
      * 模型名字
      */
-    private String name;
+    private String code;
 
     /**
      * 模型类型
@@ -33,12 +33,12 @@ public class RNode {
         this.id = id;
     }
 
-    public String getName() {
-        return name;
+    public String getCode() {
+        return code;
     }
 
-    public void setName(String name) {
-        this.name = name;
+    public void setCode(String code) {
+        this.code = code;
     }
 
     public ModelType getModelType() {
@@ -50,10 +50,10 @@ public class RNode {
     }
 
     public String alias() {
-        return String.format("%s::%s::%s", this.getId(), this.getName(), this.getModelType().name());
+        return String.format("%s::%s::%s", this.getId(), this.getCode(), this.getModelType().name());
     }
 
-    public static String alias(String id, String name, ModelType modelType) {
-        return String.format("%s::%s::%s", id, name, modelType.name());
+    public static String alias(String id, String code, ModelType modelType) {
+        return String.format("%s::%s::%s", id, code, modelType.name());
     }
 }

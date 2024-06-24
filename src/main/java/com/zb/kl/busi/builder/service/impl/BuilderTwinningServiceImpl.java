@@ -277,7 +277,7 @@ public class BuilderTwinningServiceImpl extends ModelServiceImpl<BuilderTwinning
         }
         String oldVersionId = entity.getVersionId();
         entity.setId(definition.getId());
-        entity.setName(definition.getName());
+        entity.setCode(definition.getCode());
         entity.setParentId(definition.getParentId());
         entity.setCenter(definition.getCentre());
         String versionId = IdUtil.simpleUUID();
@@ -503,12 +503,14 @@ public class BuilderTwinningServiceImpl extends ModelServiceImpl<BuilderTwinning
         for (TwinningDefinition twinningDefinition : listData) {
             JSONObject eleObj = new JSONObject();
             eleObj.put("label", twinningDefinition.getName());
+            eleObj.put("name", twinningDefinition.getName());
+            eleObj.put("code", twinningDefinition.getCode());
             eleObj.put("key", twinningDefinition.getId());
             eleObj.put("taskType", ModelType.DigitalTwin.name().toUpperCase());
             eleObj.put("taskCategory", "Twin");
             JSONArray subDataArr = new JSONArray();
             twinningTree(subDataArr, twinningDefinition.getId(), center);
-            if (subDataArr.size() > 0) {
+            if (!subDataArr.isEmpty()) {
                 eleObj.put("children", subDataArr);
             }
             dataArr.add(eleObj);

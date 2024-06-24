@@ -89,7 +89,7 @@ public class TwinningManager extends BuilderManager {
 
     @Override
     public String getName(BaseModelDefinition definition) {
-        return definition.getName() + "_" + definition.getCentre();
+        return definition.getCode() + "_" + definition.getCentre();
     }
 
     @Override

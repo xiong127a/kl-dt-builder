@@ -42,7 +42,7 @@ public class AspectManager extends BuilderManager {
 
     @Override
     public String getName(BaseModelDefinition definition) {
-        return definition.getName();
+        return definition.getCode();
     }
 
     @Override
