@@ -10,6 +10,7 @@ import com.zb.kl.busi.builder.vo.ProjectVo;
 import com.zb.kl.busi.builder.vo.QueryProjectVo;
 import com.zb.kl.busi.builder.vo.SaveProjectVo;
 import com.zb.kl.common.APIResponse;
+import com.zb.kl.common.Constant;
 import com.zb.kl.common.PageInfo;
 import com.zb.kl.exception.GlobalException;
 import com.zb.util.ObjectValue.GetDataByObjectUtill;
@@ -18,12 +19,11 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
 
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 
 
 /**
@@ -53,6 +53,9 @@ public class ProjectServiceImpl implements IProjectService {
 
     @Value("${app.http.dolphin-ability-center-list-by-ids}")
     private String listAbilityCenterByIdsUrl;
+
+    @Value("${app.http.dolphin-ability-center-instance-statistics}")
+    private String instanceStatistics;
 
     /**
      * 调用外部接口
@@ -175,6 +178,36 @@ public class ProjectServiceImpl implements IProjectService {
         if (ObjectUtil.isEmpty(responseJson) || !"0".equals(invokeResCode)) {
             log.error("删除项目失败!响应码为:{},错误原因为:{}", invokeResCode, invokeResMsg);
             throw new GlobalException(invokeResMsg);
+        }
+    }
+
+    @Override
+    public Object instanceStatistics(Long[] abilityCenterCodes, String start, String end) {
+        log.info("enter ProjectServiceImpl.instanceStatistics() abilityCenterCodes = {} start = {} end = {}",
+                abilityCenterCodes, start, end);
+
+        Map<String, Object> params = new HashMap<>();
+        params.put("abilityCenterCodes", abilityCenterCodes);
+        params.put("start", start);
+        params.put("end", end);
+
+        Httpclient httpclient = httpclient();
+
+        String result;
+        try {
+            result = httpclient.postForm(this.instanceStatistics, params);
+            if (!org.springframework.util.StringUtils.hasText(result)) {
+                throw new GlobalException("Failed to post dolphin-twinAbilityCenter-instanceStatistics！");
+            }
+
+            APIResponse<Object> response = this.objectMapper.readValue(result, new TypeReference<>() {});
+            if (ObjectUtil.isEmpty(response) || !response.getSuccess()) {
+                throw new GlobalException("Failed to post dolphin-twinAbilityCenter-instanceStatistics！");
+            }
+
+            return response.getData();
+        } catch (Exception e) {
+            throw new GlobalException("Failed to post dolphin-twinAbilityCenter-instanceStatistics！");
         }
     }
 }

@@ -63,4 +63,14 @@ public class ProjectController {
 
         return APIResponse.success(this.projectService.listAbilityCenterByIds(ids));
     }
+
+    @ApiOperation(value = "计算概览")
+    @PostMapping("/instanceStatistics")
+    public APIResponse<Object> instanceStatistics(@RequestParam("abilityCenterCodes") Long[] abilityCenterCodes,
+                                                      @RequestParam("start") String start,
+                                                      @RequestParam("end") String end) {
+        log.info("enter ProjectController.instanceStatistics()");
+
+        return APIResponse.success(this.projectService.instanceStatistics(abilityCenterCodes, start, end));
+    }
 }

@@ -41,4 +41,13 @@ public interface IProjectService {
      * 删除项目
      */
     void deleteProject(String id);
+
+    /**
+     * 实例统计
+     * @param abilityCenterCodes
+     * @param start
+     * @param end
+     * @return
+     */
+    Object instanceStatistics(Long[] abilityCenterCodes, String start, String end);
 }

@@ -52,6 +52,7 @@ app:
     dolphin-digital-system-test-connect-url: ${api.dolphin-server}/digitalSystem/testConnect
     dolphin-digital-system-list-url: ${api.dolphin-server}/digitalSystem/listDataSource
     dolphin-ability-center-list-by-ids: ${api.dolphin-server}/twinAbilityCenter/listAbilityCenterByIds
+    dolphin-ability-center-instance-statistics: ${api.dolphin-server}/twinAbilityCenter/instanceStatistics
     dolphin-query-project-url: ${api.dolphin-server}/twinAbilityCenter
     dolphin-save-project-url: ${api.dolphin-server}/projects
     dolphin-delete-project-url: ${api.dolphin-server}/projects/%s
