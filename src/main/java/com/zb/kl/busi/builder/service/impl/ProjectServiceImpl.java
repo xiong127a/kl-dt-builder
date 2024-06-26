@@ -207,7 +207,7 @@ public class ProjectServiceImpl implements IProjectService {
 
             return response.getData();
         } catch (Exception e) {
-            throw new GlobalException("Failed to post dolphin-twinAbilityCenter-instanceStatistics！");
+            throw new GlobalException("Failed to post dolphin-twinAbilityCenter-instanceStatistics！", e);
         }
     }
 }
