@@ -80,7 +80,7 @@ public class EngineCallService implements ICallService {
                     return APIResponse.failure(ResponseCode.FAILED.getCode(), msg);
                 }
                 JSONObject paramObj = new JSONObject();
-                paramObj.put("abilityId", definition.getCentre());
+                paramObj.put("abilityCode", definition.getCentre());
                 paramObj.put("processCode", flowCode);
                 paramObj.put("twinId", definition.getId());
                 paramArr.add(paramObj);
@@ -124,10 +124,9 @@ public class EngineCallService implements ICallService {
                     return;
                 }
                 JSONObject paramObj = new JSONObject();
-                paramObj.put("abilityId", definition.getCentre());
+                paramObj.put("abilityCode", definition.getCentre());
                 paramObj.put("processCode", flowCode);
-                paramObj.put("twinId", definition.getId());
-                paramObj.put("twinName", definition.getName());
+                paramObj.put("twinCode", definition.getCode());
                 paramArr.add(paramObj);
             }
             if (StrUtil.isEmpty(activeAddress)) {
@@ -180,7 +179,7 @@ public class EngineCallService implements ICallService {
      * @return 孪生体所在节点地址
      */
     private String addressing(TwinningDefinition definition, String flowCode) {
-        String address = String.format("update_%s_%s_%s", definition.getCentre(), flowCode, definition.getName());
+        String address = String.format("update_%s_%s_%s", definition.getCentre(), flowCode, definition.getCode());
         Map<Object, Object> hashEntries = RedisUtil.getHashEntries(address);
         if (hashEntries.size() == 0) {
             log.info("查找孪生体所在节点失败！" + address);
