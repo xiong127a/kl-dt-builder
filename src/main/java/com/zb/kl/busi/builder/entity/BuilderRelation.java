@@ -45,8 +45,8 @@ public class BuilderRelation implements Serializable {
     */
     
     @ApiModelProperty("主名字")
-    @TableField("main_name")
-    private String mainName;
+    @TableField("main_code")
+    private String mainCode;
 
     /**
      * 主类型
@@ -69,8 +69,8 @@ public class BuilderRelation implements Serializable {
     */
     
     @ApiModelProperty("引用名字")
-    @TableField("refer_name")
-    private String referName;
+    @TableField("refer_code")
+    private String referCode;
 
     /**
      * 引用类型

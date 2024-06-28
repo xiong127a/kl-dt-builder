@@ -38,12 +38,12 @@ public class BuilderRelationServiceImpl extends ServiceImpl<BuilderRelationMappe
         for (BuilderRelation builderRelation : list) {
             RelationNode relationNode = new RelationNode();
             relationNode.setId(builderRelation.getMainId());
-            relationNode.setName(builderRelation.getMainName());
+            relationNode.setCode(builderRelation.getMainCode());
             relationNode.setModelType(ModelType.valueOf(builderRelation.getMainType()));
             relationNode.setRelationshipType(RelationshipType.DEPENDENCY);
             RelationNode refersRelationNode = new RelationNode();
             refersRelationNode.setId(builderRelation.getReferId());
-            refersRelationNode.setName(builderRelation.getReferName());
+            refersRelationNode.setCode(builderRelation.getReferCode());
             refersRelationNode.setModelType(ModelType.valueOf(builderRelation.getReferType()));
             refersRelationNode.setRelationshipType(RelationshipType.DEPENDENCY);
             relationManager.addRefersNode(relationNode.alias(), refersRelationNode);

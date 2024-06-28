@@ -93,13 +93,13 @@ public class RelationManager {
         String mainDefAlias = RelationNode.alias(definition.getId(), definition.getName(), definition.getModelType());
         RelationNode mainRelationNode = new RelationNode();
         mainRelationNode.setId(definition.getId());
-        mainRelationNode.setName(definition.getName());
+        mainRelationNode.setCode(definition.getCode());
         mainRelationNode.setModelType(definition.getModelType());
         for (RelationshipDefinition def : references) {
             // 引用区
             RelationNode relationNode = new RelationNode();
             relationNode.setId(def.getModelId());
-            relationNode.setName(def.getModelName());
+            relationNode.setCode(def.getModelCode());
             relationNode.setModelType(def.getModelType());
             relationNode.setRelationshipType(def.getRelationshipType());
 
@@ -113,7 +113,7 @@ public class RelationManager {
 
             // 被引用区
             mainRelationNode.setRelationshipType(def.getRelationshipType());
-            String relationAlias = RelationNode.alias(def.getModelId(), def.getModelName(), def.getModelType());
+            String relationAlias = RelationNode.alias(def.getModelId(), def.getModelCode(), def.getModelType());
             ConcurrentMap<String, RelationNode> subBeRefersRelationMap = beRefers.get(relationAlias);
             if (subBeRefersRelationMap == null) {
                 subBeRefersRelationMap = new ConcurrentHashMap<>();
@@ -127,12 +127,12 @@ public class RelationManager {
             BaseModelDefinition parentDefinition = twinningManager.getBuiltModelInAllScopesById(twinningDefinition.getParentId());
             RelationNode subRelationNode = new RelationNode();
             subRelationNode.setId(twinningDefinition.getId());
-            subRelationNode.setName(twinningDefinition.getName());
+            subRelationNode.setCode(twinningDefinition.getCode());
             subRelationNode.setModelType(twinningDefinition.getModelType());
             subRelationNode.setRelationshipType(RelationshipType.EXTEND);
             RelationNode parentRelationNode = new RelationNode();
             parentRelationNode.setId(parentDefinition.getId());
-            parentRelationNode.setName(parentDefinition.getName());
+            parentRelationNode.setCode(parentDefinition.getCode());
             parentRelationNode.setModelType(parentDefinition.getModelType());
             parentRelationNode.setRelationshipType(RelationshipType.EXTEND);
 
@@ -452,7 +452,7 @@ public class RelationManager {
 //            for (RelationshipDefinition def : references) {
 //                RelationNode relationNode = new RelationNode();
 //                relationNode.setId(def.getModelId());
-//                relationNode.setName(def.getModelName());
+//                relationNode.setName(def.getModelCode());
 //                relationNode.setModelType(def.getModelType());
 //                relationNode.setRelationshipType(def.getRelationshipType());
 //                if (this.keySet().contains(relationNode.getId())) {

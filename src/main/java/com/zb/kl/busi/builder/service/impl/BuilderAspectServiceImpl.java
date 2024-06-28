@@ -71,7 +71,7 @@ public class BuilderAspectServiceImpl extends ModelServiceImpl<BuilderAspectMapp
         log.info("enter BuilderAspectServiceImpl.mainUpgrade():aspectDefinition = {}", JSONObject.toJSONString(aspectDefinition));
 
         // TODO 模拟订阅
-        SubscriptionDefinition subscriptionDefinition = new SubscriptionDefinition();
+        /*SubscriptionDefinition subscriptionDefinition = new SubscriptionDefinition();
         subscriptionDefinition.setSourceEntity("NOAH");
         subscriptionDefinition.setSourceType(ModelType.DigitalSystem);
         subscriptionDefinition.setEventName("FlightPathDataEvent");
@@ -79,9 +79,9 @@ public class BuilderAspectServiceImpl extends ModelServiceImpl<BuilderAspectMapp
         subscriptionDefinition.setEnabled(true);
         subscriptionDefinition.setProcessType(ProcessType.JS);
         Map<String, Object> extraInfo = new HashMap<>();
-        extraInfo.put("code", "result = eventData;");
+        extraInfo.put("source", "result = eventData;");
         subscriptionDefinition.setExtraInfos(extraInfo);
-        aspectDefinition.getSubscriptions().add(subscriptionDefinition);
+        aspectDefinition.getSubscriptions().add(subscriptionDefinition);*/
 
         JSONArray beRefersReferenceArr = relationManager.getBeRefersReferenceByModelType(aspectDefinition.alias(), ModelType.DigitalTwin);
         List<TwinningDefinition> fullDefinitionList = new ArrayList<>();

@@ -277,7 +277,7 @@ public class BuilderTwinningServiceImpl extends ModelServiceImpl<BuilderTwinning
         }
         String oldVersionId = entity.getVersionId();
         entity.setId(definition.getId());
-        entity.setName(definition.getName());
+        entity.setCode(definition.getCode());
         entity.setParentId(definition.getParentId());
         entity.setCenter(definition.getCentre());
         String versionId = IdUtil.simpleUUID();
@@ -343,7 +343,7 @@ public class BuilderTwinningServiceImpl extends ModelServiceImpl<BuilderTwinning
 //            for (RelationshipDefinition def : references) {
 //                RelationNode relationNode = new RelationNode();
 //                relationNode.setId(def.getModelId());
-//                relationNode.setName(def.getModelName());
+//                relationNode.setName(def.getModelCode());
 //                relationNode.setModelType(def.getModelType());
 //                relationNode.setRelationshipType(def.getRelationshipType());
 //                if (twinningManager.keySet().contains(relationNode.getId())) {

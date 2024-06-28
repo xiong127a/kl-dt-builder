@@ -22,10 +22,8 @@ import com.zb.kl.busi.builder.service.IExecutorService;
 import com.zb.kl.common.ResponseCode;
 import com.zb.kl.kldtcommons.metadata.AspectDefinition;
 import com.zb.kl.kldtcommons.metadata.PropertyBindingDefinition;
-import com.zb.kl.kldtcommons.metadata.SubscriptionDefinition;
 import com.zb.kl.kldtcommons.metadata.TwinningDefinition;
 import com.zb.kl.kldtcommons.types.ModelType;
-import com.zb.kl.kldtcommons.types.ProcessType;
 import com.zb.kl.kldtcommons.types.RelationshipType;
 import com.zb.kl.util.DigitalTwinJsonUtil;
 import com.zb.util.http.Httpclient;
@@ -371,13 +369,13 @@ public class ExecutorServiceImpl implements IExecutorService {
             TwinningDefinition twinningDefinition = (TwinningDefinition) twinningManager.getBuiltModelInAllScopesById(id);
             RelationNode relationNode = new RelationNode();
             relationNode.setId(digitalThreadCode + "");
-            relationNode.setName(name);
+            relationNode.setCode(name);
             relationNode.setModelType(ModelType.DigitalThread);
             relationNode.setRelationshipType(RelationshipType.DEPENDENCY);
             relationManager.addBeRefersNode(twinningDefinition, relationNode);
             RelationNode refersRelationNode = new RelationNode();
             refersRelationNode.setId(twinningDefinition.getId());
-            refersRelationNode.setName(twinningDefinition.getName());
+            refersRelationNode.setCode(twinningDefinition.getCode());
             refersRelationNode.setModelType(twinningDefinition.getModelType());
             relationManager.addRefersNode(relationNode.alias(), refersRelationNode);
 
@@ -392,10 +390,10 @@ public class ExecutorServiceImpl implements IExecutorService {
                 builderRelation.setCreateTime(LocalDateTime.now());
             }
             builderRelation.setMainId(relationNode.getId());
-            builderRelation.setMainName(relationNode.getName());
+            builderRelation.setMainCode(relationNode.getCode());
             builderRelation.setMainType(relationNode.getModelType().name());
             builderRelation.setReferId(twinningDefinition.getId());
-            builderRelation.setReferName(twinningDefinition.getName());
+            builderRelation.setReferCode(twinningDefinition.getCode());
             builderRelation.setReferType(twinningDefinition.getModelType().name());
             builderRelation.setRelationType(relationNode.getRelationshipType().name());
             builderRelation.setUpdateTime(LocalDateTime.now());
@@ -424,12 +422,12 @@ public class ExecutorServiceImpl implements IExecutorService {
             }
             RelationNode relationNode = new RelationNode();
             relationNode.setId(digitalThreadCode + "");
-            relationNode.setName(relation.getMainName());
+            relationNode.setCode(relation.getMainCode());
             relationNode.setModelType(ModelType.DigitalThread);
             relationManager.removeBeRefersNode(twinningDefinition, relationNode);
             RelationNode refersRelationNode = new RelationNode();
             refersRelationNode.setId(twinningDefinition.getId());
-            refersRelationNode.setName(twinningDefinition.getName());
+            refersRelationNode.setCode(twinningDefinition.getCode());
             refersRelationNode.setModelType(twinningDefinition.getModelType());
             relationManager.removeRefersNode(relationNode.alias(), refersRelationNode);
             builderRelationService.removeById(relation.getId());
