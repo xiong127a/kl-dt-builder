@@ -1,9 +1,22 @@
 package com.zb.kl.util;
 
+import java.security.NoSuchAlgorithmException;
+import java.security.SecureRandom;
 import java.util.Random;
 import java.util.UUID;
 
 public class UuidUtil {
+
+    private static final Random random;
+
+    static {
+        try {
+            random = SecureRandom.getInstanceStrong();
+        } catch (NoSuchAlgorithmException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
     public static String getUuid() {
         return UUID.randomUUID().toString().replaceAll("-","");
     }
@@ -18,7 +31,6 @@ public class UuidUtil {
     }
 
     private static long generateRandomNumber(long min, long max) {
-        Random random = new Random();
         return min + random.nextLong() % (max - min + 1);
     }
 }
