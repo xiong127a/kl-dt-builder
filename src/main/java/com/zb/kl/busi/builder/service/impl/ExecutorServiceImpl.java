@@ -180,8 +180,12 @@ public class ExecutorServiceImpl implements IExecutorService {
 
         APIResponse response = restTemplate.postForObject(url, requestEntity, APIResponse.class);
         if (ObjectUtils.isEmpty(response) || response.getFailed()) {
-            log.info("调用DS失败,url={},requestEntity={},原因={}", url, JSON.toJSON(requestEntity), response.getMsg());
-            return APIResponse.failure(-1, response.getMsg());
+            if (ObjectUtils.isEmpty(response)) {
+                return APIResponse.failure(-1, "响应为null");
+            } else {
+                log.info("调用DS失败,url={},requestEntity={},原因={}", url, JSON.toJSON(requestEntity), response.getMsg());
+                return APIResponse.failure(-1, response.getMsg());
+            }
         }
 
         return APIResponse.success("delete DS digital thread success");
