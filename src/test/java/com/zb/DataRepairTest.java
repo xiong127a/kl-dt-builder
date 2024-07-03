@@ -8,6 +8,7 @@ import com.zb.kl.busi.builder.entity.BuilderAspect;
 import com.zb.kl.busi.builder.entity.BuilderTwinning;
 import com.zb.kl.busi.builder.service.IBuilderAspectService;
 import com.zb.kl.busi.builder.service.IBuilderTwinningService;
+import org.junit.Assert;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -143,7 +144,8 @@ public class DataRepairTest {
         }
         System.out.println("----------------------------------------------------");
         System.out.println(JSONObject.toJSONString(newAspectList));
-        aspectService.saveOrUpdateBatch(newAspectList);
+        boolean result = aspectService.saveOrUpdateBatch(newAspectList);
+        Assert.assertTrue(result);
     }
 
     /**
@@ -307,6 +309,7 @@ public class DataRepairTest {
         }
         System.out.println("=============================================================");
         System.out.println(JSONObject.toJSONString(newTwinningList));
-        twinningService.saveOrUpdateBatch(newTwinningList);
+        boolean result = twinningService.saveOrUpdateBatch(newTwinningList);
+        Assert.assertTrue(result);
     }
 }
