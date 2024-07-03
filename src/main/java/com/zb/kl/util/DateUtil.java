@@ -377,13 +377,13 @@ public class DateUtil {
 
         System.out.println(date);
 
-        String date2 = longTimeChangeToDate("1690969414000", "yyyyMMddHHmmss");
+        String date2 = longTimeChangeToDate("1690969414000", DatePattern.PURE_DATETIME_PATTERN);
         System.out.println(date2);
 
-        long timestamp = dateToTimestamp("20230802174334", "yyyyMMddHHmmss");
+        long timestamp = dateToTimestamp("20230802174334", DatePattern.PURE_DATETIME_PATTERN);
         System.out.println(timestamp);
 
-        String date3 = timeStampToDate(1690969414000L, "yyyyMMddHHmmss");
+        String date3 = timeStampToDate(1690969414000L, DatePattern.PURE_DATETIME_PATTERN);
         System.out.println(date3);
     }
 }
