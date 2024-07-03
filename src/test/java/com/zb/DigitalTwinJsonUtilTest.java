@@ -2,6 +2,7 @@ package com.zb;
 
 import com.zb.kl.KlDtBuilderApplication;
 import com.zb.kl.util.DigitalTwinJsonUtil;
+import org.junit.Assert;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -30,7 +31,8 @@ public class DigitalTwinJsonUtilTest {
 
     @Test
     public void testUploadDigitalTwinDefine() {
-        digitalTwinJsonUtil.uploadDigitalTwinDefine(twinId, json);
+        boolean result = digitalTwinJsonUtil.uploadDigitalTwinDefine(twinId, json);
+        Assert.assertTrue(result);
     }
 
     @Test
@@ -40,5 +42,6 @@ public class DigitalTwinJsonUtilTest {
         Map<String, Object> digitalTwinDefine = digitalTwinJsonUtil.getDigitalTwinDefine(twinId);
 
         System.out.println(digitalTwinDefine);
+        Assert.assertNotNull(digitalTwinDefine);
     }
 }
