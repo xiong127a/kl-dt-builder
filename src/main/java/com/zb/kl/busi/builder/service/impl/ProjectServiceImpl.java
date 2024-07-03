@@ -194,20 +194,21 @@ public class ProjectServiceImpl implements IProjectService {
         Httpclient httpclient = httpclient();
 
         String result;
+        String failureMsg = "Failed to post dolphin-twinAbilityCenter-instanceStatistics！";
         try {
             result = httpclient.postForm(this.instanceStatistics, params);
             if (!org.springframework.util.StringUtils.hasText(result)) {
-                throw new GlobalException("Failed to post dolphin-twinAbilityCenter-instanceStatistics！");
+                throw new GlobalException(failureMsg);
             }
 
             APIResponse<Object> response = this.objectMapper.readValue(result, new TypeReference<>() {});
             if (ObjectUtil.isEmpty(response) || !response.getSuccess()) {
-                throw new GlobalException("Failed to post dolphin-twinAbilityCenter-instanceStatistics！");
+                throw new GlobalException(failureMsg);
             }
 
             return response.getData();
         } catch (Exception e) {
-            throw new GlobalException("Failed to post dolphin-twinAbilityCenter-instanceStatistics！", e);
+            throw new GlobalException(failureMsg, e);
         }
     }
 }
