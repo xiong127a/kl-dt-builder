@@ -21,7 +21,7 @@ public class GlobalException extends RuntimeException {
 
     private String msg;
 
-    private Map<String, Object> data;
+    private transient Map<String, Object> data;
 
     public GlobalException(ResponseEnum responseEnum) {
         this(responseEnum.getCode(), responseEnum.getZhMsg());
