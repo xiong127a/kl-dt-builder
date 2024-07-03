@@ -51,6 +51,8 @@ public class EngineCallService implements ICallService {
     @Resource
     private DigitalTwinJsonUtil digitalTwinJsonUtil;
 
+    private static final String MSG_FAILURE = "获取预更新地址失败！";
+
     /**
      * 已上线分组的孪生体模型进行数据组装并上传MinIO
      * 寻址、上传数据、发送预更新指令
@@ -66,9 +68,8 @@ public class EngineCallService implements ICallService {
                 // 寻址    Redis key 格式：update_[能力中心]_[数字线程code]_[孪生体模型id]
                 preUpgradeAddress = addressingPreUpgrade(definition, flowCode);
                 if (StrUtil.isEmpty(preUpgradeAddress)) {
-                    String msg = "获取预更新地址失败！";
-                    log.info(msg + String.format("update_%s_%s_%s", definition.getCentre(), flowCode, definition.getId()));
-                    return APIResponse.failure(ResponseCode.FAILED.getCode(), msg);
+                    log.info(MSG_FAILURE + String.format("update_%s_%s_%s", definition.getCentre(), flowCode, definition.getId()));
+                    return APIResponse.failure(ResponseCode.FAILED.getCode(), MSG_FAILURE);
                 }
                 // 整合数据且上传MinIO
                 String objectName = "update_" + definition.getId();
@@ -86,9 +87,8 @@ public class EngineCallService implements ICallService {
                 paramArr.add(paramObj);
             }
             if (StrUtil.isEmpty(preUpgradeAddress)) {
-                String msg = "获取预更新地址失败！";
-                log.info(msg);
-                return APIResponse.failure(ResponseCode.FAILED.getCode(), msg);
+                log.info(MSG_FAILURE);
+                return APIResponse.failure(ResponseCode.FAILED.getCode(), MSG_FAILURE);
             }
             // 发送预更新指令
             String result = HttpUtil.post(preUpgradeAddress, paramArr.toJSONString());
@@ -114,7 +114,7 @@ public class EngineCallService implements ICallService {
                 // 寻址    Redis key 格式：update_[能力中心]_[数字线程code]_[孪生体模型id]
                 activeAddress = addressingActive(definition, flowCode);
                 if (StrUtil.isEmpty(activeAddress)) {
-                    log.info("获取预更新地址失败！" + String.format("update_%s_%s_%s", definition.getCentre(), flowCode, definition.getId()));
+                    log.info(MSG_FAILURE + String.format("update_%s_%s_%s", definition.getCentre(), flowCode, definition.getId()));
                     return;
                 }
                 // 整合数据且上传MinIO
@@ -131,7 +131,7 @@ public class EngineCallService implements ICallService {
                 paramArr.add(paramObj);
             }
             if (StrUtil.isEmpty(activeAddress)) {
-                log.info("获取预更新地址失败！");
+                log.info(MSG_FAILURE);
                 return;
             }
             // 发送激活指令
