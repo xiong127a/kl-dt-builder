@@ -1,5 +1,6 @@
 package com.zb.kl.util;
 
+import cn.hutool.core.date.DatePattern;
 import cn.hutool.core.date.DateTime;
 import org.apache.commons.lang3.StringUtils;
 
@@ -129,13 +130,13 @@ public class DateUtil {
      */
     public static String stringToDate4(String str) {
         Date date=stringToDate1(str);
-        return dateToString(date,"yyyy-MM-dd HH:mm:ss");
+        return dateToString(date, DatePattern.NORM_DATETIME_PATTERN);
     }
 
 
 
     public static Date stringToDate1(String str) {
-        SimpleDateFormat sdf = new SimpleDateFormat("yyyyMMddHHmmss");
+        SimpleDateFormat sdf = new SimpleDateFormat(DatePattern.PURE_DATETIME_PATTERN);
         Date date = new Date();
         try {
             date = sdf.parse(str);
@@ -153,7 +154,7 @@ public class DateUtil {
      * @return
      */
     public static Date stringToDate2(String str) {
-        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
+        SimpleDateFormat sdf = new SimpleDateFormat(DatePattern.NORM_DATETIME_PATTERN);
         Date date = new Date();
         try {
             date = sdf.parse(str);
@@ -165,14 +166,14 @@ public class DateUtil {
     }
 
     public static String getCurrentTime() {
-        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
+        SimpleDateFormat sdf = new SimpleDateFormat(DatePattern.NORM_DATETIME_PATTERN);
         return sdf.format(new Date());
     }
     public static String longTimeChangeToStandTime(String longtime) {
         if(StringUtils.isEmpty(longtime)){
             return "";
         }
-        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
+        SimpleDateFormat sdf = new SimpleDateFormat(DatePattern.NORM_DATETIME_PATTERN);
         if(StringUtils.isNumeric(longtime)){
             String c = "1";
             for(int i =0 ; i<(13-longtime.length());i++){
@@ -217,7 +218,7 @@ public class DateUtil {
     public static String getLocalDateTimeConvertToDate(LocalDateTime localDateTime){
         String date="";
         if(localDateTime!=null){
-            DateTimeFormatter localDateTimeFormat = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+            DateTimeFormatter localDateTimeFormat = DateTimeFormatter.ofPattern(DatePattern.NORM_DATETIME_PATTERN);
             date=localDateTimeFormat.format(localDateTime);
         }
         return date;
