@@ -87,7 +87,7 @@ public class ProjectServiceImpl implements IProjectService {
         log.info("ProjectServiceImpl.ProjectPage,分页查询项目列表接口请求参数:{}", JSONObject.toJSONString(query));
         String url = projectListUrl+ "?pageSize=" + query.getPageSize() + "&pageNo=" + query.getPageNo();
         if (StringUtils.isNotEmpty(query.getProjectName())) {
-            url = url + "&projectName=" + query.getProjectName();
+            url = url + "&searchVal=" + query.getProjectName();
         }
         if (StringUtils.isNotEmpty(query.getIds())) {
             url = url + "&ids=" + query.getIds();
