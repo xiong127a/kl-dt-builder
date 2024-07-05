@@ -54,7 +54,8 @@ app:
     dolphin-ability-center-instance-statistics: ${api.dolphin-server}/twinAbilityCenter/instanceStatistics
     dolphin-query-project-url: ${api.dolphin-server}/projects
     dolphin-save-project-url: ${api.dolphin-server}/projects
-    dolphin-remove-project-url: ${api.dolphin-server}/projects/%s
+    dolphin-delete-project-url: ${api.dolphin-server}/projects/%s
+    dolphin-update-project-url: ${api.dolphin-server}/projects/%s
     dolphin-datasources-get: ${api.dolphin-server}/datasources/%s
     dolphin-process-definition: ${api.dolphin-server}/projects/%s/process-definition/%s
 

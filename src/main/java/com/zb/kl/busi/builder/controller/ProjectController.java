@@ -39,12 +39,21 @@ public class ProjectController {
         return APIResponse.success("保存成功");
     }
 
+    @ApiOperation(value = "更新项目",notes = "更新项目")
+    @PostMapping(value = "/updateProject")
+    public APIResponse<Object> updateProject(@RequestBody SaveProjectVo projectVo){
+        log.info("ProjectController.updateProject:更新项目的请求参数为:{}", JSONObject.toJSONString(projectVo));
+        APIResponse<Object> response = projectService.updateProject(projectVo);
+        log.info("ProjectController.updateProject:更新项目的请求结果为:{}", JSONObject.toJSONString(response));
+        return response;
+    }
+
     @ApiOperation(value = "查询项目列表",notes = "查询项目列表")
     @GetMapping(value = "/findProjectPage")
     public APIResponse<PageInfo<ProjectVo>> findProjectPage(QueryProjectVo projectVo){
         log.info("ProjectController.findProjectPage:查询项目列表的请求参数为:{}", JSONObject.toJSONString(projectVo));
         APIResponse<PageInfo<ProjectVo>> response = APIResponse.success(projectService.findProjectPage(projectVo));
-        log.info("ProjectController.findProjectPage:查询项目列表的请求参数为:{}", JSONObject.toJSONString(response));
+        log.info("ProjectController.findProjectPage:查询项目列表的请求结果为:{}", JSONObject.toJSONString(response));
         return response;
     }
 

@@ -58,6 +58,7 @@ app:
     dolphin-query-project-url: ${api.dolphin-server}/twinAbilityCenter
     dolphin-save-project-url: ${api.dolphin-server}/projects
     dolphin-delete-project-url: ${api.dolphin-server}/projects/%s
+    dolphin-update-project-url: ${api.dolphin-server}/projects/%s
     dolphin-datasources-get: ${api.dolphin-server}/datasources/%s
     dolphin-process-definition: ${api.dolphin-server}/projects/%s/process-definition/%s
 

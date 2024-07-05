@@ -4,6 +4,7 @@ package com.zb.kl.busi.builder.service;
 import com.zb.kl.busi.builder.vo.ProjectVo;
 import com.zb.kl.busi.builder.vo.QueryProjectVo;
 import com.zb.kl.busi.builder.vo.SaveProjectVo;
+import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.PageInfo;
 
 import java.util.List;
@@ -29,6 +30,12 @@ public interface IProjectService {
      * @param projectVo 保存项目对象
      */
     void saveProject(SaveProjectVo projectVo);
+
+    /**
+     * 更新项目
+     * @param projectVo 要更新的项目对象
+     */
+    APIResponse<Object> updateProject(SaveProjectVo projectVo);
 
     /**
      * 根据 ids 获取能力中心简介列表

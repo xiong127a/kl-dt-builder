@@ -16,6 +16,9 @@ import lombok.Data;
 @Data
 public class SaveProjectVo {
 
+    @ApiModelProperty("项目Code")
+    private String code;
+
     @ApiModelProperty("项目名称")
     private String projectName;
 

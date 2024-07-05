@@ -2,6 +2,8 @@ package com.zb.kl.busi.builder.service.impl;
 
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
+import cn.hutool.http.HttpRequest;
+import cn.hutool.http.HttpUtil;
 import com.alibaba.fastjson.JSONObject;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -13,6 +15,7 @@ import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.Constant;
 import com.zb.kl.common.PageInfo;
 import com.zb.kl.exception.GlobalException;
+import com.zb.kl.util.HttpClient;
 import com.zb.util.ObjectValue.GetDataByObjectUtill;
 import com.zb.util.http.Httpclient;
 import lombok.extern.slf4j.Slf4j;
@@ -22,6 +25,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
+import org.springframework.web.client.RestTemplate;
 
 import java.util.*;
 
@@ -43,10 +47,12 @@ public class ProjectServiceImpl implements IProjectService {
 
     @Value("${app.http.dolphin-save-project-url}")
     private String projectSaveUrl;
-
+    @Value("${app.http.dolphin-update-project-url}")
+    private String projectUpdateUrl;
     @Value("${app.http.dolphin-delete-project-url}")
     private String projectDeleteUrl;
-
+    @Value("${app.dolphin.username}")
+    private String dolphinUsername;
 
     @Value("${app.dolphin.token}")
     private String dolphinToken;
@@ -66,6 +72,12 @@ public class ProjectServiceImpl implements IProjectService {
         Map<String, String> token = new HashMap<>();
         token.put("token", this.dolphinToken);
         return new Httpclient(token);
+    }
+
+    private Map<String, Object> getTokenHeader() {
+        Map<String, Object> token = new HashMap<>();
+        token.put("token", this.dolphinToken);
+        return token;
     }
 
     @Override
@@ -131,6 +143,19 @@ public class ProjectServiceImpl implements IProjectService {
         }
 
 
+    }
+
+    @Override
+    public APIResponse<Object> updateProject(SaveProjectVo projectVo) {
+        log.info("ProjectServiceImpl.updateProject，更新项目接口请求参数:{}", JSONObject.toJSONString(projectVo));
+        Map<String, Object> params = JSONObject.parseObject(JSONObject.toJSONString(projectVo), Map.class);
+        params.put("userName", dolphinUsername);
+        String result = HttpClient.put(String.format(projectUpdateUrl, projectVo.getCode()), params, getTokenHeader());
+        log.info("updateProject.result:{}", result);
+        if (StrUtil.isBlank(result)) {
+            throw new GlobalException("调用更新项目接口失败!");
+        }
+        return JSONObject.parseObject(result, APIResponse.class);
     }
 
     @Override
