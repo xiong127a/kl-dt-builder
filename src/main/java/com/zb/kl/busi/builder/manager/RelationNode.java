@@ -1,6 +1,6 @@
 package com.zb.kl.busi.builder.manager;
 
-import com.zb.kl.kldtcommons.types.RelationshipType;
+import com.zb.kl.kldtmetadata.types.RelationshipType;
 
 /**
  * 关系节点

@@ -4,8 +4,8 @@ import com.zb.kl.busi.builder.vo.DigitalThreadDefinitionRequest;
 import com.zb.kl.busi.builder.vo.DigitalThreadOnlineRequest;
 import com.zb.kl.busi.builder.vo.DigitalThreadRequest;
 import com.zb.kl.common.APIResponse;
-import com.zb.kl.kldtcommons.metadata.AspectDefinition;
-import com.zb.kl.kldtcommons.metadata.TwinningDefinition;
+import com.zb.kl.kldtmetadata.metadata.AspectDefinition;
+import com.zb.kl.kldtmetadata.metadata.TwinningDefinition;
 
 /**
  * @author: guo hao

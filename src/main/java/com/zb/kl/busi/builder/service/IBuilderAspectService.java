@@ -2,7 +2,7 @@ package com.zb.kl.busi.builder.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.zb.kl.busi.builder.entity.BuilderAspect;
-import com.zb.kl.kldtcommons.metadata.AspectDefinition;
+import com.zb.kl.kldtmetadata.metadata.AspectDefinition;
 
 import java.util.List;
 

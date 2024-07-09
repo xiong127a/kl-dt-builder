@@ -4,8 +4,8 @@ import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson.JSONObject;
 import com.zb.kl.busi.builder.manager.TwinningManager;
 import com.zb.kl.busi.builder.service.IStatService;
-import com.zb.kl.kldtcommons.metadata.BaseModelDefinition;
-import com.zb.kl.kldtcommons.metadata.TwinningDefinition;
+import com.zb.kl.kldtmetadata.metadata.BaseModelDefinition;
+import com.zb.kl.kldtmetadata.metadata.TwinningDefinition;
 import org.springframework.stereotype.Component;
 
 import javax.annotation.Resource;

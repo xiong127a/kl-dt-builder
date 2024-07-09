@@ -2,9 +2,9 @@ package com.zb.kl.busi.builder.manager;
 
 import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
-import com.zb.kl.kldtcommons.metadata.AspectDefinition;
-import com.zb.kl.kldtcommons.metadata.BaseModelDefinition;
-import com.zb.kl.kldtcommons.parser.managers.InternalAspectManager;
+import com.zb.kl.kldtmetadata.metadata.AspectDefinition;
+import com.zb.kl.kldtmetadata.metadata.BaseModelDefinition;
+import com.zb.kl.kldtskeleton.parser.managers.InternalAspectManager;
 import org.springframework.stereotype.Component;
 
 import javax.annotation.Resource;

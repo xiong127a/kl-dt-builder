@@ -1,9 +1,9 @@
 package com.zb.kl.busi.builder.manager;
 
 import cn.hutool.core.util.StrUtil;
-import com.zb.kl.kldtcommons.metadata.BaseModelDefinition;
-import com.zb.kl.kldtcommons.metadata.TwinningDefinition;
-import com.zb.kl.kldtcommons.parser.managers.InternalTwinningManager;
+import com.zb.kl.kldtmetadata.metadata.BaseModelDefinition;
+import com.zb.kl.kldtmetadata.metadata.TwinningDefinition;
+import com.zb.kl.kldtskeleton.parser.managers.InternalTwinningManager;
 import org.springframework.stereotype.Component;
 import org.springframework.util.ObjectUtils;
 

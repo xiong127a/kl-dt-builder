@@ -1,7 +1,7 @@
 package com.zb.kl.busi.builder.manager;
 
 import cn.hutool.core.util.StrUtil;
-import com.zb.kl.kldtcommons.metadata.BaseModelDefinition;
+import com.zb.kl.kldtmetadata.metadata.BaseModelDefinition;
 
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;

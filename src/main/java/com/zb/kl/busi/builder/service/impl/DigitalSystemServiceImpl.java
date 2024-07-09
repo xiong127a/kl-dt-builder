@@ -7,7 +7,7 @@ import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.Constant;
 import com.zb.kl.common.ResponseCode;
 import com.zb.kl.exception.GlobalException;
-import com.zb.kl.kldtcommons.metadata.BaseModelDefinition;
+import com.zb.kl.kldtmetadata.metadata.BaseModelDefinition;
 import com.zb.util.http.Httpclient;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;

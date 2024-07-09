@@ -1,6 +1,6 @@
 package com.zb.kl.busi.builder.manager;
 
-import com.zb.kl.kldtcommons.types.ModelType;
+import com.zb.kl.kldtmetadata.types.ModelType;
 
 /**
  * 节点父类

@@ -7,8 +7,8 @@ import com.zb.kl.busi.builder.manager.RelationManager;
 import com.zb.kl.busi.builder.manager.RelationNode;
 import com.zb.kl.busi.builder.mapper.BuilderRelationMapper;
 import com.zb.kl.busi.builder.service.IBuilderRelationService;
-import com.zb.kl.kldtcommons.types.ModelType;
-import com.zb.kl.kldtcommons.types.RelationshipType;
+import com.zb.kl.kldtmetadata.types.ModelType;
+import com.zb.kl.kldtmetadata.types.RelationshipType;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 

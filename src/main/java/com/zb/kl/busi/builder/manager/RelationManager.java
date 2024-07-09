@@ -2,12 +2,12 @@ package com.zb.kl.busi.builder.manager;
 
 import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
-import com.zb.kl.kldtcommons.metadata.BaseModelDefinition;
-import com.zb.kl.kldtcommons.metadata.EntityReferencesDefinition;
-import com.zb.kl.kldtcommons.metadata.RelationshipDefinition;
-import com.zb.kl.kldtcommons.metadata.TwinningDefinition;
-import com.zb.kl.kldtcommons.types.ModelType;
-import com.zb.kl.kldtcommons.types.RelationshipType;
+import com.zb.kl.kldtmetadata.metadata.BaseModelDefinition;
+import com.zb.kl.kldtmetadata.metadata.EntityReferencesDefinition;
+import com.zb.kl.kldtmetadata.metadata.RelationshipDefinition;
+import com.zb.kl.kldtmetadata.metadata.TwinningDefinition;
+import com.zb.kl.kldtmetadata.types.ModelType;
+import com.zb.kl.kldtmetadata.types.RelationshipType;
 import org.springframework.stereotype.Component;
 
 import javax.annotation.Resource;

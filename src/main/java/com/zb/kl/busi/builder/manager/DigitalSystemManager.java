@@ -1,8 +1,8 @@
 package com.zb.kl.busi.builder.manager;
 
-import com.zb.kl.kldtcommons.metadata.BaseModelDefinition;
-import com.zb.kl.kldtcommons.metadata.DigitalSystemDefinition;
-import com.zb.kl.kldtcommons.parser.managers.InternalDigitalSystemManager;
+import com.zb.kl.kldtmetadata.metadata.BaseModelDefinition;
+import com.zb.kl.kldtmetadata.metadata.DigitalSystemDefinition;
+import com.zb.kl.kldtskeleton.parser.managers.InternalDigitalSystemManager;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 

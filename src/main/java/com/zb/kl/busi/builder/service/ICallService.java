@@ -1,8 +1,8 @@
 package com.zb.kl.busi.builder.service;
 
 import com.zb.kl.common.APIResponse;
-import com.zb.kl.kldtcommons.metadata.AspectDefinition;
-import com.zb.kl.kldtcommons.metadata.TwinningDefinition;
+import com.zb.kl.kldtmetadata.metadata.AspectDefinition;
+import com.zb.kl.kldtmetadata.metadata.TwinningDefinition;
 
 import java.util.List;
 import java.util.Map;
