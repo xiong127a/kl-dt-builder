@@ -55,4 +55,8 @@ public class HttpClient {
     public static String put(String url, Map<String, Object> params, Map<String, Object> headers) {
         return execute(UrlBuilder.of(url), Method.PUT, params, headers, true);
     }
+
+    public static String delete(String url, Map<String, Object> headers) {
+        return execute(UrlBuilder.of(url), Method.DELETE, null, headers, true);
+    }
 }

@@ -190,8 +190,8 @@ public class ProjectServiceImpl implements IProjectService {
     public void deleteProject(String id) {
         log.info("enter ProjectServiceImpl.deleteProject() id = {}", id);
 
-
-        String result = httpclient().get(String.format(this.projectDeleteUrl, id), null);
+        String result = HttpClient.delete(String.format(projectDeleteUrl, id), getTokenHeader());
+//        String result = httpclient().get(String.format(this.projectDeleteUrl, id), null);
         if (StringUtils.isEmpty(result)) {
             throw new GlobalException("删除项目失败!");
         }
