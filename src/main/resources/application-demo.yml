@@ -13,10 +13,10 @@ spring:
           username: root
           password: Jd2019@123
   redis:
-    host: 192.168.7.68
-    port: 6379
+    cluster:
+      nodes: 192.168.7.68:6379,192.168.7.68:6380,192.168.7.68:6381
     timeout: 20000  # 连接超时时间（毫秒）
-    password: zb@123
+    password: Zb@123
     database: 0   #Redis数据库索引0-255其中一个，默认0
     jedis:
       pool:
@@ -62,8 +62,8 @@ app:
     dolphin-process-definition: ${api.dolphin-server}/projects/%s/process-definition/%s
 
 minio:
-  endpoint: http://192.168.7.78 # http://192.168.1.44
-  endpointNginx: http://192.168.7.78 # http://192.168.1.44
+  endpoint: http://192.168.7.78:9000 # http://192.168.1.44
+  endpointNginx: http://192.168.7.78:9000 # http://192.168.1.44
   accessKey: OPS
   secretKey: OPS@1234
   secure: false

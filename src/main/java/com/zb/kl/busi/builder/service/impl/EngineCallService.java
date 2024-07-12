@@ -183,7 +183,7 @@ public class EngineCallService implements ICallService {
      * @return 孪生体所在节点地址
      */
     private String addressing(TwinningDefinition definition, String flowCode) {
-        String address = String.format(UPDATE_ADDR, definition.getCentre(), flowCode, definition.getName());
+        String address = String.format(UPDATE_ADDR, definition.getCentre(), flowCode, definition.getCode());
         Map<Object, Object> hashEntries = RedisUtil.getHashEntries(address);
         if (hashEntries.size() == 0) {
             log.info("查找孪生体所在节点失败！" + address);
