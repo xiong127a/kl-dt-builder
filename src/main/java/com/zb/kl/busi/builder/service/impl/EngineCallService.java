@@ -84,7 +84,7 @@ public class EngineCallService implements ICallService {
                     return APIResponse.failure(ResponseCode.FAILED.getCode(), msg);
                 }
                 JSONObject paramObj = new JSONObject();
-                paramObj.put("abilityId", definition.getCentre());
+                paramObj.put("abilityCode", definition.getCentre());
                 paramObj.put("processCode", flowCode);
                 paramObj.put("twinId", definition.getId());
                 paramArr.add(paramObj);
@@ -127,7 +127,7 @@ public class EngineCallService implements ICallService {
                     return;
                 }
                 JSONObject paramObj = new JSONObject();
-                paramObj.put("abilityId", definition.getCentre());
+                paramObj.put("abilityCode", definition.getCentre());
                 paramObj.put("processCode", flowCode);
                 paramObj.put("twinId", definition.getId());
                 paramObj.put("twinName", definition.getName());
