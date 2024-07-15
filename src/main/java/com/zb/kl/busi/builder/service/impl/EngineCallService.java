@@ -130,7 +130,7 @@ public class EngineCallService implements ICallService {
                 paramObj.put("abilityCode", definition.getCentre());
                 paramObj.put("processCode", flowCode);
                 paramObj.put("twinId", definition.getId());
-                paramObj.put("twinName", definition.getName());
+                paramObj.put("twinCode", definition.getCode());
                 paramArr.add(paramObj);
             }
             if (StrUtil.isEmpty(activeAddress)) {
