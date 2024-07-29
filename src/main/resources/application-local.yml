@@ -1,0 +1,101 @@
+spring:
+  datasource:
+    dynamic: # 多数据源配置
+      datasource:
+        master:
+          url: jdbc:mysql://192.168.5.163:3306/kl_dt_builder?useUnicode=true&characterEncoding=UTF-8&useSSL=true&allowMultiQueries=true&&serverTimezone=GMT%2b8
+          driver-class-name: com.mysql.cj.jdbc.Driver
+          username: root
+          password: Jd2019
+        slave: # 模拟从库，可根据自己需要修改 # 模拟从库，可根据自己需要修改
+          url: jdbc:mysql://192.168.5.163:3306/kl_dt_builder?useUnicode=true&characterEncoding=UTF-8&useSSL=true&allowMultiQueries=true&&serverTimezone=GMT%2b8
+          driver-class-name: com.mysql.cj.jdbc.Driver
+          username: root
+          password: Jd2019
+        igniteBuilder:
+          url: jdbc:ignite:thin://127.0.0.1/BUILDER
+          driver-class-name: org.apache.ignite.IgniteJdbcThinDriver
+          username:
+          password:
+          #懒加载,ignite需要先启动
+          lazy: true
+  redis:
+    database: 2
+    password: 'zb@123'
+    timeout: 3000
+    cluster:
+      nodes:
+        - 192.168.5.160:6379
+        - 192.168.5.160:6380
+        - 192.168.5.161:6379
+        - 192.168.5.161:6380
+        - 192.168.5.162:6379
+        - 192.168.5.162:6380
+    jedis:
+      pool:
+        max-active: 100
+        max-wait: -1
+        max-idle: 20
+        min-idle: 8
+
+#swagger 开关（生产系统请关闭）
+swagger-show: true
+
+# app config
+api:
+  dolphin-server: http://192.168.6.104:12345/dolphinscheduler
+app:
+  dolphin:   # 登录或 token 访问都可 建议 token
+    username: admin
+    password: dolphinscheduler123
+    token: 4a707fde9865025b85022c77d594b4e1
+  http:
+    dolphin-login-url: ${api.dolphin-server}/login
+    dolphin-release-process-url: ${api.dolphin-server}/digitalThread/addDigitalThread
+    dolphin-start-process-url: ${api.dolphin-server}/digitalThread/onlineDigitalThread
+    dolphin-stop-process-url: ${api.dolphin-server}/digitalThread/offlineDigitalThread
+    dolphin-delete-process-url: ${api.dolphin-server}/digitalThread/deleteDigitalThread
+    dolphin-digital-system-check-url: ${api.dolphin-server}/digitalSystem/checkDigitalSystem
+    dolphin-digital-system-test-connect-url: ${api.dolphin-server}/digitalSystem/testConnect
+    dolphin-digital-system-list-url: ${api.dolphin-server}/digitalSystem/listDataSource
+    dolphin-ability-center-list-by-ids: ${api.dolphin-server}/twinAbilityCenter/listAbilityCenterByIds
+    dolphin-ability-center-instance-statistics: ${api.dolphin-server}/twinAbilityCenter/instanceStatistics
+    dolphin-query-project-url: ${api.dolphin-server}/twinAbilityCenter
+    dolphin-save-project-url: ${api.dolphin-server}/projects
+    dolphin-delete-project-url: ${api.dolphin-server}/projects/%s
+    dolphin-update-project-url: ${api.dolphin-server}/projects/%s
+    dolphin-datasources-get: ${api.dolphin-server}/datasources/%s
+    dolphin-process-definition: ${api.dolphin-server}/projects/%s/process-definition/%s
+
+minio:
+  endpoint: http://192.168.5.224 # http://192.168.1.44
+  endpointNginx: http://192.168.5.224 # http://192.168.1.44
+  accessKey: root
+  secretKey: 1234qwer #ENC(HygbFzaZ59NmL81vEXbceNXuU2fLGAf3)
+  secure: false
+  bucketName: digital-twin
+  bucketNameTest: digital-twin-test
+
+# ignite配置
+ignite:
+  # 持久化数据存放目录
+  workDirectory: D:\server\igniteWorkDir
+  zkDiscoverySpi:
+    # zookeeper集群地址
+    zkConnectionString: dev-zk1:2181,dev-zk2:2181,dev-zk3:2181
+    # 命名空间,本地启动时要新开一个,不要用线上的,否则可以和线上组不成集群导致启动失败
+    zkNamespace: /ignite-local
+    # session超时时间,ms
+    sessionTimeout: 30000
+    # 加入超时时间,ms
+    joinTimeout: 10000
+  # 数据区域
+  dataRegion:
+    # 数据区域名称
+    name: engine
+    # 初始内存大小,单位byte,1G
+    initialSize: 1073741824
+    # 最大内存大小,单位byte,2G=2*1024*1024*1024*1000
+    maxSize: 2147483648
+    # 设置是否持久化到磁盘
+    persistenceEnabled: true
