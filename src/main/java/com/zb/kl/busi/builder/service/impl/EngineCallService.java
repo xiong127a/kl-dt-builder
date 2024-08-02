@@ -17,8 +17,7 @@ import com.zb.kl.kldtmetadata.metadata.AspectDefinition;
 import com.zb.kl.kldtmetadata.metadata.TwinningDefinition;
 import com.zb.kl.kldtmetadata.types.ModelType;
 import com.zb.kl.kldtcommons.utils.RedisUtil;
-import com.zb.kl.kldtskeleton.utils.ThreadLocalUtil;
-import com.zb.kl.util.DigitalTwinJsonUtil;
+import com.zb.kl.kldtskeleton.utils.IgniteCacheUtil;
 import com.zb.util.http.Httpclient;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
@@ -48,8 +47,6 @@ public class EngineCallService implements ICallService {
     private IBuilderRelationService builderRelationService;
     @Resource
     private IExecutorService executorService;
-    @Resource
-    private DigitalTwinJsonUtil digitalTwinJsonUtil;
 
     private static final String MSG_FAILURE = "获取预更新地址失败！";
 
@@ -79,7 +76,7 @@ public class EngineCallService implements ICallService {
                 // 此处发送给MinIO的数据需要使用当前传递的，而不是使用缓存中的上一版本的数据
                 boolean isSuccess = executorService.collectSend(definition, objectName, aspectDefinition);
                 if (!isSuccess) {
-                    String msg = "整合数据且上传MinIO失败！";
+                    String msg = "整合数据且传输失败！";
                     log.info(msg + objectName);
                     return APIResponse.failure(ResponseCode.FAILED.getCode(), msg);
                 }
@@ -123,7 +120,7 @@ public class EngineCallService implements ICallService {
                 // 整合数据且上传MinIO
                 boolean isSuccess = executorService.collectSend(definition.getId(), definition.getId(), aspectDefinition);
                 if (!isSuccess) {
-                    log.info("整合数据且上传MinIO失败！" + definition.getId());
+                    log.info("整合数据且传输失败！" + definition.getId());
                     return;
                 }
                 JSONObject paramObj = new JSONObject();
@@ -147,9 +144,9 @@ public class EngineCallService implements ICallService {
         for (String flowCode : upgradeMap.keySet()) {
             List<TwinningDefinition> upgradeList = upgradeMap.get(flowCode);
             for (TwinningDefinition definition : upgradeList) {
-                // MinIO上删除文件
+                // Ignite Cache 上删除文件
                 String fileName = "update_" + definition.getId();
-                digitalTwinJsonUtil.removeObject(fileName);
+                IgniteCacheUtil.delKey(fileName);
             }
         }
     }
