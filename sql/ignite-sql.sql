@@ -6,7 +6,7 @@ CREATE TABLE builder_aspect (
     create_time TIMESTAMP,
     update_time TIMESTAMP,
     owner VARCHAR(50),
-    data VARCHAR(5000),
+    data VARCHAR(50000),
     ability VARCHAR(50)
 ) WITH "template=replicated, backups=2, DATA_REGION=engine, affinity_key=id, cache_name=builder_aspect";
 
@@ -14,15 +14,13 @@ CREATE TABLE builder_aspect (
 CREATE TABLE builder_relation (
         id VARCHAR(50) PRIMARY KEY,
         main_id VARCHAR(50),
-        main_name VARCHAR(50),
         main_code VARCHAR(50),
         main_type VARCHAR(50),
         refer_id VARCHAR(50),
         refer_code VARCHAR(50),
-        refer_name VARCHAR(50),
         refer_type VARCHAR(50),
         relation_type VARCHAR(50),
-        msg VARCHAR(100),
+        msg VARCHAR(200),
         create_time TIMESTAMP,
         update_time TIMESTAMP
 ) WITH "template=replicated, backups=2, DATA_REGION=engine, affinity_key=id, cache_name=builder_relation";
@@ -33,12 +31,11 @@ CREATE TABLE builder_twinning (
     code VARCHAR(50),
     parent_id VARCHAR(50),
     center VARCHAR(50),
-    owner VARCHAR(10),
+    owner VARCHAR(20),
     version_id VARCHAR(50),
     create_time TIMESTAMP,
     update_time TIMESTAMP,
-    name VARCHAR(255),
-    data VARCHAR(5000),
+    data VARCHAR(50000),
 ) WITH "template=replicated, backups=2, DATA_REGION=engine, affinity_key=id, cache_name=builder_twinning";
 
 
@@ -47,7 +44,7 @@ CREATE TABLE builder_twinning_version (
     tid VARCHAR(50),
     version VARCHAR(10),
     enabled TINYINT(1),
-    data VARCHAR(5000),
+    data VARCHAR(50000),
     create_time TIMESTAMP,
     update_time TIMESTAMP
 ) WITH "template=replicated, backups=2, DATA_REGION=engine, affinity_key=id, cache_name=builder_twinning_version";
