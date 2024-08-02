@@ -19,6 +19,7 @@ spring:
           password:
           #懒加载,ignite需要先启动
           lazy: true
+      primary: igniteBuilder
   redis:
     database: 2
     password: 'zb@123'
@@ -66,6 +67,8 @@ app:
     dolphin-update-project-url: ${api.dolphin-server}/projects/%s
     dolphin-datasources-get: ${api.dolphin-server}/datasources/%s
     dolphin-process-definition: ${api.dolphin-server}/projects/%s/process-definition/%s
+  engine:
+    twin-full-definition:
 
 minio:
   endpoint: http://192.168.5.224 # http://192.168.1.44

@@ -2,6 +2,7 @@ package com.zb.kl.busi.builder.service.impl;
 
 import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
+import com.baomidou.dynamic.datasource.annotation.DS;
 import com.zb.kl.busi.builder.entity.BuilderAspect;
 import com.zb.kl.busi.builder.manager.AspectManager;
 import com.zb.kl.busi.builder.manager.RelationManager;
@@ -37,6 +38,7 @@ import java.util.*;
 @Slf4j
 @Service
 @Transactional
+//@DS("igniteBuilder")
 public class BuilderAspectServiceImpl extends ModelServiceImpl<BuilderAspectMapper, BuilderAspect> implements IBuilderAspectService {
 
     @Resource

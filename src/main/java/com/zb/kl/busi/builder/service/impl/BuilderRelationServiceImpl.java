@@ -1,5 +1,6 @@
 package com.zb.kl.busi.builder.service.impl;
 
+import com.baomidou.dynamic.datasource.annotation.DS;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.zb.kl.busi.builder.entity.BuilderRelation;
@@ -25,6 +26,7 @@ import java.util.List;
  */
 @Slf4j
 @Service
+//@DS("igniteBuilder")
 public class BuilderRelationServiceImpl extends ServiceImpl<BuilderRelationMapper, BuilderRelation> implements IBuilderRelationService {
 
     @Resource

@@ -19,6 +19,7 @@ spring:
           password:
           #懒加载,ignite需要先启动
           lazy: true
+      primary: igniteBuilder
   redis:
     database: 2
     password: 'zb@123'
@@ -79,7 +80,7 @@ minio:
 # ignite配置
 ignite:
   # 持久化数据存放目录
-  workDirectory: /opt/apps/ignite
+  workDirectory: /opt/apps/igniteClient
   zkDiscoverySpi:
     # zookeeper集群地址
     zkConnectionString: dev-zk1:2181,dev-zk2:2181,dev-zk3:2181

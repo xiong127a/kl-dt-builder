@@ -1,5 +1,6 @@
 package com.zb.kl.config;
 
+import com.baomidou.mybatisplus.annotation.DbType;
 import com.baomidou.mybatisplus.core.config.GlobalConfig;
 import com.baomidou.mybatisplus.extension.plugins.MybatisPlusInterceptor;
 import com.baomidou.mybatisplus.extension.plugins.inner.PaginationInnerInterceptor;
@@ -17,7 +18,7 @@ public class MybatisPlusConfig {
     @Bean
     public MybatisPlusInterceptor mybatisPlusInterceptor() {
         MybatisPlusInterceptor mybatisPlusInterceptor = new MybatisPlusInterceptor();
-        PaginationInnerInterceptor innerInterceptor = new PaginationInnerInterceptor();
+        PaginationInnerInterceptor innerInterceptor = new PaginationInnerInterceptor(DbType.H2);
         innerInterceptor.setOverflow(true);
         mybatisPlusInterceptor.addInnerInterceptor(innerInterceptor);
         return mybatisPlusInterceptor;

@@ -6,6 +6,8 @@ import com.baomidou.mybatisplus.annotation.TableName;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
+import org.apache.ibatis.type.MyLocalDateTimeTypeHandler;
+
 import java.io.Serializable;
 import java.time.LocalDateTime;
 
@@ -18,7 +20,7 @@ import java.time.LocalDateTime;
  * @since 2024-04-01 17:49:36
  */
 @Data
-@TableName("builder_relation")
+@TableName(value = "builder_relation", autoResultMap = true)
 @ApiModel(value = "构建关系管理表对象", description = "构建关系管理表对象")
 public class BuilderRelation implements Serializable {
 
@@ -101,7 +103,7 @@ public class BuilderRelation implements Serializable {
      */
 
     @ApiModelProperty("创建时间")
-    @TableField("create_time")
+    @TableField(value = "create_time", typeHandler = MyLocalDateTimeTypeHandler.class)
     private LocalDateTime createTime;
 
     /**
@@ -109,7 +111,7 @@ public class BuilderRelation implements Serializable {
      */
 
     @ApiModelProperty("更新时间")
-    @TableField("update_time")
+    @TableField(value = "update_time", typeHandler = MyLocalDateTimeTypeHandler.class)
     private LocalDateTime updateTime;
 
 

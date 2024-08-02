@@ -22,12 +22,10 @@ import com.zb.kl.busi.builder.service.IExecutorService;
 import com.zb.kl.common.ResponseCode;
 import com.zb.kl.kldtmetadata.metadata.AspectDefinition;
 import com.zb.kl.kldtmetadata.metadata.PropertyBindingDefinition;
-import com.zb.kl.kldtmetadata.metadata.SubscriptionDefinition;
 import com.zb.kl.kldtmetadata.metadata.TwinningDefinition;
 import com.zb.kl.kldtmetadata.types.ModelType;
-import com.zb.kl.kldtmetadata.types.ProcessType;
 import com.zb.kl.kldtmetadata.types.RelationshipType;
-import com.zb.kl.util.DigitalTwinJsonUtil;
+import com.zb.kl.kldtskeleton.utils.IgniteCacheUtil;
 import com.zb.util.http.Httpclient;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -65,8 +63,6 @@ public class ExecutorServiceImpl implements IExecutorService {
     private AspectManager aspectManager;
     @Resource
     private RelationManager relationManager;
-    @Resource
-    private DigitalTwinJsonUtil digitalTwinJsonUtil;
     @Resource
     private IBuilderRelationService builderRelationService;
 
@@ -264,8 +260,8 @@ public class ExecutorServiceImpl implements IExecutorService {
         dtDefineObj.put("aspect", aspectArr);
         dtDefineObj.put("twin", twinningDefinition);
         dtDefineObj.put("system", digitalSystemArr);
-        // MinIO传递
-        return digitalTwinJsonUtil.uploadDigitalTwinDefine(objectName == null ? twinningDefinition.getId() : objectName, dtDefineObj.toJSONString());
+        IgniteCacheUtil.addValue(objectName == null ? twinningDefinition.getId() : objectName, dtDefineObj.toJSONString());
+        return true;
     }
 
     /**

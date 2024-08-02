@@ -9,6 +9,8 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
+import org.apache.ibatis.type.MyLocalDateTimeTypeHandler;
+
 import java.util.*;
 import java.io.Serializable;
 import java.time.LocalDateTime;
@@ -22,7 +24,7 @@ import java.time.LocalDateTime;
  * @since 2024-01-26 16:57:49
  */
 @Data
-@TableName("builder_aspect")
+@TableName(value = "builder_aspect", autoResultMap = true)
 @ApiModel(value = "构建-数字模型对象", description = "构建-数字模型对象")
 public class BuilderAspect implements Serializable {
 
@@ -48,7 +50,7 @@ public class BuilderAspect implements Serializable {
     */
     
     @ApiModelProperty("创建时间")
-    @TableField("create_time")
+    @TableField(value = "create_time", typeHandler = MyLocalDateTimeTypeHandler.class)
     private LocalDateTime createTime;
 
     /**
@@ -56,7 +58,7 @@ public class BuilderAspect implements Serializable {
     */
     
     @ApiModelProperty("更新时间")
-    @TableField("update_time")
+    @TableField(value = "update_time", typeHandler = MyLocalDateTimeTypeHandler.class)
     private LocalDateTime updateTime;
 
     /**

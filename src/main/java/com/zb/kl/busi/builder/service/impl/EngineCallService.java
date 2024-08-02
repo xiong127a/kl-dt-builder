@@ -12,11 +12,9 @@ import com.zb.kl.busi.builder.service.ICallService;
 import com.zb.kl.busi.builder.service.IExecutorService;
 import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.ResponseCode;
-import com.zb.kl.kldtcommons.utils.RedisUtil;
 import com.zb.kl.kldtmetadata.metadata.AspectDefinition;
 import com.zb.kl.kldtmetadata.metadata.TwinningDefinition;
 import com.zb.kl.kldtmetadata.types.ModelType;
-import com.zb.kl.kldtcommons.utils.RedisUtil;
 import com.zb.kl.kldtskeleton.utils.IgniteCacheUtil;
 import com.zb.util.http.Httpclient;
 import lombok.extern.slf4j.Slf4j;
@@ -54,7 +52,7 @@ public class EngineCallService implements ICallService {
     private static final String UPDATE_ADDR = "%s#%s#%s";
 
     /**
-     * 已上线分组的孪生体模型进行数据组装并上传MinIO
+     * 已上线分组的孪生体模型进行数据组装并上传至IgniteCache
      * 寻址、上传数据、发送预更新指令
      * @return 是否成功
      */
@@ -71,9 +69,9 @@ public class EngineCallService implements ICallService {
                     log.info(MSG_FAILURE + String.format(UPDATE_ADDR, definition.getCentre(), definition.getCode(), flowCode));
                     return APIResponse.failure(ResponseCode.FAILED.getCode(), MSG_FAILURE);
                 }
-                // 整合数据且上传MinIO
+                // 整合数据且上传至IgniteCache
                 String objectName = "update_" + definition.getId();
-                // 此处发送给MinIO的数据需要使用当前传递的，而不是使用缓存中的上一版本的数据
+                // 此处发送给IgniteCache的数据需要使用当前传递的，而不是使用缓存中的上一版本的数据
                 boolean isSuccess = executorService.collectSend(definition, objectName, aspectDefinition);
                 if (!isSuccess) {
                     String msg = "整合数据且传输失败！";
@@ -117,7 +115,7 @@ public class EngineCallService implements ICallService {
                     log.info(MSG_FAILURE + String.format(UPDATE_ADDR, definition.getCentre(), definition.getCode(), flowCode));
                     return;
                 }
-                // 整合数据且上传MinIO
+                // 整合数据且传输至IgniteCache
                 boolean isSuccess = executorService.collectSend(definition.getId(), definition.getId(), aspectDefinition);
                 if (!isSuccess) {
                     log.info("整合数据且传输失败！" + definition.getId());
@@ -181,8 +179,8 @@ public class EngineCallService implements ICallService {
      */
     private String addressing(TwinningDefinition definition, String flowCode) {
         String address = String.format(UPDATE_ADDR, definition.getCentre(), definition.getCode(), flowCode);
-        Map<Object, Object> hashEntries = RedisUtil.getHashEntries(address);
-        if (hashEntries.size() == 0) {
+        Map<Object, Object> hashEntries = IgniteCacheUtil.getHashEntries(address);
+        if (hashEntries.isEmpty()) {
             log.info("查找孪生体所在节点失败！" + address);
             // 失败更新操作就中断，后续并回滚
             return null;

@@ -5,6 +5,8 @@ import com.baomidou.mybatisplus.annotation.TableName;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
+import org.apache.ibatis.type.MyLocalDateTimeTypeHandler;
+
 import java.io.Serializable;
 import java.time.LocalDateTime;
 
@@ -17,7 +19,7 @@ import java.time.LocalDateTime;
  * @since 2024-01-24 11:20:36
  */
 @Data
-@TableName("builder_twinning")
+@TableName(value = "builder_twinning", autoResultMap = true)
 @ApiModel(value = "构建-孪生体对象", description = "构建-孪生体对象")
 public class BuilderTwinning implements Serializable {
 
@@ -69,14 +71,14 @@ public class BuilderTwinning implements Serializable {
      * 创建时间
      */
     @ApiModelProperty("创建时间")
-    @TableField("create_time")
+    @TableField(value = "create_time", typeHandler = MyLocalDateTimeTypeHandler.class)
     private LocalDateTime createTime;
 
     /**
      * 更新时间
      */
     @ApiModelProperty("更新时间")
-    @TableField("update_time")
+    @TableField(value = "update_time", typeHandler = MyLocalDateTimeTypeHandler.class)
     private LocalDateTime updateTime;
 
     /**

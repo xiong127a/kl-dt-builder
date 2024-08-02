@@ -1,7 +1,8 @@
 package com.zb.kl.busi.builder.controller;
 
-import com.zb.kl.busi.builder.service.IgniteCacheService;
+//import com.zb.kl.busi.builder.service.IgniteCacheService;
 import com.zb.kl.kldtcommons.utils.response.Response;
+import com.zb.kl.kldtskeleton.utils.IgniteCacheService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
