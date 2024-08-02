@@ -49,7 +49,7 @@ public class EngineCallService implements ICallService {
     private static final String MSG_FAILURE = "获取预更新地址失败！";
 
     // 寻址    Redis key 格式：update_[能力中心]_[数字线程code]_[孪生体模型id]
-    private static final String UPDATE_ADDR = "%s#%s#%s";
+    private static final String UPDATE_ADDR = "%s:%s:%s";
 
     /**
      * 已上线分组的孪生体模型进行数据组装并上传至IgniteCache
