@@ -8,7 +8,7 @@ CREATE TABLE builder_aspect (
     owner VARCHAR(50),
     data VARCHAR(5000),
     ability VARCHAR(50)
-) WITH "template=partitioned, backups=1, DATA_REGION=engine, affinity_key=id, cache_name=builder_aspect";
+) WITH "template=replicated, backups=1, DATA_REGION=engine, affinity_key=id, cache_name=builder_aspect";
 
 
 CREATE TABLE builder_relation (
@@ -25,7 +25,7 @@ CREATE TABLE builder_relation (
         msg VARCHAR(100),
         create_time TIMESTAMP,
         update_time TIMESTAMP
-) WITH "template=partitioned, backups=1, DATA_REGION=engine, affinity_key=id, cache_name=builder_relation";
+) WITH "template=replicated, backups=1, DATA_REGION=engine, affinity_key=id, cache_name=builder_relation";
 
 
 CREATE TABLE builder_twinning (
@@ -39,7 +39,7 @@ CREATE TABLE builder_twinning (
     update_time TIMESTAMP,
     name VARCHAR(255),
     data VARCHAR(5000),
-) WITH "template=partitioned, backups=1, DATA_REGION=engine, affinity_key=id, cache_name=builder_twinning";
+) WITH "template=replicated, backups=1, DATA_REGION=engine, affinity_key=id, cache_name=builder_twinning";
 
 
 CREATE TABLE builder_twinning_version (
@@ -50,7 +50,7 @@ CREATE TABLE builder_twinning_version (
     data VARCHAR(5000),
     create_time TIMESTAMP,
     update_time TIMESTAMP
-) WITH "template=partitioned, backups=1, DATA_REGION=engine, affinity_key=id, cache_name=builder_twinning_version";
+) WITH "template=replicated, backups=1, DATA_REGION=engine, affinity_key=id, cache_name=builder_twinning_version";
 
 
 CREATE TABLE digital_system_path (
@@ -61,7 +61,7 @@ CREATE TABLE digital_system_path (
     delete_flag TINYINT(1) NOT NULL DEFAULT 0,
     create_time DATETIME NOT NULL,
     update_time DATETIME NOT NULL
-) WITH "template=partitioned, backups=1, DATA_REGION=engine, affinity_key=id, cache_name=digital_system_path";
+) WITH "template=replicated, backups=1, DATA_REGION=engine, affinity_key=id, cache_name=digital_system_path";
 
 
 CREATE TABLE instance_twin (
@@ -73,5 +73,5 @@ CREATE TABLE instance_twin (
     create_time DATETIME,
     update_time DATETIME,
     delete_flag VARCHAR(1) DEFAULT '1'
-) WITH "template=partitioned, backups=1, DATA_REGION=engine, affinity_key=id, cache_name=instance_twin";
+) WITH "template=replicated, backups=1, DATA_REGION=engine, affinity_key=id, cache_name=instance_twin";
 
