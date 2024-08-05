@@ -82,7 +82,7 @@ minio:
 # ignite配置
 ignite:
   # 持久化数据存放目录
-  workDirectory: D:\server\igniteWorkDir
+  workDirectory: D:\server\ignite-builder
   zkDiscoverySpi:
     # zookeeper集群地址
     zkConnectionString: dev-zk1:2181,dev-zk2:2181,dev-zk3:2181
