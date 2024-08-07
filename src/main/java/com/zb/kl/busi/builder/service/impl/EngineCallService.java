@@ -15,7 +15,7 @@ import com.zb.kl.common.ResponseCode;
 import com.zb.kl.kldtmetadata.metadata.AspectDefinition;
 import com.zb.kl.kldtmetadata.metadata.TwinningDefinition;
 import com.zb.kl.kldtmetadata.types.ModelType;
-import com.zb.kl.kldtskeleton.utils.IgniteCacheUtil;
+import com.zb.kl.util.IgniteCacheUtil;
 import com.zb.util.http.Httpclient;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;

@@ -1,8 +1,7 @@
 package com.zb.kl.busi.builder.controller;
 
-//import com.zb.kl.busi.builder.service.IgniteCacheService;
 import com.zb.kl.kldtcommons.utils.response.Response;
-import com.zb.kl.kldtskeleton.utils.IgniteCacheService;
+import com.zb.kl.util.IgniteCacheUtil;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
@@ -19,20 +18,17 @@ import javax.annotation.Resource;
 @RequestMapping("/igniteTest")
 public class IgniteTestController {
 
-    @Resource
-    private IgniteCacheService igniteCacheService;
-
     @ApiOperation(value = "setCache",notes = "setCache")
     @GetMapping(value = "/setCache/{key}/{value}")
     public Response setCache(@PathVariable("key") String key, @PathVariable("value") String value) {
-        igniteCacheService.put(key, value);
+        IgniteCacheUtil.addValue(key, value);
         return null;
     }
 
     @ApiOperation(value = "getCache",notes = "getCache")
     @GetMapping(value = "/getCache/{key}")
     public Response getCache(@PathVariable("key") String key) {
-        Object value = igniteCacheService.get(key);
+        Object value = IgniteCacheUtil.getObjValue(key);
         return Response.success(value);
     }
 

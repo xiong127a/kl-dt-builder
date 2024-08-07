@@ -25,7 +25,7 @@ import com.zb.kl.kldtmetadata.metadata.PropertyBindingDefinition;
 import com.zb.kl.kldtmetadata.metadata.TwinningDefinition;
 import com.zb.kl.kldtmetadata.types.ModelType;
 import com.zb.kl.kldtmetadata.types.RelationshipType;
-import com.zb.kl.kldtskeleton.utils.IgniteCacheUtil;
+import com.zb.kl.util.IgniteCacheUtil;
 import com.zb.util.http.Httpclient;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
