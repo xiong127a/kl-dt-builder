@@ -1,6 +1,6 @@
 -- 下面是ignite创建表的sql
 
-CREATE TABLE builder_aspect (
+CREATE TABLE BUILDER.builder_aspect (
     id VARCHAR(50) PRIMARY KEY,
     code VARCHAR(50),
     create_time TIMESTAMP,
@@ -11,7 +11,7 @@ CREATE TABLE builder_aspect (
 ) WITH "template=replicated, backups=2, DATA_REGION=engine, affinity_key=id, cache_name=builder_aspect";
 
 
-CREATE TABLE builder_relation (
+CREATE TABLE BUILDER.builder_relation (
         id VARCHAR(50) PRIMARY KEY,
         main_id VARCHAR(50),
         main_code VARCHAR(50),
@@ -26,7 +26,7 @@ CREATE TABLE builder_relation (
 ) WITH "template=replicated, backups=2, DATA_REGION=engine, affinity_key=id, cache_name=builder_relation";
 
 
-CREATE TABLE builder_twinning (
+CREATE TABLE BUILDER.builder_twinning (
     id VARCHAR(50) PRIMARY KEY,
     code VARCHAR(50),
     parent_id VARCHAR(50),
@@ -39,7 +39,7 @@ CREATE TABLE builder_twinning (
 ) WITH "template=replicated, backups=2, DATA_REGION=engine, affinity_key=id, cache_name=builder_twinning";
 
 
-CREATE TABLE builder_twinning_version (
+CREATE TABLE BUILDER.builder_twinning_version (
     id VARCHAR(50) PRIMARY KEY,
     tid VARCHAR(50),
     version VARCHAR(10),
@@ -50,7 +50,7 @@ CREATE TABLE builder_twinning_version (
 ) WITH "template=replicated, backups=2, DATA_REGION=engine, affinity_key=id, cache_name=builder_twinning_version";
 
 
-CREATE TABLE digital_system_path (
+CREATE TABLE BUILDER.digital_system_path (
     id BIGINT PRIMARY KEY,
     digital_system_code VARCHAR(255) NOT NULL,
     digital_system_path VARCHAR(255) NOT NULL,
@@ -61,7 +61,7 @@ CREATE TABLE digital_system_path (
 ) WITH "template=replicated, backups=2, DATA_REGION=engine, affinity_key=id, cache_name=digital_system_path";
 
 
-CREATE TABLE instance_twin (
+CREATE TABLE BUILDER.instance_twin (
     id VARCHAR(64) PRIMARY KEY,
     name VARCHAR(64) NOT NULL,
     arrange_twin_id VARCHAR(64),
