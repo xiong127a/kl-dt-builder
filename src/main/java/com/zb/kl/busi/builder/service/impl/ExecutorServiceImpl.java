@@ -264,6 +264,7 @@ public class ExecutorServiceImpl implements IExecutorService {
         dtDefineObj.put("aspect", aspectArr);
         dtDefineObj.put("twin", twinningDefinition);
         dtDefineObj.put("system", digitalSystemArr);
+        log.info("发送给引擎的完整dtDefineObj -> " + dtDefineObj.toJSONString());
         // MinIO传递
         return digitalTwinJsonUtil.uploadDigitalTwinDefine(objectName == null ? twinningDefinition.getId() : objectName, dtDefineObj.toJSONString());
     }
@@ -310,21 +311,23 @@ public class ExecutorServiceImpl implements IExecutorService {
                 String host = dataObj.getString("host");
                 String port = dataObj.getString("port");
                 String type = dataObj.getString("type");
-                String url = dataObj.getString("url");
-                String topicName = dataObj.getString("topicName");
-                String systemKey = dataObj.getString("systemKey");
-                String kafkaUrl = dataObj.getString("kafkaUrl");
+//                String url = dataObj.getString("url");
+//                String topicName = dataObj.getString("topicName");
+//                String systemKey = dataObj.getString("systemKey");
+//                String kafkaUrl = dataObj.getString("kafkaUrl");
+                String connectionParams = dataObj.getString("connectionParams");
 
                 JSONObject digitalSystemConnParamObj = new JSONObject();
                 digitalSystemConnParamObj.put("host", host);
                 digitalSystemConnParamObj.put("port", port);
                 digitalSystemConnParamObj.put("dbType", type);
 
-                JSONObject connectionParamsObj = new JSONObject();
-                connectionParamsObj.put("url", url);
-                connectionParamsObj.put("systemKey", systemKey);
-                connectionParamsObj.put("kafkaUrl", kafkaUrl);
-                connectionParamsObj.put("topicName", topicName);
+//                JSONObject connectionParamsObj = new JSONObject();
+//                connectionParamsObj.put("url", url);
+//                connectionParamsObj.put("systemKey", systemKey);
+//                connectionParamsObj.put("kafkaUrl", kafkaUrl);
+//                connectionParamsObj.put("topicName", topicName);
+                JSONObject connectionParamsObj = JSON.parseObject(connectionParams);
                 if (dataObj.containsKey("isSendEvent")) {
                     connectionParamsObj.put("isSendEvent", dataObj.get("isSendEvent"));
                 }
