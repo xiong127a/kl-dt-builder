@@ -22,12 +22,10 @@ import com.zb.kl.busi.builder.service.IExecutorService;
 import com.zb.kl.common.ResponseCode;
 import com.zb.kl.kldtmetadata.metadata.AspectDefinition;
 import com.zb.kl.kldtmetadata.metadata.PropertyBindingDefinition;
-import com.zb.kl.kldtmetadata.metadata.SubscriptionDefinition;
 import com.zb.kl.kldtmetadata.metadata.TwinningDefinition;
 import com.zb.kl.kldtmetadata.types.ModelType;
-import com.zb.kl.kldtmetadata.types.ProcessType;
 import com.zb.kl.kldtmetadata.types.RelationshipType;
-import com.zb.kl.util.DigitalTwinJsonUtil;
+import com.zb.kl.util.IgniteCacheUtil;
 import com.zb.util.http.Httpclient;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -65,8 +63,6 @@ public class ExecutorServiceImpl implements IExecutorService {
     private AspectManager aspectManager;
     @Resource
     private RelationManager relationManager;
-    @Resource
-    private DigitalTwinJsonUtil digitalTwinJsonUtil;
     @Resource
     private IBuilderRelationService builderRelationService;
 
@@ -264,9 +260,8 @@ public class ExecutorServiceImpl implements IExecutorService {
         dtDefineObj.put("aspect", aspectArr);
         dtDefineObj.put("twin", twinningDefinition);
         dtDefineObj.put("system", digitalSystemArr);
-        log.info("发送给引擎的完整dtDefineObj -> " + dtDefineObj.toJSONString());
-        // MinIO传递
-        return digitalTwinJsonUtil.uploadDigitalTwinDefine(objectName == null ? twinningDefinition.getId() : objectName, dtDefineObj.toJSONString());
+        IgniteCacheUtil.addValue(objectName == null ? twinningDefinition.getId() : objectName, dtDefineObj.toJSONString());
+        return true;
     }
 
     /**
@@ -311,23 +306,21 @@ public class ExecutorServiceImpl implements IExecutorService {
                 String host = dataObj.getString("host");
                 String port = dataObj.getString("port");
                 String type = dataObj.getString("type");
-//                String url = dataObj.getString("url");
-//                String topicName = dataObj.getString("topicName");
-//                String systemKey = dataObj.getString("systemKey");
-//                String kafkaUrl = dataObj.getString("kafkaUrl");
-                String connectionParams = dataObj.getString("connectionParams");
+                String url = dataObj.getString("url");
+                String topicName = dataObj.getString("topicName");
+                String systemKey = dataObj.getString("systemKey");
+                String kafkaUrl = dataObj.getString("kafkaUrl");
 
                 JSONObject digitalSystemConnParamObj = new JSONObject();
                 digitalSystemConnParamObj.put("host", host);
                 digitalSystemConnParamObj.put("port", port);
                 digitalSystemConnParamObj.put("dbType", type);
 
-//                JSONObject connectionParamsObj = new JSONObject();
-//                connectionParamsObj.put("url", url);
-//                connectionParamsObj.put("systemKey", systemKey);
-//                connectionParamsObj.put("kafkaUrl", kafkaUrl);
-//                connectionParamsObj.put("topicName", topicName);
-                JSONObject connectionParamsObj = JSON.parseObject(connectionParams);
+                JSONObject connectionParamsObj = new JSONObject();
+                connectionParamsObj.put("url", url);
+                connectionParamsObj.put("systemKey", systemKey);
+                connectionParamsObj.put("kafkaUrl", kafkaUrl);
+                connectionParamsObj.put("topicName", topicName);
                 if (dataObj.containsKey("isSendEvent")) {
                     connectionParamsObj.put("isSendEvent", dataObj.get("isSendEvent"));
                 }

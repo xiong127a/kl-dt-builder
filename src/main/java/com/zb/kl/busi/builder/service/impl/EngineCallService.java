@@ -7,7 +7,6 @@ import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.zb.kl.busi.builder.entity.BuilderRelation;
-import com.zb.kl.busi.builder.manager.RelationManager;
 import com.zb.kl.busi.builder.service.IBuilderRelationService;
 import com.zb.kl.busi.builder.service.ICallService;
 import com.zb.kl.busi.builder.service.IExecutorService;
@@ -16,9 +15,7 @@ import com.zb.kl.common.ResponseCode;
 import com.zb.kl.kldtmetadata.metadata.AspectDefinition;
 import com.zb.kl.kldtmetadata.metadata.TwinningDefinition;
 import com.zb.kl.kldtmetadata.types.ModelType;
-import com.zb.kl.kldtcommons.utils.RedisUtil;
-import com.zb.kl.kldtskeleton.utils.ThreadLocalUtil;
-import com.zb.kl.util.DigitalTwinJsonUtil;
+import com.zb.kl.util.IgniteCacheUtil;
 import com.zb.util.http.Httpclient;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
@@ -48,16 +45,14 @@ public class EngineCallService implements ICallService {
     private IBuilderRelationService builderRelationService;
     @Resource
     private IExecutorService executorService;
-    @Resource
-    private DigitalTwinJsonUtil digitalTwinJsonUtil;
 
     private static final String MSG_FAILURE = "获取预更新地址失败！";
 
     // 寻址    Redis key 格式：update_[能力中心]_[数字线程code]_[孪生体模型id]
-    private static final String UPDATE_ADDR = "update_%s_%s_%s";
+    private static final String UPDATE_ADDR = "%s:%s:%s";
 
     /**
-     * 已上线分组的孪生体模型进行数据组装并上传MinIO
+     * 已上线分组的孪生体模型进行数据组装并上传至IgniteCache
      * 寻址、上传数据、发送预更新指令
      * @return 是否成功
      */
@@ -68,18 +63,18 @@ public class EngineCallService implements ICallService {
             List<TwinningDefinition> upgradeList = upgradeMap.get(flowCode);
             String preUpgradeAddress = null;
             for (TwinningDefinition definition : upgradeList) {
-                // 寻址    Redis key 格式：update_[能力中心]_[数字线程code]_[孪生体模型id]
+                // 寻址    Redis key 格式：[能力中心]#[孪生体模型id]#[数字线程code]
                 preUpgradeAddress = addressingPreUpgrade(definition, flowCode);
                 if (StrUtil.isEmpty(preUpgradeAddress)) {
-                    log.info(MSG_FAILURE + String.format(UPDATE_ADDR, definition.getCentre(), flowCode, definition.getId()));
+                    log.info(MSG_FAILURE + String.format(UPDATE_ADDR, definition.getCentre(), definition.getCode(), flowCode));
                     return APIResponse.failure(ResponseCode.FAILED.getCode(), MSG_FAILURE);
                 }
-                // 整合数据且上传MinIO
+                // 整合数据且上传至IgniteCache
                 String objectName = "update_" + definition.getId();
-                // 此处发送给MinIO的数据需要使用当前传递的，而不是使用缓存中的上一版本的数据
+                // 此处发送给IgniteCache的数据需要使用当前传递的，而不是使用缓存中的上一版本的数据
                 boolean isSuccess = executorService.collectSend(definition, objectName, aspectDefinition);
                 if (!isSuccess) {
-                    String msg = "整合数据且上传MinIO失败！";
+                    String msg = "整合数据且传输失败！";
                     log.info(msg + objectName);
                     return APIResponse.failure(ResponseCode.FAILED.getCode(), msg);
                 }
@@ -117,13 +112,13 @@ public class EngineCallService implements ICallService {
                 // 寻址    Redis key 格式：update_[能力中心]_[数字线程code]_[孪生体模型id]
                 activeAddress = addressingActive(definition, flowCode);
                 if (StrUtil.isEmpty(activeAddress)) {
-                    log.info(MSG_FAILURE + String.format(UPDATE_ADDR, definition.getCentre(), flowCode, definition.getId()));
+                    log.info(MSG_FAILURE + String.format(UPDATE_ADDR, definition.getCentre(), definition.getCode(), flowCode));
                     return;
                 }
-                // 整合数据且上传MinIO
+                // 整合数据且传输至IgniteCache
                 boolean isSuccess = executorService.collectSend(definition.getId(), definition.getId(), aspectDefinition);
                 if (!isSuccess) {
-                    log.info("整合数据且上传MinIO失败！" + definition.getId());
+                    log.info("整合数据且传输失败！" + definition.getId());
                     return;
                 }
                 JSONObject paramObj = new JSONObject();
@@ -147,9 +142,9 @@ public class EngineCallService implements ICallService {
         for (String flowCode : upgradeMap.keySet()) {
             List<TwinningDefinition> upgradeList = upgradeMap.get(flowCode);
             for (TwinningDefinition definition : upgradeList) {
-                // MinIO上删除文件
+                // Ignite Cache 上删除文件
                 String fileName = "update_" + definition.getId();
-                digitalTwinJsonUtil.removeObject(fileName);
+                IgniteCacheUtil.delKey(fileName);
             }
         }
     }
@@ -183,9 +178,9 @@ public class EngineCallService implements ICallService {
      * @return 孪生体所在节点地址
      */
     private String addressing(TwinningDefinition definition, String flowCode) {
-        String address = String.format(UPDATE_ADDR, definition.getCentre(), flowCode, definition.getCode());
-        Map<Object, Object> hashEntries = RedisUtil.getHashEntries(address);
-        if (hashEntries.size() == 0) {
+        String address = String.format(UPDATE_ADDR, definition.getCentre(), definition.getCode(), flowCode);
+        Map<Object, Object> hashEntries = IgniteCacheUtil.getHashEntries(address);
+        if (hashEntries.isEmpty()) {
             log.info("查找孪生体所在节点失败！" + address);
             // 失败更新操作就中断，后续并回滚
             return null;

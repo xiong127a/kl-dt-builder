@@ -18,7 +18,7 @@ import java.time.LocalDateTime;
  * @since 2024-02-22 14:51:34
  */
 @Data
-@TableName("builder_twinning_version")
+@TableName(value = "builder_twinning_version", autoResultMap = true)
 @ApiModel(value = "builder_twinning_version对象", description = "builder_twinning_version对象")
 public class BuilderTwinningVersion implements Serializable {
 
