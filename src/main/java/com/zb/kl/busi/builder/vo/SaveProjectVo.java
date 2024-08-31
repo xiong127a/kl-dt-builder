@@ -3,6 +3,7 @@ package com.zb.kl.busi.builder.vo;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
+import org.springframework.web.multipart.MultipartFile;
 
 /**
  * <p>
@@ -27,4 +28,10 @@ public class SaveProjectVo {
 
     @ApiModelProperty("所属用户")
     private String userName;
+
+    @ApiModelProperty("上传文件")
+    private MultipartFile file;
+
+    @ApiModelProperty("原文件名称")
+    private String fileName;
 }

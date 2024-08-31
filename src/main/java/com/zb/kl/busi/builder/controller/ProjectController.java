@@ -11,9 +11,11 @@ import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.aspectj.apache.bcel.classfile.Code;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
+import javax.servlet.http.HttpServletResponse;
 import java.util.Set;
 
 /**
@@ -33,17 +35,19 @@ public class ProjectController {
 
     @ApiOperation(value = "保存项目",notes = "保存项目")
     @PostMapping(value = "/saveProject")
-    public APIResponse<String> saveProject(@RequestBody SaveProjectVo projectVo){
-        log.info("ProjectController.saveProject:保存项目的请求参数为:{}", JSONObject.toJSONString(projectVo));
-        projectService.saveProject(projectVo);
+    public APIResponse<String> saveProject(@ModelAttribute SaveProjectVo vo){
+        log.info("ProjectController.saveProject:保存项目的请求参数为:code={},projectName={},description={},userName={},fileName={}",
+                vo.getCode(), vo.getProjectName(), vo.getDescription(), vo.getUserName(), vo.getFileName());
+        projectService.saveProject(vo);
         return APIResponse.success("保存成功");
     }
 
     @ApiOperation(value = "更新项目",notes = "更新项目")
     @PostMapping(value = "/updateProject")
-    public APIResponse<Object> updateProject(@RequestBody SaveProjectVo projectVo){
-        log.info("ProjectController.updateProject:更新项目的请求参数为:{}", JSONObject.toJSONString(projectVo));
-        APIResponse<Object> response = projectService.updateProject(projectVo);
+    public APIResponse<Object> updateProject(@ModelAttribute SaveProjectVo vo){
+        log.info("ProjectController.saveProject:保存项目的请求参数为:code={},projectName={},description={},userName={},fileName={}",
+                vo.getCode(), vo.getProjectName(), vo.getDescription(), vo.getUserName(), vo.getFileName());
+        APIResponse<Object> response = projectService.updateProject(vo);
         log.info("ProjectController.updateProject:更新项目的请求结果为:{}", JSONObject.toJSONString(response));
         return response;
     }
