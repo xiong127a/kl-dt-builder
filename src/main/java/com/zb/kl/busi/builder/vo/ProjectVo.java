@@ -40,4 +40,8 @@ public class ProjectVo {
 
     @ApiModelProperty("创建人名称")
     private String userName;
+
+    private String fileUrl;
+
+    private String imageUrl;
 }

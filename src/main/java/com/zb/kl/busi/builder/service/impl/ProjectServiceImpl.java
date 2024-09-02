@@ -2,8 +2,6 @@ package com.zb.kl.busi.builder.service.impl;
 
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
-import cn.hutool.http.HttpRequest;
-import cn.hutool.http.HttpUtil;
 import com.alibaba.fastjson.JSONObject;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -12,21 +10,18 @@ import com.zb.kl.busi.builder.vo.ProjectVo;
 import com.zb.kl.busi.builder.vo.QueryProjectVo;
 import com.zb.kl.busi.builder.vo.SaveProjectVo;
 import com.zb.kl.common.APIResponse;
-import com.zb.kl.common.Constant;
 import com.zb.kl.common.PageInfo;
 import com.zb.kl.exception.GlobalException;
-import com.zb.kl.util.HttpClient;
+import com.zb.kl.kldtcommons.utils.HttpClient;
 import com.zb.util.ObjectValue.GetDataByObjectUtill;
-import com.zb.util.http.Httpclient;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.http.HttpHeaders;
-import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
-import org.springframework.web.client.RestTemplate;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.io.File;
 import java.util.*;
 
 
@@ -68,10 +63,10 @@ public class ProjectServiceImpl implements IProjectService {
      *
      * @return Httpclient
      */
-    private Httpclient httpclient() {
+    private HttpClient httpclient() {
         Map<String, String> token = new HashMap<>();
         token.put("token", this.dolphinToken);
-        return new Httpclient(token);
+        return new HttpClient(token);
     }
 
     private Map<String, Object> getTokenHeader() {
@@ -125,9 +120,17 @@ public class ProjectServiceImpl implements IProjectService {
 
     @Override
     public void saveProject(SaveProjectVo projectVo) {
-
-        log.info("ProjectServiceImpl.saveProject,保存项目接口请求参数:{}", JSONObject.toJSONString(projectVo));
-        Map<String, Object> param = JSONObject.parseObject(JSONObject.toJSONString(projectVo), Map.class);
+        Map<String, Object> param = new HashMap<>();
+        param.put("code", projectVo.getCode());
+        param.put("description", projectVo.getDescription());
+        param.put("projectName", projectVo.getProjectName());
+        param.put("userName", projectVo.getUserName());
+        param.put("fileName", projectVo.getFileName());
+        MultipartFile multipartFile = projectVo.getFile();
+        if(multipartFile != null){
+            File file = HttpClient.multiToFile(multipartFile);
+            param.put("file", file);
+        }
         String result = httpclient().postForm(projectSaveUrl, param);
         log.info("saveProject.result:{}", result);
         if (StrUtil.isBlank(result)) {
@@ -141,16 +144,22 @@ public class ProjectServiceImpl implements IProjectService {
             log.error("调用保存项目接口失败!响应码为:{},错误原因为:{}", invokeResCode, invokeResMsg);
             throw new GlobalException(invokeResMsg);
         }
-
-
     }
 
     @Override
     public APIResponse<Object> updateProject(SaveProjectVo projectVo) {
-        log.info("ProjectServiceImpl.updateProject，更新项目接口请求参数:{}", JSONObject.toJSONString(projectVo));
-        Map<String, Object> params = JSONObject.parseObject(JSONObject.toJSONString(projectVo), Map.class);
-        params.put("userName", dolphinUsername);
-        String result = HttpClient.put(String.format(projectUpdateUrl, projectVo.getCode()), params, getTokenHeader());
+        Map<String, Object> param = new HashMap<>();
+        param.put("code", projectVo.getCode());
+        param.put("description", projectVo.getDescription());
+        param.put("projectName", projectVo.getProjectName());
+        param.put("fileName", projectVo.getFileName());
+        param.put("userName", dolphinUsername);
+        MultipartFile multipartFile = projectVo.getFile();
+        if(multipartFile != null){
+            File file = HttpClient.multiToFile(multipartFile);
+            param.put("file", file);
+        }
+        String result = httpclient().put(String.format(projectUpdateUrl, projectVo.getCode()), param, true);
         log.info("updateProject.result:{}", result);
         if (StrUtil.isBlank(result)) {
             throw new GlobalException("调用更新项目接口失败!");
@@ -165,7 +174,7 @@ public class ProjectServiceImpl implements IProjectService {
         Map<String, Object> params = new HashMap<>();
         params.put("ids", ids);
 
-        Httpclient httpclient = httpclient();
+        HttpClient httpclient = httpclient();
 
         String result = httpclient.postForm(this.listAbilityCenterByIdsUrl, params);
         if (!org.springframework.util.StringUtils.hasText(result)) {
@@ -190,7 +199,7 @@ public class ProjectServiceImpl implements IProjectService {
     public void deleteProject(String id) {
         log.info("enter ProjectServiceImpl.deleteProject() id = {}", id);
 
-        String result = HttpClient.delete(String.format(projectDeleteUrl, id), getTokenHeader());
+        String result = httpclient().delete(String.format(projectDeleteUrl, id));
 //        String result = httpclient().get(String.format(this.projectDeleteUrl, id), null);
         if (StringUtils.isEmpty(result)) {
             throw new GlobalException("删除项目失败!");
@@ -216,7 +225,7 @@ public class ProjectServiceImpl implements IProjectService {
         params.put("start", start);
         params.put("end", end);
 
-        Httpclient httpclient = httpclient();
+        HttpClient httpclient = httpclient();
 
         String result;
         String failureMsg = "Failed to post dolphin-twinAbilityCenter-instanceStatistics！";
