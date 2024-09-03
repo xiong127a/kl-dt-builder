@@ -35,7 +35,7 @@ public class ProjectController {
 
     @ApiOperation(value = "保存项目",notes = "保存项目")
     @PostMapping(value = "/saveProject")
-    public APIResponse<String> saveProject(@ModelAttribute SaveProjectVo vo){
+    public APIResponse<String> saveProject(@RequestBody SaveProjectVo vo){
         log.info("ProjectController.saveProject:保存项目的请求参数为:code={},projectName={},description={},userName={},fileName={}",
                 vo.getCode(), vo.getProjectName(), vo.getDescription(), vo.getUserName(), vo.getFileName());
         projectService.saveProject(vo);
@@ -44,7 +44,7 @@ public class ProjectController {
 
     @ApiOperation(value = "更新项目",notes = "更新项目")
     @PostMapping(value = "/updateProject")
-    public APIResponse<Object> updateProject(@ModelAttribute SaveProjectVo vo){
+    public APIResponse<Object> updateProject(@RequestBody SaveProjectVo vo){
         log.info("ProjectController.saveProject:保存项目的请求参数为:code={},projectName={},description={},userName={},fileName={}",
                 vo.getCode(), vo.getProjectName(), vo.getDescription(), vo.getUserName(), vo.getFileName());
         APIResponse<Object> response = projectService.updateProject(vo);

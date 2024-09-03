@@ -126,11 +126,6 @@ public class ProjectServiceImpl implements IProjectService {
         param.put("projectName", projectVo.getProjectName());
         param.put("userName", projectVo.getUserName());
         param.put("fileName", projectVo.getFileName());
-        MultipartFile multipartFile = projectVo.getFile();
-        if(multipartFile != null){
-            File file = HttpClient.multiToFile(multipartFile);
-            param.put("file", file);
-        }
         String result = httpclient().postForm(projectSaveUrl, param);
         log.info("saveProject.result:{}", result);
         if (StrUtil.isBlank(result)) {
@@ -154,11 +149,6 @@ public class ProjectServiceImpl implements IProjectService {
         param.put("projectName", projectVo.getProjectName());
         param.put("fileName", projectVo.getFileName());
         param.put("userName", dolphinUsername);
-        MultipartFile multipartFile = projectVo.getFile();
-        if(multipartFile != null){
-            File file = HttpClient.multiToFile(multipartFile);
-            param.put("file", file);
-        }
         String result = httpclient().put(String.format(projectUpdateUrl, projectVo.getCode()), param, true);
         log.info("updateProject.result:{}", result);
         if (StrUtil.isBlank(result)) {
