@@ -237,14 +237,17 @@ public abstract class ModelServiceImpl<M extends BaseMapper<T>, T> extends Servi
 //            QueryWrapper<T> wrapper = new QueryWrapper<>();
 //            wrapper.orderByAsc("create_time");
 //            page = this.page(new Page<>(current, size), wrapper);
-            page = this.page(new Page<>(current, size));
-            if (page.getRecords().isEmpty() || page.getRecords().size() < size) {
-                isSearch = false;
-            }
+
+//            page = this.page(new Page<>(current, size));
+//            if (page.getRecords().isEmpty() || page.getRecords().size() < size) {
+//                isSearch = false;
+//            }
+            notBuildList = this.list();
+            isSearch = false;
         }
-        if (page != null) {
-            notBuildList.addAll(page.getRecords());
-        }
+//        if (page != null) {
+//            notBuildList.addAll(page.getRecords());
+//        }
         if (notBuildList.isEmpty()) {
             return;
         }
