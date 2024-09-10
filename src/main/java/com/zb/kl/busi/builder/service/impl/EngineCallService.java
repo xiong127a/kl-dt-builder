@@ -56,123 +56,107 @@ public class EngineCallService implements ICallService {
      * 寻址、上传数据、发送预更新指令
      * @return 是否成功
      */
-    public APIResponse<Object> tryOperation(Map<String, List<TwinningDefinition>> upgradeMap, AspectDefinition aspectDefinition) {
-        log.info("enter EngineCallService.tryOperation():upgradeMap:{}", upgradeMap);
-        for (String flowCode : upgradeMap.keySet()) {
-            JSONArray paramArr = new JSONArray();
-            List<TwinningDefinition> upgradeList = upgradeMap.get(flowCode);
-            String preUpgradeAddress = null;
-            for (TwinningDefinition definition : upgradeList) {
-                // 寻址    Redis key 格式：[能力中心]#[孪生体模型id]#[数字线程code]
-                preUpgradeAddress = addressingPreUpgrade(definition, flowCode);
-                if (StrUtil.isEmpty(preUpgradeAddress)) {
-                    log.info(MSG_FAILURE + String.format(UPDATE_ADDR, definition.getCode()));
-                    return APIResponse.failure(ResponseCode.FAILED.getCode(), MSG_FAILURE);
-                }
-                // 整合数据且上传至IgniteCache
-                String objectName = definition.getCode();
-                // 此处发送给IgniteCache的数据需要使用当前传递的，而不是使用缓存中的上一版本的数据
-                boolean isSuccess = executorService.collectSend(definition, objectName, aspectDefinition);
-                if (!isSuccess) {
-                    String msg = "整合数据且传输失败！";
-                    log.info(msg + objectName);
-                    return APIResponse.failure(ResponseCode.FAILED.getCode(), msg);
-                }
-//                JSONObject paramObj = new JSONObject();
-//                paramObj.put("abilityCode", definition.getCentre());
-//                paramObj.put("processCode", flowCode);
-//                paramObj.put("twinId", definition.getId());
-                paramArr.add(definition.getCode());
-            }
+    public APIResponse<Object> tryOperation(List<TwinningDefinition> list, AspectDefinition aspectDefinition) {
+        log.info("enter EngineCallService.tryOperation():list:{}", list);
+        JSONArray paramArr = new JSONArray();
+        String preUpgradeAddress = null;
+        for (TwinningDefinition definition : list) {
+            // 寻址    Redis key 格式：DIGITAL:TWIN:[孪生体模型code]
+            preUpgradeAddress = addressingPreUpgrade(definition);
             if (StrUtil.isEmpty(preUpgradeAddress)) {
-                log.info(MSG_FAILURE);
+                log.info(MSG_FAILURE + String.format(UPDATE_ADDR, definition.getCode()));
                 return APIResponse.failure(ResponseCode.FAILED.getCode(), MSG_FAILURE);
             }
-            // 发送预更新指令
-            String result = HttpUtil.post(preUpgradeAddress, paramArr.toJSONString());
-            JSONObject resultObj = JSON.parseObject(result);
-            int code = resultObj.getIntValue("code");
-            if (code != 100000) {
-                String msg = "预更新结果错误：" + resultObj.getString("data");
-                log.info(msg);
+            // 整合数据且上传至IgniteCache
+            String objectName = definition.getCode();
+            // 此处发送给IgniteCache的数据需要使用当前传递的，而不是使用缓存中的上一版本的数据
+            boolean isSuccess = executorService.collectSend(definition, objectName, aspectDefinition);
+            if (!isSuccess) {
+                String msg = "整合数据且传输失败！";
+                log.info(msg + objectName);
                 return APIResponse.failure(ResponseCode.FAILED.getCode(), msg);
             }
+            paramArr.add(definition.getCode());
+        }
+        if (StrUtil.isEmpty(preUpgradeAddress)) {
+            log.info(MSG_FAILURE);
+            return APIResponse.failure(ResponseCode.FAILED.getCode(), MSG_FAILURE);
+        }
+        // 发送预更新指令
+        String result = HttpUtil.post(preUpgradeAddress, paramArr.toJSONString());
+        JSONObject resultObj = JSON.parseObject(result);
+        int code = resultObj.getIntValue("code");
+        if (code != 100000) {
+            String msg = "预更新结果错误：" + resultObj.getString("data");
+            log.info(msg);
+            return APIResponse.failure(ResponseCode.FAILED.getCode(), msg);
         }
         log.info("预更新tryOperation操作成功！");
         return APIResponse.success();
     }
 
-    public void confirmOperation(Map<String, List<TwinningDefinition>> upgradeMap, AspectDefinition aspectDefinition) {
-        log.info("enter EngineCallService.confirmOperation():upgradeMap:{}", upgradeMap);
-        for (String flowCode : upgradeMap.keySet()) {
-            JSONArray paramArr = new JSONArray();
-            List<TwinningDefinition> upgradeList = upgradeMap.get(flowCode);
-            String activeAddress = null;
-            for (TwinningDefinition definition : upgradeList) {
-                // 寻址    Redis key 格式：update_[能力中心]_[数字线程code]_[孪生体模型id]
-                activeAddress = addressingActive(definition, flowCode);
-                if (StrUtil.isEmpty(activeAddress)) {
-                    log.info(MSG_FAILURE + String.format(UPDATE_ADDR,definition.getCode()));
-                    return;
-                }
-                // 整合数据且传输至IgniteCache
-                boolean isSuccess = executorService.collectSend(definition.getId(), definition.getCode(), aspectDefinition);
-                if (!isSuccess) {
-                    log.info("整合数据且传输失败！" + definition.getId());
-                    return;
-                }
-                paramArr.add(definition.getCode());
-            }
+    public void confirmOperation(List<TwinningDefinition> list, AspectDefinition aspectDefinition) {
+        log.info("enter EngineCallService.confirmOperation():list:{}", list);
+        JSONArray paramArr = new JSONArray();
+        String activeAddress = null;
+        for (TwinningDefinition definition : list) {
+            // 寻址    Redis key 格式：DIGITAL:TWIN:[孪生体模型code]
+            activeAddress = addressingActive(definition);
             if (StrUtil.isEmpty(activeAddress)) {
-                log.info(MSG_FAILURE);
+                log.info(MSG_FAILURE + String.format(UPDATE_ADDR,definition.getCode()));
                 return;
             }
-            // 发送激活指令
-            HttpUtil.post(activeAddress, paramArr.toJSONString());
+            // 整合数据且传输至IgniteCache
+            boolean isSuccess = executorService.collectSend(definition.getId(), definition.getCode(), aspectDefinition);
+            if (!isSuccess) {
+                log.info("整合数据且传输失败！" + definition.getId());
+                return;
+            }
+            paramArr.add(definition.getCode());
         }
+        if (StrUtil.isEmpty(activeAddress)) {
+            log.info(MSG_FAILURE);
+            return;
+        }
+        // 发送激活指令
+        HttpUtil.post(activeAddress, paramArr.toJSONString());
     }
 
-    public void cancelOperation(Map<String, List<TwinningDefinition>> upgradeMap) {
-        log.info("enter EngineCallService.cancelOperation():upgradeMap:{}", upgradeMap);
-        for (String flowCode : upgradeMap.keySet()) {
-            List<TwinningDefinition> upgradeList = upgradeMap.get(flowCode);
-            for (TwinningDefinition definition : upgradeList) {
-                // Ignite Cache 上删除文件
-                String fileName = definition.getCode();
-                IgniteCacheUtil.delKey(fileName);
-            }
+    public void cancelOperation(List<TwinningDefinition> list) {
+        log.info("enter EngineCallService.cancelOperation():list:{}", list);
+        for (TwinningDefinition definition : list) {
+            // Ignite Cache 上删除文件
+            String fileName = definition.getCode();
+            IgniteCacheUtil.delKey(fileName);
         }
     }
 
     /**
      * 获取预更新地址
      * @param definition 孪生体模型定义
-     * @param flowCode 数字线程code
      * @return 预更新地址
      */
-    private String addressingPreUpgrade(TwinningDefinition definition, String flowCode) {
-        String nodeAddr = addressing(definition, flowCode);
+    private String addressingPreUpgrade(TwinningDefinition definition) {
+        String nodeAddr = addressing(definition);
         return StrUtil.isEmpty(nodeAddr) ? null : String.format("http://%s:7667/kunlun/digitalTwin/preCreate", nodeAddr);
     }
 
     /**
      * 获取激活地址
      * @param definition 孪生体模型定义
-     * @param flowCode 数字线程code
      * @return 激活地址
      */
-    private String addressingActive(TwinningDefinition definition, String flowCode) {
-        String nodeAddr = addressing(definition, flowCode);
+    private String addressingActive(TwinningDefinition definition) {
+        String nodeAddr = addressing(definition);
         return StrUtil.isEmpty(nodeAddr) ? null : String.format("http://%s:7667/kunlun/digitalTwin/active", nodeAddr);
     }
 
     /**
      * 寻址，找到孪生体所在节点
      * @param definition 孪生体模型定义
-     * @param flowCode 数字线程code
      * @return 孪生体所在节点地址
      */
-    private String addressing(TwinningDefinition definition, String flowCode) {
+    private String addressing(TwinningDefinition definition) {
         String address = String.format(UPDATE_ADDR, definition.getCode());
         Map<Object, Object> hashEntries = IgniteCacheUtil.getHashEntries(address);
         if (hashEntries.isEmpty()) {

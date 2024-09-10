@@ -83,23 +83,19 @@ public class BuilderAspectServiceImpl extends ModelServiceImpl<BuilderAspectMapp
             }
             fullDefinitionList.add(twinningDefinition);
         }
-        // 根据是否被数字线程使用进行分组
-        Map<String, Map<String, List<TwinningDefinition>>> groupMap = callService.group(fullDefinitionList);
-        // - 已上线分组（按数字线程区分）
-        Map<String, List<TwinningDefinition>> onlineMap = groupMap.get("online");
         //
         // 寻址、已上线分组的孪生体模型进行数据组装并上传MinIO、并发送预更新指令
-        APIResponse<Object> response = callService.tryOperation(onlineMap, aspectDefinition);
+        APIResponse<Object> response = callService.tryOperation(fullDefinitionList, aspectDefinition);
         if (ResponseCode.SUCCESS.getCode().equals(response.getCode())) {
             // 预更新成功则发送激活指令
-            callService.confirmOperation(onlineMap, aspectDefinition);
+            callService.confirmOperation(fullDefinitionList, aspectDefinition);
             // 更新数字模型库表
             this.saveDefinitionObject(aspectDefinition);
             // 更新数字模型缓存
             this.doManager(aspectDefinition);
         } else {
             // 预更新失败则回滚   删除MinIO上update_开头对象
-            callService.cancelOperation(onlineMap);
+            callService.cancelOperation(fullDefinitionList);
             return APIResponse.failure(ResponseCode.FAILED.getCode(), response.getMsg());
         }
         return APIResponse.success();

@@ -59,57 +59,80 @@ public class BuilderTwinningServiceImpl extends ModelServiceImpl<BuilderTwinning
     private ICallService callService;
     @Resource
     private IBuilderRelationService builderRelationService;
+    @Resource
+    private IExecutorService executorService;
 
     @Value("${minio.bucketNameTest}")
     private String bucketNameTest;
 
-    @Override
     protected APIResponse<Object> mainUpgrade(BaseModelDefinition definition) {
         TwinningDefinition twinningDefinition = (TwinningDefinition) definition;
         // 查找出所有此孪生体变更操作影响到的关联孪生体
         // And 重新构建所有查找出的孪生体
         List<TwinningDefinition> fullDefinitionList = getUpgradeModelList(twinningDefinition);
-        // 根据是否被数字线程使用进行分组
-        Map<String, Map<String, List<TwinningDefinition>>> groupMap = callService.group(fullDefinitionList);
-        // - 已上线分组（按数字线程区分）
-        Map<String, List<TwinningDefinition>> onlineMap = groupMap.get("online");
-        // - 非已上线分组（只有other一个key）
-        Map<String, List<TwinningDefinition>> otherMap = groupMap.get("other");
-        // 寻址、已上线分组的孪生体模型进行数据组装并上传MinIO、并发送预更新指令
         Object result = null;
-        if (onlineMap.size() > 0) {
-            APIResponse<Object> response = callService.tryOperation(onlineMap, null);
+        if (!fullDefinitionList.isEmpty()) {
+            APIResponse<Object> response = callService.tryOperation(fullDefinitionList, null);
             if (ResponseCode.SUCCESS.getCode().equals(response.getCode())) {
                 // 预更新成功则发送激活指令
-                callService.confirmOperation(onlineMap, null);
-                /*
-                 与已上线状态的数字线程关联的孪生体分组
-                 - 变更的孪生体本体需要更新缓存（已构建定义）、数据库（未构建定义）、关系
-                 - 与变更的孪生体相关联的孪生体需要更新缓存（已构建定义）、关系
-                 已上线状态的数字线程不相关联的孪生体分组
-                 - 变更的孪生体本体需要更新缓存（已构建定义）、数据库（未构建定义）、关系
-                 - 与变更的孪生体相关联的孪生体需要更新缓存（已构建定义）、关系
-                 */
-                // 找出当前需要变更的孪生体本体，更新库，其它孪生体操作一致
-                // 此处全部是已构建的孪生体
-                List<TwinningDefinition> allUpgradeFullDefinition = new ArrayList<>();
-                onlineMap.values().forEach(allUpgradeFullDefinition::addAll);
-                otherMap.values().forEach(allUpgradeFullDefinition::addAll);
-                result = this.localUpgradeOperation(definition, allUpgradeFullDefinition);
+                callService.confirmOperation(fullDefinitionList, null);
+                result = this.localUpgradeOperation(definition, fullDefinitionList);
             } else {
                 // 预更新失败则回滚   删除MinIO上update_开头对象
-                callService.cancelOperation(onlineMap);
+                callService.cancelOperation(fullDefinitionList);
                 return APIResponse.failure(ResponseCode.FAILED.getCode(), response.getMsg());
             }
-        } else {
-            // 找出当前需要变更的孪生体本体，更新库，其它孪生体操作一致
-            // 此处全部是已构建的孪生体
-            List<TwinningDefinition> allUpgradeFullDefinition = new ArrayList<>();
-            otherMap.values().forEach(allUpgradeFullDefinition::addAll);
-            result = this.localUpgradeOperation(definition, allUpgradeFullDefinition);
         }
         return APIResponse.success(result);
     }
+
+//    @Override
+//    protected APIResponse<Object> mainUpgrade2(BaseModelDefinition definition) {
+//        TwinningDefinition twinningDefinition = (TwinningDefinition) definition;
+//        // 查找出所有此孪生体变更操作影响到的关联孪生体
+//        // And 重新构建所有查找出的孪生体
+//        List<TwinningDefinition> fullDefinitionList = getUpgradeModelList(twinningDefinition);
+//        // 根据是否被数字线程使用进行分组
+//        Map<String, Map<String, List<TwinningDefinition>>> groupMap = callService.group(fullDefinitionList);
+//        // - 已上线分组（按数字线程区分）
+//        Map<String, List<TwinningDefinition>> onlineMap = groupMap.get("online");
+//        // - 非已上线分组（只有other一个key）
+//        Map<String, List<TwinningDefinition>> otherMap = groupMap.get("other");
+//        // 寻址、已上线分组的孪生体模型进行数据组装并上传MinIO、并发送预更新指令
+//        Object result = null;
+//        if (onlineMap.size() > 0) {
+//            APIResponse<Object> response = callService.tryOperation(onlineMap, null);
+//            if (ResponseCode.SUCCESS.getCode().equals(response.getCode())) {
+//                // 预更新成功则发送激活指令
+//                callService.confirmOperation(onlineMap, null);
+//                /*
+//                 与已上线状态的数字线程关联的孪生体分组
+//                 - 变更的孪生体本体需要更新缓存（已构建定义）、数据库（未构建定义）、关系
+//                 - 与变更的孪生体相关联的孪生体需要更新缓存（已构建定义）、关系
+//                 已上线状态的数字线程不相关联的孪生体分组
+//                 - 变更的孪生体本体需要更新缓存（已构建定义）、数据库（未构建定义）、关系
+//                 - 与变更的孪生体相关联的孪生体需要更新缓存（已构建定义）、关系
+//                 */
+//                // 找出当前需要变更的孪生体本体，更新库，其它孪生体操作一致
+//                // 此处全部是已构建的孪生体
+//                List<TwinningDefinition> allUpgradeFullDefinition = new ArrayList<>();
+//                onlineMap.values().forEach(allUpgradeFullDefinition::addAll);
+//                otherMap.values().forEach(allUpgradeFullDefinition::addAll);
+//                result = this.localUpgradeOperation(definition, allUpgradeFullDefinition);
+//            } else {
+//                // 预更新失败则回滚   删除MinIO上update_开头对象
+//                callService.cancelOperation(onlineMap);
+//                return APIResponse.failure(ResponseCode.FAILED.getCode(), response.getMsg());
+//            }
+//        } else {
+//            // 找出当前需要变更的孪生体本体，更新库，其它孪生体操作一致
+//            // 此处全部是已构建的孪生体
+//            List<TwinningDefinition> allUpgradeFullDefinition = new ArrayList<>();
+//            otherMap.values().forEach(allUpgradeFullDefinition::addAll);
+//            result = this.localUpgradeOperation(definition, allUpgradeFullDefinition);
+//        }
+//        return APIResponse.success(result);
+//    }
 
     /**
      * 构建模块本地升级操作
@@ -421,6 +444,15 @@ public class BuilderTwinningServiceImpl extends ModelServiceImpl<BuilderTwinning
             }
         }
         return list;
+    }
+
+    @Override
+    protected APIResponse<Object> mainRelease(BaseModelDefinition definition) {
+        APIResponse<Object> response = super.mainRelease(definition);
+        // 构建完整模型
+        BaseModelDefinition fullDefinition = this.buildFull(definition);
+        executorService.collectSend((TwinningDefinition) fullDefinition, fullDefinition.getCode(), null);
+        return response;
     }
 
     @Override
