@@ -27,6 +27,9 @@ public class DigitalThreadRequest implements Serializable {
     //项目 code(能力中心id)
     private Long projectCode;
 
+    //实体code
+    private String entityCode;
+
     //数字线程 code
     private Long digitalThreadCode;
 
