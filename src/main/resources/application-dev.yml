@@ -89,7 +89,7 @@ ignite:
     # session超时时间,ms
     sessionTimeout: 30000
     # 加入超时时间,ms
-    joinTimeout: 10000
+    joinTimeout: 60000
   # 数据区域
   dataRegion:
     # 数据区域名称
