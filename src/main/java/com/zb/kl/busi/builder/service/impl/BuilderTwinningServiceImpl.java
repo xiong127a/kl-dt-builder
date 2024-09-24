@@ -224,7 +224,7 @@ public class BuilderTwinningServiceImpl extends ModelServiceImpl<BuilderTwinning
             RelationNode relationNode = (RelationNode) o;
             // 判断是否是继承关系（是当前孪生体的子孪生体）
             if (RelationshipType.EXTEND.name().equalsIgnoreCase(relationNode.getRelationshipType().name())
-                    || ModelType.DigitalTwin.name().equalsIgnoreCase(relationNode.getModelType().name())) {
+                    && ModelType.DigitalTwin.name().equalsIgnoreCase(relationNode.getModelType().name())) {
 //                TwinningDefinition oldTwinningDefinition = (TwinningDefinition) twinningManager.get(relationNode.getId());
 //                TwinningDefinition copyOldTwinningDefinition = JSON.parseObject(JSON.toJSONString(oldTwinningDefinition), TwinningDefinition.class);
                 // 取子孪生体模型的原始定义（未构建定义）
