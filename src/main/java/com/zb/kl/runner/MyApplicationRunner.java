@@ -1,7 +1,9 @@
 package com.zb.kl.runner;
 
+import com.zb.kl.busi.builder.service.IBuilderDataSchemaService;
 import com.zb.kl.busi.builder.service.IBuilderRelationService;
 import com.zb.kl.busi.builder.service.impl.BuilderAspectServiceImpl;
+import com.zb.kl.busi.builder.service.impl.BuilderDataSchemaServiceImpl;
 import com.zb.kl.busi.builder.service.impl.BuilderTwinningServiceImpl;
 import com.zb.kl.kldtskeleton.parser.managers.InternalAspectManager;
 import com.zb.kl.kldtskeleton.parser.managers.InternalDigitalSystemManager;
@@ -34,6 +36,8 @@ public class MyApplicationRunner implements ApplicationRunner {
     @Resource
     private BuilderAspectServiceImpl aspectService;
     @Resource
+    private BuilderDataSchemaServiceImpl dataSchemaService;
+    @Resource
     private IBuilderRelationService relationService;
 
     @Override
@@ -60,6 +64,7 @@ public class MyApplicationRunner implements ApplicationRunner {
         int size = 100;
         aspectService.regain(current, size, null, true);
         twinningService.regain(current, size, null, true);
+        dataSchemaService.regain(current, size, null, true);
         log.info("------- Model regain completed! -------");
         relationService.regain();
         log.info("------- Relationship regain completed! -------");

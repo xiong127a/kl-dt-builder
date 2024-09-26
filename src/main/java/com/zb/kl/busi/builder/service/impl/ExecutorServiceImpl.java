@@ -8,10 +8,7 @@ import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.zb.kl.busi.builder.entity.BuilderRelation;
-import com.zb.kl.busi.builder.manager.AspectManager;
-import com.zb.kl.busi.builder.manager.RelationManager;
-import com.zb.kl.busi.builder.manager.RelationNode;
-import com.zb.kl.busi.builder.manager.TwinningManager;
+import com.zb.kl.busi.builder.manager.*;
 import com.zb.kl.busi.builder.service.IBuilderRelationService;
 import com.zb.kl.busi.builder.vo.DigitalThreadDefinitionRequest;
 import com.zb.kl.busi.builder.vo.DigitalThreadOnlineRequest;
@@ -21,6 +18,7 @@ import com.zb.kl.common.Constant;
 import com.zb.kl.busi.builder.service.IExecutorService;
 import com.zb.kl.common.ResponseCode;
 import com.zb.kl.kldtmetadata.metadata.AspectDefinition;
+import com.zb.kl.kldtmetadata.metadata.BaseModelDefinition;
 import com.zb.kl.kldtmetadata.metadata.PropertyBindingDefinition;
 import com.zb.kl.kldtmetadata.metadata.TwinningDefinition;
 import com.zb.kl.kldtmetadata.types.ModelType;
@@ -29,6 +27,7 @@ import com.zb.kl.util.IgniteCacheUtil;
 import com.zb.util.http.Httpclient;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.ignite.internal.util.typedef.internal.D;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
@@ -61,6 +60,8 @@ public class ExecutorServiceImpl implements IExecutorService {
     private TwinningManager twinningManager;
     @Resource
     private AspectManager aspectManager;
+    @Resource
+    private DataSchemaManager dataSchemaManager;
     @Resource
     private RelationManager relationManager;
     @Resource
@@ -213,50 +214,41 @@ public class ExecutorServiceImpl implements IExecutorService {
         JSONObject dtDefineObj = new JSONObject();
         // 取孪生体完整定义替换  添加关联的数字模型定义
         JSONArray aspectArr = new JSONArray();
+        JSONArray dataSchemaArr = new JSONArray();
         JSONArray digitalSystemArr = new JSONArray();
         for (int j = 0; j < twinningDefinition.getPropertyBindings().size(); j++) {
             PropertyBindingDefinition propertyBindingDefinition = twinningDefinition.getPropertyBindings().get(j);
             String aspectId = propertyBindingDefinition.getAspectId();
-            if (StrUtil.isEmpty(aspectId)) {
-                log.warn("孪生体{}绑定的数字模型不存在！", twinningDefinition.getCode());
-                continue;
-            }
-            // 需要使用最新的数字模型定义，修复数字模型更新时此处获取的上一版的模型定义（最新的数字模型定义还未存到缓存）
-            AspectDefinition aspectDefinitionTemp;
-            if (aspectDefinition != null && aspectId.equals(aspectDefinition.getId())) {
-                aspectDefinitionTemp = aspectDefinition;
-            } else {
-                aspectDefinitionTemp = (AspectDefinition) aspectManager.getBuiltModelInAllScopesById(aspectId);
-            }
-            String s = JSONObject.toJSONString(aspectDefinitionTemp);
-            aspectDefinitionTemp = JSONObject.parseObject(s, AspectDefinition.class);
-
-            // TODO 模拟订阅 （包含内置数字模型、自定义数字模型模拟）
-           /*  List<SubscriptionDefinition> subscriptions = aspectDefinition.getSubscriptions();
-           if (subscriptions.isEmpty()) {
-                SubscriptionDefinition subscriptionDefinition = new SubscriptionDefinition();
-                subscriptionDefinition.setSourceEntity("NOAH");
-                subscriptionDefinition.setSourceType(ModelType.DigitalSystem);
-                subscriptionDefinition.setEventName("FlightPathDataEvent");
-                subscriptionDefinition.setName("mock subscribe");
-                subscriptionDefinition.setEnabled(true);
-                subscriptionDefinition.setProcessType(ProcessType.JS);
-                Map<String, Object> extraInfo = new HashMap<>();
-                extraInfo.put("code", "result = eventData;");
-                subscriptionDefinition.setExtraInfos(extraInfo);
-                aspectDefinition.getSubscriptions().add(subscriptionDefinition);
-            }*/
-
-            aspectArr.add(aspectDefinitionTemp);
-            String digitalSystemId = propertyBindingDefinition.getDigitalSystemID();
-            if (StrUtil.isNotEmpty(digitalSystemId)) {
-                JSONObject digitalSystemObj = doDigitalSystem(digitalSystemId);
-                if (digitalSystemObj != null) {
-                    log.info("digitalSystemObj -> " + digitalSystemObj.toJSONString());
-                    digitalSystemArr.add(digitalSystemObj);
+            String dataSchemaId = propertyBindingDefinition.getDataSchemaId();
+            if (StrUtil.isNotEmpty(aspectId)) {
+                // 需要使用最新的数字模型定义，修复数字模型更新时此处获取的上一版的模型定义（最新的数字模型定义还未存到缓存）
+                AspectDefinition aspectDefinitionTemp;
+                if (aspectDefinition != null && aspectId.equals(aspectDefinition.getId())) {
+                    aspectDefinitionTemp = aspectDefinition;
+                } else {
+                    aspectDefinitionTemp = (AspectDefinition) aspectManager.getBuiltModelInAllScopesById(aspectId);
                 }
+                String s = JSONObject.toJSONString(aspectDefinitionTemp);
+                aspectDefinitionTemp = JSONObject.parseObject(s, AspectDefinition.class);
+                aspectArr.add(aspectDefinitionTemp);
+                String digitalSystemId = propertyBindingDefinition.getDigitalSystemID();
+                if (StrUtil.isNotEmpty(digitalSystemId)) {
+                    JSONObject digitalSystemObj = doDigitalSystem(digitalSystemId);
+                    if (digitalSystemObj != null) {
+                        log.info("digitalSystemObj -> " + digitalSystemObj.toJSONString());
+                        digitalSystemArr.add(digitalSystemObj);
+                    }
+                }
+            } else if (StrUtil.isNotEmpty(dataSchemaId)) {
+                BaseModelDefinition dataSchemaDefinition = dataSchemaManager.get(dataSchemaId);
+                if (dataSchemaDefinition != null) {
+                    dataSchemaArr.add(dataSchemaDefinition);
+                }
+            } else {
+                log.warn("孪生体【{}】未绑定数字模型或数据模型！", twinningDefinition.getCode());
             }
         }
+        dtDefineObj.put("dataSchema", dataSchemaArr);
         dtDefineObj.put("aspect", aspectArr);
         dtDefineObj.put("twin", twinningDefinition);
         dtDefineObj.put("system", digitalSystemArr);

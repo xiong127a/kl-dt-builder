@@ -251,15 +251,15 @@ public abstract class ModelServiceImpl<M extends BaseMapper<T>, T> extends Servi
         List<T> tempFailList = new ArrayList<>();
         List<BaseModelDefinition> fullDefinitionList = new ArrayList<>();
         for (T t : notBuildList) {
-            BaseModelDefinition definition;
-            if (t instanceof BuilderTwinning) {
-                definition = TwinningDefinition.from(((BuilderTwinning) t).getData());
-            } else if (t instanceof BuilderAspect) {
-                definition = AspectDefinition.from(((BuilderAspect) t).getData());
-            } else {
-                log.error("Unknown definition error. {}", t);
-                continue;
-            }
+            BaseModelDefinition definition = toDefinition(t);
+//            if (t instanceof BuilderTwinning) {
+//                definition = TwinningDefinition.from(((BuilderTwinning) t).getData());
+//            } else if (t instanceof BuilderAspect) {
+//                definition = AspectDefinition.from(((BuilderAspect) t).getData());
+//            } else {
+//                log.error("Unknown definition error. {}", t);
+//                continue;
+//            }
             BaseModelDefinition fullDefinition = this.buildFull(definition);
             if (fullDefinition == null) {
                 tempFailList.add(t);
@@ -280,6 +280,13 @@ public abstract class ModelServiceImpl<M extends BaseMapper<T>, T> extends Servi
         }
         this.regain(++current, size, tempFailList, isSearch);
     }
+
+    /**
+     * 转换成模型定义
+     * @param t 构建后数据
+     * @return 模型定义
+     */
+    public abstract BaseModelDefinition toDefinition(T t);
 
 
 //    public boolean isParentExist(String id) {

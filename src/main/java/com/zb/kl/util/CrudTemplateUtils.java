@@ -23,6 +23,19 @@ public class CrudTemplateUtils {
                 .schema("kl_dt_builder")
                 .build();
 
+//        GeneratorBuilder builder = GeneratorBuilder.builder()
+//                .driverName("org.apache.ignite.IgniteJdbcThinDriver")
+//                .url("jdbc:ignite:thin://192.168.6.104/BUILDER?useUnicode=true&characterEncoding=UTF-8&useSSL=true&allowMultiQueries=true&&serverTimezone=GMT%2b8")
+//                .username("")
+//                .password("")
+//                .author("qianyue")
+//                .outPutPath("D:\\sources2\\kl-dt-builder")
+////                .classComment("自定义模型中的属性定义表")
+//                .packages("com.zb.kl.busi.builder")
+//                .tablename("builder_data_schema")
+//                .schema("kl_dt_builder")
+//                .build();
+
         //生成CRUD以及导入导出文件
 
         GenUtils genUtils=new GenUtils();

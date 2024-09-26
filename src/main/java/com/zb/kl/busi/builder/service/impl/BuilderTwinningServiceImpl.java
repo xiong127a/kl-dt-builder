@@ -349,6 +349,11 @@ public class BuilderTwinningServiceImpl extends ModelServiceImpl<BuilderTwinning
         relationManager.manage(definition);
     }
 
+    @Override
+    public BaseModelDefinition toDefinition(BuilderTwinning builderTwinning) {
+        return TwinningDefinition.from(builderTwinning.getData());
+    }
+
 //    @Deprecated
 //    protected void doRelationManager2(BaseModelDefinition definition) {
 //        TwinningDefinition twinningDefinition = (TwinningDefinition) definition;

@@ -186,6 +186,11 @@ public class BuilderAspectServiceImpl extends ModelServiceImpl<BuilderAspectMapp
     }
 
     @Override
+    public BaseModelDefinition toDefinition(BuilderAspect builderAspect) {
+        return AspectDefinition.from(builderAspect.getData());
+    }
+
+    @Override
     public List<BaseModelDefinition> listModelsAll() {
         List<BaseModelDefinition> list = this.listBuiltinModels();
         list.addAll(this.listModels());
