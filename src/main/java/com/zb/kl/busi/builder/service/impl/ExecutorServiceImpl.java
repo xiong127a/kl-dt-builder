@@ -252,7 +252,9 @@ public class ExecutorServiceImpl implements IExecutorService {
         dtDefineObj.put("aspect", aspectArr);
         dtDefineObj.put("twin", twinningDefinition);
         dtDefineObj.put("system", digitalSystemArr);
-        IgniteCacheUtil.addValue(objectName == null ? twinningDefinition.getId() : objectName, dtDefineObj.toJSONString());
+        String fullDef = dtDefineObj.toJSONString();
+        log.info("发送至计算中心完整定义：" + fullDef);
+        IgniteCacheUtil.addValue(objectName == null ? twinningDefinition.getId() : objectName, fullDef);
         return true;
     }
 
