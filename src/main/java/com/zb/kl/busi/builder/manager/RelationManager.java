@@ -129,12 +129,12 @@ public class RelationManager {
             subRelationNode.setId(twinningDefinition.getId());
             subRelationNode.setCode(twinningDefinition.getCode());
             subRelationNode.setModelType(twinningDefinition.getModelType());
-            subRelationNode.setRelationshipType(RelationshipType.EXTEND);
+            subRelationNode.setRelationshipType(RelationshipType.GENERALIZATION);
             RelationNode parentRelationNode = new RelationNode();
             parentRelationNode.setId(parentDefinition.getId());
             parentRelationNode.setCode(parentDefinition.getCode());
             parentRelationNode.setModelType(parentDefinition.getModelType());
-            parentRelationNode.setRelationshipType(RelationshipType.EXTEND);
+            parentRelationNode.setRelationshipType(RelationshipType.GENERALIZATION);
 
 //            ConcurrentMap<String, RelationNode> subRefersRelationMap = refers.get(twinningDefinition.alias());
 //            if (subRefersRelationMap == null) {

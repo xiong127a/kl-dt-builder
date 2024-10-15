@@ -6,7 +6,6 @@ import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
 import com.alibaba.fastjson.serializer.SerializerFeature;
-import com.baomidou.dynamic.datasource.annotation.DS;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.zb.kl.busi.builder.entity.BuilderRelation;
@@ -223,7 +222,7 @@ public class BuilderTwinningServiceImpl extends ModelServiceImpl<BuilderTwinning
         for (Object o : beRefersReference) {
             RelationNode relationNode = (RelationNode) o;
             // 判断是否是继承关系（是当前孪生体的子孪生体）
-            if (RelationshipType.EXTEND.name().equalsIgnoreCase(relationNode.getRelationshipType().name())
+            if (RelationshipType.GENERALIZATION.name().equalsIgnoreCase(relationNode.getRelationshipType().name())
                     && ModelType.DigitalTwin.name().equalsIgnoreCase(relationNode.getModelType().name())) {
 //                TwinningDefinition oldTwinningDefinition = (TwinningDefinition) twinningManager.get(relationNode.getId());
 //                TwinningDefinition copyOldTwinningDefinition = JSON.parseObject(JSON.toJSONString(oldTwinningDefinition), TwinningDefinition.class);
