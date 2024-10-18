@@ -83,12 +83,14 @@ public class EngineCallService implements ICallService {
             return APIResponse.failure(ResponseCode.FAILED.getCode(), MSG_FAILURE);
         }
         // 发送预更新指令
+        // TODO 若计算中心抛出错误信息则此处也对外抛出
         String result = HttpUtil.post(preUpgradeAddress, paramArr.toJSONString());
         JSONObject resultObj = JSON.parseObject(result);
         int code = resultObj.getIntValue("code");
         if (code != 100000) {
             String msg = "预更新结果错误：" + resultObj.getString("data");
             log.info(msg);
+            log.error(result);
             return APIResponse.failure(ResponseCode.FAILED.getCode(), msg);
         }
         log.info("预更新tryOperation操作成功！");
