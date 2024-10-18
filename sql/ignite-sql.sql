@@ -72,3 +72,12 @@ CREATE TABLE BUILDER.instance_twin (
     delete_flag VARCHAR(1) DEFAULT '1'
 ) WITH "template=replicated, backups=2, DATA_REGION=engine, affinity_key=id, cache_name=instance_twin";
 
+
+CREATE TABLE BUILDER.builder_data_schema (
+    id VARCHAR(50) PRIMARY KEY,
+    code VARCHAR(50),
+    name VARCHAR(50),
+    create_time TIMESTAMP,
+    update_time TIMESTAMP,
+    data VARCHAR(60000),
+) WITH "template=replicated, backups=2, DATA_REGION=engine, affinity_key=id, cache_name=builder_data_schema";
