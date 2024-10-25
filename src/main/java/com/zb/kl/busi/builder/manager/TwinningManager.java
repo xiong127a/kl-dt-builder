@@ -5,7 +5,6 @@ import com.zb.kl.kldtmetadata.metadata.BaseModelDefinition;
 import com.zb.kl.kldtmetadata.metadata.TwinningDefinition;
 import com.zb.kl.kldtskeleton.parser.managers.InternalTwinningManager;
 import org.springframework.stereotype.Component;
-import org.springframework.util.ObjectUtils;
 
 import javax.annotation.Resource;
 import java.util.*;
@@ -40,7 +39,7 @@ public class TwinningManager extends BuilderManager {
     @Override
     public BaseModelDefinition getBuiltModelInAllScopesById(String id) {
         // 内置模型，需要构建
-        TwinningDefinition builtinDefinition = internalTwinningManager.getCacheMap().get(id);
+        TwinningDefinition builtinDefinition = internalTwinningManager.get(id);
         if (builtinDefinition != null) {
 //            if (ModelType.DigitalTwin.name().equalsIgnoreCase(builtinDefinition.getId())) {
 //                return builtinDefinition;
@@ -54,7 +53,7 @@ public class TwinningManager extends BuilderManager {
     }
 
     public BaseModelDefinition get(String name, String centre) {
-        return idDefinitionCache.get(name2IdCache.get(getLogicName(name, centre)));
+        return idDefinitionCache.get(code2IdCache.get(getLogicName(name, centre)));
     }
 
     public List<BaseModelDefinition> listByCentre(String centre) {
@@ -83,13 +82,13 @@ public class TwinningManager extends BuilderManager {
     }
 
     public BaseModelDefinition remove(String name, String centre) {
-        String id = name2IdCache.get(getLogicName(name, centre));
+        String id = code2IdCache.get(getLogicName(name, centre));
         return this.remove(id);
     }
 
     @Override
-    public String getName(BaseModelDefinition definition) {
-        return definition.getCode() + "_" + definition.getCentre();
+    public String getCode(BaseModelDefinition definition) {
+        return definition.getCode();
     }
 
     @Override
@@ -104,7 +103,7 @@ public class TwinningManager extends BuilderManager {
             TwinningDefinition parentDefinition = (TwinningDefinition) this.get(definition.getParentId());
             if (parentDefinition == null) {
                 // 获取内置孪生体   TODO 是否递归
-                parentDefinition = internalTwinningManager.getCacheMap().get(definition.getParentId());
+                parentDefinition = internalTwinningManager.get(definition.getParentId());
             }
             return definition.build(parentDefinition);
         }

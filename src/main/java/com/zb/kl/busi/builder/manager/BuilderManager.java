@@ -15,9 +15,9 @@ import java.util.concurrent.ConcurrentHashMap;
 public abstract class BuilderManager {
     // 根据id存储模型定义
     protected final Map<String, BaseModelDefinition> idDefinitionCache = new HashMap<>();
-    // 根据name存储模型定义    注：孪生体模型Key需要name和能力中心id 数字模型Key是name eg. 模型名字_能力中心id
-    protected final Map<String, String> name2IdCache = new ConcurrentHashMap<>();
-    protected final Map<String, String> id2NameCache = new HashMap<>();
+    // 根据code存储模型定义    注：孪生体模型Key需要code 数字模型Key是code 后续所有模型统一用code
+    protected final Map<String, String> code2IdCache = new ConcurrentHashMap<>();
+    protected final Map<String, String> id2CodeCache = new HashMap<>();
 
     /**
      * 查询所有模型的key集合
@@ -47,12 +47,12 @@ public abstract class BuilderManager {
         return idDefinitionCache;
     }
 
-    public Map<String, String> getName2IdCache() {
-        return name2IdCache;
+    public Map<String, String> getCode2IdCache() {
+        return code2IdCache;
     }
 
-    public Map<String, String> getId2NameCache() {
-        return id2NameCache;
+    public Map<String, String> getId2CodeCache() {
+        return id2CodeCache;
     }
 
     /**
@@ -62,8 +62,8 @@ public abstract class BuilderManager {
      */
     public BaseModelDefinition add(BaseModelDefinition definition) {
         idDefinitionCache.put(definition.getId(), definition);
-        id2NameCache.put(definition.getId(), getName(definition));
-        name2IdCache.put(this.getName(definition), definition.getId());
+        id2CodeCache.put(definition.getId(), getCode(definition));
+        code2IdCache.put(this.getCode(definition), definition.getId());
         return definition;
     }
 
@@ -107,12 +107,12 @@ public abstract class BuilderManager {
     }
 
     /**
-     * 根据name获取模型定义
-     * @param name 名称
+     * 根据唯一编码code获取模型定义
+     * @param code 编码
      * @return 模型定义
      */
-    public BaseModelDefinition getByName(String name) {
-        String id = name2IdCache.get(name);
+    public BaseModelDefinition getByCode(String code) {
+        String id = code2IdCache.get(code);
         if (StrUtil.isNotEmpty(id)) {
             return null;
         }
@@ -126,28 +126,28 @@ public abstract class BuilderManager {
      */
     public BaseModelDefinition remove(String id) {
         BaseModelDefinition definition = idDefinitionCache.remove(id);
-        id2NameCache.remove(id);
-        name2IdCache.remove(definition.getName(), definition.getCentre());
+        id2CodeCache.remove(id);
+        code2IdCache.remove(definition.getCode());
         return definition;
     }
 
     /**
      * 根据名称删除缓存中的模型定义
-     * @param name 模型名称
+     * @param code 模型唯一编码
      * @return 被删除的模型定义
      */
-    public BaseModelDefinition removeByName(String name) {
-        String id = name2IdCache.get(name);
+    public BaseModelDefinition removeByCode(String code) {
+        String id = code2IdCache.get(code);
         return this.remove(id);
     }
 
     /**
-     * 获取模型的名称（用作缓存中的key）
+     * 获取模型的唯一编码code（用作缓存中的key）
      * 抽象方法
      * @param definition 模型定义
-     * @return 名称
+     * @return 唯一编码code
      */
-    public abstract String getName(BaseModelDefinition definition);
+    public abstract String getCode(BaseModelDefinition definition);
 
     /**
      * 构建当前模型

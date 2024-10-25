@@ -17,7 +17,7 @@ public class DataSchemaManager extends BuilderManager{
     }
 
     @Override
-    public String getName(BaseModelDefinition definition) {
+    public String getCode(BaseModelDefinition definition) {
         return definition.getCode();
     }
 
