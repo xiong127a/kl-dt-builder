@@ -128,7 +128,7 @@ public class BuilderAspectServiceImpl extends ModelServiceImpl<BuilderAspectMapp
         }
         AspectDefinition aspectDefinition = AspectDefinition.from(builderAspect.getData());
         JSONArray beRefersReferenceArr = relationManager.getBeRefersReferenceByModelType(aspectDefinition.alias(), ModelType.DigitalTwin);
-        if (beRefersReferenceArr.size() > 0) {
+        if (!beRefersReferenceArr.isEmpty()) {
             return APIResponse.failure(ResponseCode.FAILED.getCode(), "操作失败：对应的数字模型被孪生体模型使用，请先解除关系！");
         }
         this.removeById(id);
@@ -240,10 +240,27 @@ public class BuilderAspectServiceImpl extends ModelServiceImpl<BuilderAspectMapp
     }
 
     @Override
+    public BaseModelDefinition getAndBuildModelByCode(String code) {
+        return aspectManager.getBuiltModelInAllScopesByCode(code);
+    }
+
+    @Override
     public List<BaseModelDefinition> listModelsByIds(List<String> ids) {
         List<BaseModelDefinition> list = new ArrayList<>();
         for (String id : ids) {
             BaseModelDefinition definition = aspectManager.getBuiltModelInAllScopesById(id);
+            if (definition != null) {
+                list.add(definition);
+            }
+        }
+        return list;
+    }
+
+    @Override
+    public List<BaseModelDefinition> listModelsByCodes(List<String> codes) {
+        List<BaseModelDefinition> list = new ArrayList<>();
+        for (String code : codes) {
+            BaseModelDefinition definition = aspectManager.getBuiltModelInAllScopesByCode(code);
             if (definition != null) {
                 list.add(definition);
             }

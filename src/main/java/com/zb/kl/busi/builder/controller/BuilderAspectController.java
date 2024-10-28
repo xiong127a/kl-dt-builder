@@ -58,6 +58,16 @@ public class BuilderAspectController {
         return aspectService.delete(id);
     }
 
+    @ApiOperation(value = "删除（ByCode）", notes = "根据code删除（数字模型）")
+    @ApiImplicitParams(value = {
+            @ApiImplicitParam(paramType = "query", name = "code", value = "模型定义code", required = true, dataType = "String")
+    })
+    @GetMapping(value = "/deleteByCode")
+    public APIResponse<Object> deleteByCode(String code) {
+        log.info("BuilderAspectController.deleteByCode:根据code删除（数字模型）请求参数:code:{}",  code);
+        return aspectService.deleteByCode(code);
+    }
+
     @ApiOperation(value = "模型查询（内置）", notes = "根据id查询内置孪生体")
     @ApiImplicitParams(value = {
             @ApiImplicitParam(paramType = "query", name = "id", value = "模型id", required = true, dataType = "String")
@@ -91,6 +101,15 @@ public class BuilderAspectController {
         return APIResponse.success(aspectService.listModelsByIds(ids));
     }
 
+    @ApiOperation(value = "模型查询（ByCode、多、含内置、自定义）", notes = "根据code集合查询数字模型定义集合（含内置、自定义）")
+    @ApiImplicitParams(value = {
+            @ApiImplicitParam(paramType = "query", name = "codes", value = "模型code集合", required = true, dataType = "String")
+    })
+    @GetMapping(value = "/listModelsByCodes")
+    public APIResponse<Object> listModelsByCodes(@RequestParam("codes") List<String> codes) {
+        return APIResponse.success(aspectService.listModelsByCodes(codes));
+    }
+
     @ApiOperation(value = "模型查询（含内置、自定义）", notes = "根据id查询构建后的数字模型完整定义（含内置、自定义）")
     @ApiImplicitParams(value = {
             @ApiImplicitParam(paramType = "query", name = "id", value = "模型id", required = true, dataType = "String")
@@ -98,6 +117,15 @@ public class BuilderAspectController {
     @GetMapping(value = "/getAndBuildModelById")
     public APIResponse<Object> getAndBuildModelById(@RequestParam("id") String id) {
         return APIResponse.success(aspectService.getAndBuildModelById(id));
+    }
+
+    @ApiOperation(value = "模型查询（ByCode、含内置、自定义）", notes = "根据code查询构建后的数字模型完整定义（含内置、自定义）")
+    @ApiImplicitParams(value = {
+            @ApiImplicitParam(paramType = "query", name = "code", value = "模型code", required = true, dataType = "String")
+    })
+    @GetMapping(value = "/getAndBuildModelByCode")
+    public APIResponse<Object> getAndBuildModelByCode(@RequestParam("code") String code) {
+        return APIResponse.success(aspectService.getAndBuildModelByCode(code));
     }
 
     @ApiOperation(value = "内置数字模型列表", notes = "内置数字模型列表")
