@@ -156,6 +156,22 @@ public abstract class ModelServiceImpl<M extends BaseMapper<T>, T> extends Servi
     }
 
     /**
+     * 根据code删除模型
+     * @param code 模型code
+     * @return 响应信息
+     */
+    public APIResponse<Object> deleteByCode(String code) {
+        return mainDeleteByCode(code);
+    }
+
+    /**
+     * 根据code删除模型主体抽象方法
+     * @param code 模型code
+     * @return 响应
+     */
+    protected abstract APIResponse<Object> mainDeleteByCode(String code);
+
+    /**
      * 删除发布时所有创建出的内容
      * 孪生体撤回、数字模型删除等使用
      * @param id 模型id

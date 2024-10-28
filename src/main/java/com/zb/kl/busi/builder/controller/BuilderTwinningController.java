@@ -64,6 +64,16 @@ public class BuilderTwinningController {
         return twinningService.delete(id);
     }
 
+    @ApiOperation(value = "删除（ByCode）", notes = "根据code删除（孪生体模型）")
+    @ApiImplicitParams(value = {
+            @ApiImplicitParam(paramType = "query", name = "code", value = "模型定义code", required = true, dataType = "String")
+    })
+    @GetMapping(value = "/deleteByCode")
+    public APIResponse<Object> deleteByCode(String code) {
+        log.info("BuilderTwinningController.deleteByCode:根据code删除（孪生体模型）请求参数:code:{}",  code);
+        return twinningService.deleteByCode(code);
+    }
+
     @ApiOperation(value = "撤销发布", notes = "撤销发布（孪生体模型）")
     @ApiImplicitParams(value = {
             @ApiImplicitParam(paramType = "query", name = "id", value = "模型id", required = true, dataType = "String")
@@ -134,6 +144,18 @@ public class BuilderTwinningController {
         return APIResponse.success(definition);
     }
 
+    @ApiOperation(value = "模型查询（ByCode、含内置、自定义）", notes = "根据code查询构建后的孪生体模型完整定义（含内置、自定义）")
+    @ApiImplicitParams(value = {
+            @ApiImplicitParam(paramType = "query", name = "code", value = "模型编码Code", required = true, dataType = "String")
+    })
+    @GetMapping(value = "/getAndBuildModelByCode")
+    public APIResponse<Object> getAndBuildModelByCode(@RequestParam("code") String code) {
+        log.info("BuilderTwinningController.getAndBuildModelByCode:模型查询（ByCode、含内置、自定义）请求参数:code:{}", code);
+        BaseModelDefinition definition = twinningService.getAndBuildModelByCode(code);
+        log.info("BuilderTwinningController.getAndBuildModelByCode:模型查询（ByCode、含内置、自定义）请求结果:definition:{}", JSON.toJSONString(definition));
+        return APIResponse.success(definition);
+    }
+
     @ApiOperation(value = "模型查询（多，含内置、自定义）", notes = "根据id集合查询孪生体模型定义集合（多，含内置、自定义）")
     @ApiImplicitParams(value = {
             @ApiImplicitParam(paramType = "query", name = "ids", value = "模型id集合", required = true, dataType = "String")
@@ -143,6 +165,18 @@ public class BuilderTwinningController {
         log.info("BuilderTwinningController.listModelsByIds:模型查询（多，含内置、自定义）请求参数:ids:{}", ids);
         List<BaseModelDefinition> baseModelDefinitions = twinningService.listModelsByIds(ids);
         log.info("BuilderTwinningController.listModelsByIds:模型查询（多，含内置、自定义）请求结果:baseModelDefinitions:{}", JSON.toJSONString(baseModelDefinitions));
+        return APIResponse.success(baseModelDefinitions);
+    }
+
+    @ApiOperation(value = "模型查询（ByCode、多、含内置、自定义）", notes = "根据code集合查询孪生体模型定义集合（多，含内置、自定义）")
+    @ApiImplicitParams(value = {
+            @ApiImplicitParam(paramType = "query", name = "codes", value = "模型code集合", required = true, dataType = "String")
+    })
+    @GetMapping(value = "/listModelsByCodes")
+    public APIResponse<Object> listModelsByCodes(@RequestParam("codes") List<String> codes) {
+        log.info("BuilderTwinningController.listModelsByCodes:模型查询（ByCode、多、含内置、自定义）请求参数:codes:{}", codes);
+        List<BaseModelDefinition> baseModelDefinitions = twinningService.listModelsByCodes(codes);
+        log.info("BuilderTwinningController.listModelsByCodes:模型查询（ByCode、多、含内置、自定义）请求结果:baseModelDefinitions:{}", JSON.toJSONString(baseModelDefinitions));
         return APIResponse.success(baseModelDefinitions);
     }
 

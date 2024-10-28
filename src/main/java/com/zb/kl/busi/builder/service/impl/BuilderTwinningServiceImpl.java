@@ -157,19 +157,29 @@ public class BuilderTwinningServiceImpl extends ModelServiceImpl<BuilderTwinning
     }
 
     @Override
+    protected APIResponse<Object> mainDeleteByCode(String code) {
+        BaseModelDefinition baseModelDefinition = twinningManager.getByCode(code);
+        if (baseModelDefinition != null) {
+            return mainDelete(baseModelDefinition.getId());
+        } else {
+            return APIResponse.failure(ResponseCode.FAILED.getCode(), "参数[code]错误：对应的孪生体模型不存在！");
+        }
+    }
+
+    @Override
     protected APIResponse<Object> mainDelete(String id) {
         // 当前孪生体与数字线程有关系则不删除，返回操作失败
         LambdaQueryWrapper<BuilderRelation> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(BuilderRelation::getReferId, id);
         List<BuilderRelation> list = builderRelationService.list(wrapper);
-        if (list.size() > 0) {
+        if (!list.isEmpty()) {
             return APIResponse.failure(ResponseCode.FAILED.getCode(), "操作失败：该孪生体模型已被数字线程使用！");
         }
         // 当前孪生体有子孪生体则不删除，返回操作失败
         LambdaQueryWrapper<BuilderTwinning> twinWrapper = new LambdaQueryWrapper<>();
         twinWrapper.eq(BuilderTwinning::getParentId, id);
         List<BuilderTwinning> twinList = this.list(twinWrapper);
-        if (twinList.size() > 0) {
+        if (!twinList.isEmpty()) {
             return APIResponse.failure(ResponseCode.FAILED.getCode(), "操作失败：该孪生体模型存在子孪生体！");
         }
         BuilderTwinning builderTwinning = this.getById(id);
@@ -439,10 +449,27 @@ public class BuilderTwinningServiceImpl extends ModelServiceImpl<BuilderTwinning
     }
 
     @Override
+    public BaseModelDefinition getAndBuildModelByCode(String code) {
+        return twinningManager.getBuiltModelInAllScopesByCode(code);
+    }
+
+    @Override
     public List<BaseModelDefinition> listModelsByIds(List<String> ids) {
         List<BaseModelDefinition> list = new ArrayList<>();
         for (String id : ids) {
             BaseModelDefinition definition = twinningManager.getBuiltModelInAllScopesById(id);
+            if (definition != null) {
+                list.add(definition);
+            }
+        }
+        return list;
+    }
+
+    @Override
+    public List<BaseModelDefinition> listModelsByCodes(List<String> codes) {
+        List<BaseModelDefinition> list = new ArrayList<>();
+        for (String code : codes) {
+            BaseModelDefinition definition = twinningManager.getBuiltModelInAllScopesByCode(code);
             if (definition != null) {
                 list.add(definition);
             }

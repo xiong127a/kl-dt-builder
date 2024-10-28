@@ -101,6 +101,16 @@ public class BuilderAspectServiceImpl extends ModelServiceImpl<BuilderAspectMapp
         return APIResponse.success();
     }
 
+    @Override
+    protected APIResponse<Object> mainDeleteByCode(String code) {
+        BaseModelDefinition baseModelDefinition = aspectManager.getByCode(code);
+        if (baseModelDefinition != null) {
+            return mainDelete(baseModelDefinition.getId());
+        } else {
+            return APIResponse.failure(ResponseCode.FAILED.getCode(), "参数[code]错误：对应的数字模型不存在！");
+        }
+    }
+
     /**
      * 查询当前id对应的数字模型是否存在
      * 当前数字模型是否被孪生体模型使用

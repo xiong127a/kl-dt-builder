@@ -143,6 +143,16 @@ public class BuilderDataSchemaServiceImpl extends ModelServiceImpl<BuilderDataSc
     }
 
     @Override
+    protected APIResponse<Object> mainDeleteByCode(String code) {
+        BaseModelDefinition baseModelDefinition = dataSchemaManager.getByCode(code);
+        if (baseModelDefinition != null) {
+            return mainDelete(baseModelDefinition.getId());
+        } else {
+            return APIResponse.failure(ResponseCode.FAILED.getCode(), "参数[code]错误：对应的数据模型[dataSchema]不存在！");
+        }
+    }
+
+    @Override
     protected APIResponse<Object> mainDelete(String id) {
         BuilderDataSchema builderDataSchema = this.getById(id);
         if (builderDataSchema == null) {

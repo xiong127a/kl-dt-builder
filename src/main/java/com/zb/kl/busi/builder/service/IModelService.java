@@ -35,8 +35,15 @@ public interface IModelService<T> {
     default BaseModelDefinition getAndBuildModelById(String id) {
         return null;
     }
+    default BaseModelDefinition getAndBuildModelByCode(String code) {
+        return null;
+    }
 
     default List<BaseModelDefinition> listModelsByIds(List<String> ids) {
+        return null;
+    }
+
+    default List<BaseModelDefinition> listModelsByCodes(List<String> codes) {
         return null;
     }
 

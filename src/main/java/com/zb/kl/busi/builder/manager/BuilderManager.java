@@ -93,9 +93,17 @@ public abstract class BuilderManager {
 
     /**
      * 获取构建后的模型（含自定义、内置）
+     * @param id 模型id
      * @return 模型定义
      */
     public abstract BaseModelDefinition getBuiltModelInAllScopesById(String id);
+
+    /**
+     * 获取构建后的模型（含自定义、内置）
+     * @param code 模型code
+     * @return 模型定义
+     */
+    public abstract BaseModelDefinition getBuiltModelInAllScopesByCode(String code);
 
     /**
      * 同get()
@@ -113,7 +121,7 @@ public abstract class BuilderManager {
      */
     public BaseModelDefinition getByCode(String code) {
         String id = code2IdCache.get(code);
-        if (StrUtil.isNotEmpty(id)) {
+        if (StrUtil.isEmpty(id)) {
             return null;
         }
         return idDefinitionCache.get(id);

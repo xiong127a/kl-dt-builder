@@ -41,6 +41,16 @@ public class AspectManager extends BuilderManager {
     }
 
     @Override
+    public BaseModelDefinition getBuiltModelInAllScopesByCode(String code) {
+        // 内置模型，不需要构建（内置模型id\code\name一致，可以互查）
+        AspectDefinition builtinDefinition = internalAspectManager.get(code);
+        if (builtinDefinition != null) {
+            return builtinDefinition;
+        }
+        return this.getByCode(code);
+    }
+
+    @Override
     public String getCode(BaseModelDefinition definition) {
         return definition.getCode();
     }

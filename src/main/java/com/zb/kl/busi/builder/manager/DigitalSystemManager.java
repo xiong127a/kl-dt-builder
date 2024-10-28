@@ -36,6 +36,15 @@ public class DigitalSystemManager extends BuilderManager {
         return super.get(id);
     }
 
+    @Override
+    public BaseModelDefinition getBuiltModelInAllScopesByCode(String code) {
+        DigitalSystemDefinition digitalSystemDefinition = internalDigitalSystemManager.get(code);
+        if (digitalSystemDefinition != null) {
+            return digitalSystemDefinition;
+        }
+        return getByCode(code);
+    }
+
     /**
      * 获取数字系统模型（内置、自定义）
      * @param id 模型id

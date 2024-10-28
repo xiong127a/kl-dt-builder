@@ -52,8 +52,14 @@ public class TwinningManager extends BuilderManager {
         return this.get(id);
     }
 
-    public BaseModelDefinition get(String name, String centre) {
-        return idDefinitionCache.get(code2IdCache.get(getLogicName(name, centre)));
+    @Override
+    public BaseModelDefinition getBuiltModelInAllScopesByCode(String code) {
+        // 内置模型，需要构建
+        TwinningDefinition builtinDefinition = internalTwinningManager.get(code);
+        if (builtinDefinition != null) {
+            return builtinDefinition;
+        }
+        return this.getByCode(code);
     }
 
     public List<BaseModelDefinition> listByCentre(String centre) {

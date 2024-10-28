@@ -17,6 +17,11 @@ public class DataSchemaManager extends BuilderManager{
     }
 
     @Override
+    public BaseModelDefinition getBuiltModelInAllScopesByCode(String code) {
+        return null;
+    }
+
+    @Override
     public String getCode(BaseModelDefinition definition) {
         return definition.getCode();
     }
