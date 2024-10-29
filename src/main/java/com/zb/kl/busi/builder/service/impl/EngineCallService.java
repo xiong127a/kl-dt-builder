@@ -161,7 +161,7 @@ public class EngineCallService implements ICallService {
     private String addressing(TwinningDefinition definition) {
         String address = String.format(UPDATE_ADDR, definition.getCode());
         Map<Object, Object> hashEntries = IgniteCacheUtil.getHashEntries(address);
-        if (hashEntries != null && hashEntries.isEmpty()) {
+        if (hashEntries == null || hashEntries.isEmpty()) {
             log.info("查找孪生体所在节点失败！" + address);
             // 失败更新操作就中断，后续并回滚
             return null;
