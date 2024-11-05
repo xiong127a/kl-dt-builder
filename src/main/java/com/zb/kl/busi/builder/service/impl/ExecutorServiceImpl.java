@@ -216,11 +216,15 @@ public class ExecutorServiceImpl implements IExecutorService {
         JSONArray aspectArr = new JSONArray();
         JSONArray dataSchemaArr = new JSONArray();
         JSONArray digitalSystemArr = new JSONArray();
+        Set<String> dataIdSet = new HashSet<>();
         for (int j = 0; j < twinningDefinition.getPropertyBindings().size(); j++) {
             PropertyBindingDefinition propertyBindingDefinition = twinningDefinition.getPropertyBindings().get(j);
             String aspectId = propertyBindingDefinition.getAspectId();
             String dataSchemaId = propertyBindingDefinition.getDataSchemaId();
             if (StrUtil.isNotEmpty(aspectId)) {
+                if (dataIdSet.contains(aspectId)) {
+                    continue;
+                }
                 // 需要使用最新的数字模型定义，修复数字模型更新时此处获取的上一版的模型定义（最新的数字模型定义还未存到缓存）
                 AspectDefinition aspectDefinitionTemp;
                 if (aspectDefinition != null && aspectId.equals(aspectDefinition.getId())) {
@@ -231,6 +235,7 @@ public class ExecutorServiceImpl implements IExecutorService {
                 String s = JSONObject.toJSONString(aspectDefinitionTemp);
                 aspectDefinitionTemp = JSONObject.parseObject(s, AspectDefinition.class);
                 aspectArr.add(aspectDefinitionTemp);
+                dataIdSet.add(aspectId);
                 String digitalSystemId = propertyBindingDefinition.getDigitalSystemID();
                 if (StrUtil.isNotEmpty(digitalSystemId)) {
                     JSONObject digitalSystemObj = doDigitalSystem(digitalSystemId);
@@ -240,9 +245,13 @@ public class ExecutorServiceImpl implements IExecutorService {
                     }
                 }
             } else if (StrUtil.isNotEmpty(dataSchemaId)) {
+                if (dataIdSet.contains(dataSchemaId)) {
+                    continue;
+                }
                 BaseModelDefinition dataSchemaDefinition = dataSchemaManager.get(dataSchemaId);
                 if (dataSchemaDefinition != null) {
                     dataSchemaArr.add(dataSchemaDefinition);
+                    dataIdSet.add(dataSchemaId);
                 }
             } else {
                 log.warn("孪生体【{}】未绑定数字模型或数据模型！", twinningDefinition.getCode());
