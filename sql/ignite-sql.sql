@@ -75,7 +75,7 @@ CREATE TABLE BUILDER.instance_twin (
 
 CREATE TABLE BUILDER.builder_data_schema (
     id VARCHAR(50) PRIMARY KEY,
-    code VARCHAR(200),
+    code VARCHAR(400),
     name VARCHAR(50),
     create_time TIMESTAMP,
     update_time TIMESTAMP,
