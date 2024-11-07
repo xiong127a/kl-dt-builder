@@ -2,7 +2,7 @@
 
 CREATE TABLE BUILDER.builder_aspect (
     id VARCHAR(50) PRIMARY KEY,
-    code VARCHAR(50),
+    code VARCHAR(200),
     create_time TIMESTAMP,
     update_time TIMESTAMP,
     owner VARCHAR(50),
@@ -14,10 +14,10 @@ CREATE TABLE BUILDER.builder_aspect (
 CREATE TABLE BUILDER.builder_relation (
         id VARCHAR(50) PRIMARY KEY,
         main_id VARCHAR(50),
-        main_code VARCHAR(50),
+        main_code VARCHAR(200),
         main_type VARCHAR(50),
         refer_id VARCHAR(50),
-        refer_code VARCHAR(50),
+        refer_code VARCHAR(200),
         refer_type VARCHAR(50),
         relation_type VARCHAR(50),
         msg VARCHAR(200),
@@ -28,7 +28,7 @@ CREATE TABLE BUILDER.builder_relation (
 
 CREATE TABLE BUILDER.builder_twinning (
     id VARCHAR(50) PRIMARY KEY,
-    code VARCHAR(50),
+    code VARCHAR(200),
     parent_id VARCHAR(50),
     center VARCHAR(50),
     owner VARCHAR(20),
@@ -41,7 +41,7 @@ CREATE TABLE BUILDER.builder_twinning (
 
 CREATE TABLE BUILDER.builder_twinning_version (
     id VARCHAR(50) PRIMARY KEY,
-    tid VARCHAR(50),
+    tid VARCHAR(200),
     version VARCHAR(10),
     enabled TINYINT(1),
     data VARCHAR(60000),
@@ -75,7 +75,7 @@ CREATE TABLE BUILDER.instance_twin (
 
 CREATE TABLE BUILDER.builder_data_schema (
     id VARCHAR(50) PRIMARY KEY,
-    code VARCHAR(50),
+    code VARCHAR(200),
     name VARCHAR(50),
     create_time TIMESTAMP,
     update_time TIMESTAMP,
