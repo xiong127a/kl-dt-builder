@@ -109,7 +109,7 @@ public class EngineCallService implements ICallService {
                 return;
             }
             // 整合数据且传输至IgniteCache
-            boolean isSuccess = executorService.collectSend(definition.getId(), definition.getCode(), aspectDefinition);
+            boolean isSuccess = executorService.collectSend(definition, definition.getCode(), aspectDefinition);
             if (!isSuccess) {
                 log.info("整合数据且传输失败！" + definition.getId());
                 return;
