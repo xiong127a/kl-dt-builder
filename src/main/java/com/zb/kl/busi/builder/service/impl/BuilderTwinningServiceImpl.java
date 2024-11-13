@@ -71,14 +71,17 @@ public class BuilderTwinningServiceImpl extends ModelServiceImpl<BuilderTwinning
         List<TwinningDefinition> fullDefinitionList = getUpgradeModelList(twinningDefinition);
         Object result = null;
         if (!fullDefinitionList.isEmpty()) {
-            APIResponse<Object> response = callService.tryOperation(fullDefinitionList, null);
+            APIResponse<Map<String, List<TwinningDefinition>>> response = callService.tryOperation(fullDefinitionList, null);
             if (ResponseCode.SUCCESS.getCode().equals(response.getCode())) {
                 // 预更新成功则发送激活指令
-                callService.confirmOperation(fullDefinitionList, null);
-                result = this.localUpgradeOperation(definition, fullDefinitionList);
+                APIResponse<Object> confirmResp = callService.confirmOperation(response.getData());
+                // 待定：此处响应结果失败是否需要做回滚
+                if (ResponseCode.SUCCESS.getCode().equals(confirmResp.getCode())) {
+                    result = this.localUpgradeOperation(definition, fullDefinitionList);
+                }
             } else {
                 // 预更新失败则回滚   删除MinIO上update_开头对象
-                callService.cancelOperation(fullDefinitionList);
+                callService.cancelOperation(response.getData());
                 return APIResponse.failure(ResponseCode.FAILED.getCode(), response.getMsg());
             }
         }

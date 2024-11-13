@@ -25,18 +25,17 @@ public interface ICallService {
      * @param aspectDefinition 孪生体更新时此处为null，数字模型更新时此处是当前需更新的最新数字模型
      * @return 响应
      */
-    APIResponse<Object> tryOperation(List<TwinningDefinition> list, AspectDefinition aspectDefinition);
+    APIResponse<Map<String, List<TwinningDefinition>>> tryOperation(List<TwinningDefinition> list, AspectDefinition aspectDefinition);
 
     /**
      * 确认操作
-     * @param list 需要处理的孪生体数据
-     * @param aspectDefinition 孪生体更新时此处为null，数字模型更新时此处是当前需更新的最新数字模型
+     * @param dispatchMap 当前批次的各节点的孪生体数据，key:节点地址、value:所属该节点的孪生体集合
      */
-    void confirmOperation(List<TwinningDefinition> list, AspectDefinition aspectDefinition);
+    APIResponse<Object> confirmOperation(Map<String, List<TwinningDefinition>> dispatchMap);
 
     /**
      * 回滚（补偿）操作
-     * @param list 需要处理的孪生体数据
+     * @param dispatchMap 当前批次的各节点的孪生体数据，key:节点地址、value:所属该节点的孪生体集合
      */
-    void cancelOperation(List<TwinningDefinition> list);
+    void cancelOperation(Map<String, List<TwinningDefinition>> dispatchMap);
 }

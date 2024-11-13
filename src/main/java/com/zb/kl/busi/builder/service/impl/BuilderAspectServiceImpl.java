@@ -85,17 +85,17 @@ public class BuilderAspectServiceImpl extends ModelServiceImpl<BuilderAspectMapp
         }
         //
         // 寻址、已上线分组的孪生体模型进行数据组装并上传MinIO、并发送预更新指令
-        APIResponse<Object> response = callService.tryOperation(fullDefinitionList, aspectDefinition);
+        APIResponse<Map<String, List<TwinningDefinition>>> response = callService.tryOperation(fullDefinitionList, aspectDefinition);
         if (ResponseCode.SUCCESS.getCode().equals(response.getCode())) {
             // 预更新成功则发送激活指令
-            callService.confirmOperation(fullDefinitionList, aspectDefinition);
+            callService.confirmOperation(response.getData());
             // 更新数字模型库表
             this.saveDefinitionObject(aspectDefinition);
             // 更新数字模型缓存
             this.doManager(aspectDefinition);
         } else {
             // 预更新失败则回滚   删除MinIO上update_开头对象
-            callService.cancelOperation(fullDefinitionList);
+            callService.cancelOperation(response.getData());
             return APIResponse.failure(ResponseCode.FAILED.getCode(), response.getMsg());
         }
         return APIResponse.success();
