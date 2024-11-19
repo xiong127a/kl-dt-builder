@@ -62,6 +62,10 @@ app:
     dolphin-update-project-url: ${api.dolphin-server}/projects/%s
     dolphin-datasources-get: ${api.dolphin-server}/datasources/%s
     dolphin-process-definition: ${api.dolphin-server}/projects/%s/process-definition/%s
+  engine:
+    preCreateUrl: http://%s:7667/kunlun/digitalTwin/preCreate
+    activeUrl: http://%s:7667/kunlun/digitalTwin/active
+    rollbackUrl: http://%s:7667/kunlun/digitalTwin/rollback
 
 minio:
   endpoint: http://192.168.4.120:36201
