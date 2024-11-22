@@ -20,6 +20,9 @@ public class RelationNode extends RNode {
      */
     private boolean release;
 
+    private String sourceType;
+    private String sourceCode;
+
     public RelationshipType getRelationshipType() {
         return relationshipType;
     }
@@ -34,5 +37,21 @@ public class RelationNode extends RNode {
 
     public void setRelease(boolean release) {
         this.release = release;
+    }
+
+    public String getSourceType() {
+        return sourceType;
+    }
+
+    public void setSourceType(String sourceType) {
+        this.sourceType = sourceType;
+    }
+
+    public String getSourceCode() {
+        return sourceCode;
+    }
+
+    public void setSourceCode(String sourceCode) {
+        this.sourceCode = sourceCode;
     }
 }

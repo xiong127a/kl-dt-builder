@@ -90,19 +90,22 @@ public class RelationManager {
     public void manage(BaseModelDefinition definition) {
         EntityReferencesDefinition entityReferences = definition.getEntityReferences();
         List<RelationshipDefinition> references = entityReferences.getReferences();
-        String mainDefAlias = RelationNode.alias(definition.getId(), definition.getName(), definition.getModelType());
-        RelationNode mainRelationNode = new RelationNode();
-        mainRelationNode.setId(definition.getId());
-        mainRelationNode.setCode(definition.getCode());
-        mainRelationNode.setModelType(definition.getModelType());
+//        String mainDefAlias = RelationNode.alias(definition.getId(), definition.getName(), definition.getModelType());
+
         for (RelationshipDefinition def : references) {
+            String mainDefAlias = definition.alias();
+            RelationNode mainRelationNode = new RelationNode();
+            mainRelationNode.setId(definition.getId());
+            mainRelationNode.setCode(definition.getCode());
+            mainRelationNode.setModelType(definition.getModelType());
             // 引用区
             RelationNode relationNode = new RelationNode();
             relationNode.setId(def.getModelId());
             relationNode.setCode(def.getModelCode());
             relationNode.setModelType(def.getModelType());
             relationNode.setRelationshipType(def.getRelationshipType());
-
+            relationNode.setSourceType(def.getSourceType());
+            relationNode.setSourceCode(def.getSourceCode());
 //            ConcurrentMap<String, RelationNode> subRefersRelationMap = refers.get(mainDefAlias);
 //            if (subRefersRelationMap == null) {
 //                subRefersRelationMap = new ConcurrentHashMap<>();
@@ -154,7 +157,8 @@ public class RelationManager {
     }
 
     public void unmanage(BaseModelDefinition definition) {
-        String alias = RelationNode.alias(definition.getId(), definition.getName(), definition.getModelType());
+//        String alias = RelationNode.alias(definition.getId(), definition.getName(), definition.getModelType());
+        String alias = definition.alias();
         unmanage(alias);
     }
 
