@@ -2,7 +2,6 @@ package com.zb.kl.busi.builder.service.impl;
 
 import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
-import com.baomidou.dynamic.datasource.annotation.DS;
 import com.zb.kl.busi.builder.entity.BuilderAspect;
 import com.zb.kl.busi.builder.manager.AspectManager;
 import com.zb.kl.busi.builder.manager.RelationManager;
@@ -14,10 +13,8 @@ import com.zb.kl.busi.builder.service.ICallService;
 import com.zb.kl.common.ResponseCode;
 import com.zb.kl.kldtmetadata.metadata.AspectDefinition;
 import com.zb.kl.kldtmetadata.metadata.BaseModelDefinition;
-import com.zb.kl.kldtmetadata.metadata.SubscriptionDefinition;
 import com.zb.kl.kldtmetadata.metadata.TwinningDefinition;
 import com.zb.kl.kldtmetadata.types.ModelType;
-import com.zb.kl.kldtmetadata.types.ProcessType;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import com.zb.kl.common.APIResponse;
@@ -133,7 +130,7 @@ public class BuilderAspectServiceImpl extends ModelServiceImpl<BuilderAspectMapp
         }
         this.removeById(id);
         aspectManager.remove(id);
-        relationManager.unmanage(aspectDefinition.alias());
+        relationManager.remove(aspectDefinition.alias());
         return APIResponse.success();
     }
 
@@ -192,7 +189,7 @@ public class BuilderAspectServiceImpl extends ModelServiceImpl<BuilderAspectMapp
     protected void doRelationManager(BaseModelDefinition definition) {
         // TODO
         log.info("数字模型关系初始化 => " + JSONObject.toJSONString(definition));
-        relationManager.manage(definition);
+        relationManager.saveOrUpdate(definition);
     }
 
     @Override

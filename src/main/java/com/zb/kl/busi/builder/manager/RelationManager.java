@@ -12,6 +12,7 @@ import org.springframework.stereotype.Component;
 
 import javax.annotation.Resource;
 import java.util.List;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 
@@ -87,7 +88,36 @@ public class RelationManager {
 //        return relationCache.get(key);
 //    }
 
-    public void manage(BaseModelDefinition definition) {
+    /**
+     * 新增或更新模型关系，先移除再新增
+     * @param definition 模型定义
+     */
+    public void saveOrUpdate(BaseModelDefinition definition) {
+        // 移除废弃的关系
+        ConcurrentMap<String, RelationNode> refersSubMap = refers.get(definition.alias());
+        if (refersSubMap != null) {
+            Set<String> keySet = refersSubMap.keySet();
+            for (String key : keySet) {
+                boolean isDel = true;
+                List<RelationshipDefinition> references = definition.getEntityReferences().getReferences();
+                for (RelationshipDefinition relDefinition : references) {
+                    if (key.equals(RNode.alias(relDefinition.getModelId(), relDefinition.getCode(), relDefinition.getModelType()))) {
+                        isDel = false;
+                        break;
+                    }
+                }
+                if (isDel) {
+                    refersSubMap.remove(key);
+                    ConcurrentMap<String, RelationNode> beRefersSubMap = beRefers.get(key);
+                    beRefersSubMap.remove(definition.alias());
+                }
+            }
+        }
+        // 新增关系、覆盖已有的关系
+        save(definition);
+    }
+
+    public void save(BaseModelDefinition definition) {
         EntityReferencesDefinition entityReferences = definition.getEntityReferences();
         List<RelationshipDefinition> references = entityReferences.getReferences();
 //        String mainDefAlias = RelationNode.alias(definition.getId(), definition.getName(), definition.getModelType());
@@ -156,17 +186,17 @@ public class RelationManager {
         }
     }
 
-    public void unmanage(BaseModelDefinition definition) {
+    public void remove(BaseModelDefinition definition) {
 //        String alias = RelationNode.alias(definition.getId(), definition.getName(), definition.getModelType());
         String alias = definition.alias();
-        unmanage(alias);
+        remove(alias);
     }
 
     /**
-     * 取消管理模型的关系（移除）
-     * @param alias 模型别名   [id_name_modelType]
+     * 移除模型的所有关系
+     * @param alias 模型别名   [id]_[code]_[modelType]
      */
-    public void unmanage(String alias) {
+    public void remove(String alias) {
         /*
         假设A是取消管理目标：
         1. A的引用区的所有元素遍历并取消元素的被引用区的A引用
@@ -175,12 +205,26 @@ public class RelationManager {
          */
 //        String mainAlias = RelationNode.alias(definition.getId(), definition.getName(), definition.getModelType());
         // 引用区，删除
-        unmanager(alias, refers, beRefers);
+        remover(alias, refers, beRefers);
         // 被引用区，删除
-        unmanager(alias, beRefers, refers);
+        remover(alias, beRefers, refers);
     }
 
-    private void unmanager(String mainAlias, ConcurrentMap<String, ConcurrentMap<String, RelationNode>> refers, ConcurrentMap<String, ConcurrentMap<String, RelationNode>> beRefers) {
+    private void remover(String mainAlias, ConcurrentMap<String, ConcurrentMap<String, RelationNode>> refers, ConcurrentMap<String, ConcurrentMap<String, RelationNode>> beRefers) {
+        ConcurrentMap<String, RelationNode> subRefersRelationMap = refers.get(mainAlias);
+        if (subRefersRelationMap != null) {
+            for (String key : subRefersRelationMap.keySet()) {
+                RelationNode relationNode = subRefersRelationMap.get(key);
+                ConcurrentMap<String, RelationNode> subBeRefersRelationMap = beRefers.get(relationNode.alias());
+                if (subBeRefersRelationMap != null) {
+                    subBeRefersRelationMap.remove(mainAlias);
+                }
+            }
+            refers.remove(mainAlias);
+        }
+    }
+
+    private void remover2(String mainAlias, ConcurrentMap<String, ConcurrentMap<String, RelationNode>> refers, ConcurrentMap<String, ConcurrentMap<String, RelationNode>> beRefers) {
         ConcurrentMap<String, RelationNode> subRefersRelationMap = refers.get(mainAlias);
         if (subRefersRelationMap != null) {
             for (String key : subRefersRelationMap.keySet()) {
@@ -332,7 +376,7 @@ public class RelationManager {
     }
 
     public boolean contains(BaseModelDefinition definition) {
-        String alias = RelationNode.alias(definition.getId(), definition.getName(), definition.getModelType());
+        String alias = RelationNode.alias(definition.getId(), definition.getCode(), definition.getModelType());
         return contains(alias);
     }
 
@@ -387,6 +431,7 @@ public class RelationManager {
      */
     public RelationNode addRefersNode(BaseModelDefinition definition, RelationNode relationNode) {
         return addRefersNode(definition.alias(), relationNode);
+
     }
 
     public RelationNode addRefersNode(String alias, RelationNode relationNode) {

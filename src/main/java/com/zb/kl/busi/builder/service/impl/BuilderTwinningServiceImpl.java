@@ -198,7 +198,7 @@ public class BuilderTwinningServiceImpl extends ModelServiceImpl<BuilderTwinning
         // 删除缓存
         twinningManager.remove(id);
         // 删除关系
-        relationManager.unmanage(TwinningDefinition.from(builderTwinning.getData()));
+        relationManager.remove(TwinningDefinition.from(builderTwinning.getData()));
         return APIResponse.success();
     }
 
@@ -241,6 +241,10 @@ public class BuilderTwinningServiceImpl extends ModelServiceImpl<BuilderTwinning
 //                TwinningDefinition copyOldTwinningDefinition = JSON.parseObject(JSON.toJSONString(oldTwinningDefinition), TwinningDefinition.class);
                 // 取子孪生体模型的原始定义（未构建定义）
                 BuilderTwinning builderTwinning = this.getById(relationNode.getId());
+                if (builderTwinning == null) {
+                    log.error("当前孪生体[{}]关系中的子孪生体[{}]不存在！请检查！", fullDefinition.getCode(), relationNode.getCode());
+                    continue;
+                }
                 TwinningDefinition oldTwinningDefinition = TwinningDefinition.from(builderTwinning.getData());
                 TwinningDefinition buildOldTwinningDefinition = oldTwinningDefinition.build(fullDefinition);
                 if (buildOldTwinningDefinition == null) {
@@ -280,7 +284,7 @@ public class BuilderTwinningServiceImpl extends ModelServiceImpl<BuilderTwinning
         // 删除缓存
         twinningManager.remove(builderTwinning.getId());
         // 删除关系
-        relationManager.unmanage(twinningDefinition);
+        relationManager.remove(twinningDefinition);
         return APIResponse.success();
     }
 
@@ -358,7 +362,7 @@ public class BuilderTwinningServiceImpl extends ModelServiceImpl<BuilderTwinning
 
     @Override
     protected void doRelationManager(BaseModelDefinition definition) {
-        relationManager.manage(definition);
+        relationManager.saveOrUpdate(definition);
     }
 
     @Override

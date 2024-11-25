@@ -282,11 +282,12 @@ public abstract class ModelServiceImpl<M extends BaseMapper<T>, T> extends Servi
                 continue;
             }
             this.doManager(fullDefinition);
-            fullDefinitionList.add(fullDefinition);
+            this.doRelationManager(definition);
+//            fullDefinitionList.add(fullDefinition);
         }
-        for (BaseModelDefinition fullDefinition : fullDefinitionList) {
-            this.doRelationManager(fullDefinition);
-        }
+//        for (BaseModelDefinition fullDefinition : fullDefinitionList) {
+//            this.doRelationManager(fullDefinition);
+//        }
 //        if (tempFailList.size() == 0) {
 //            return;
 //        }
