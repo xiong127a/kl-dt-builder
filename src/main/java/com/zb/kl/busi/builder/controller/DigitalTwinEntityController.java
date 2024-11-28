@@ -6,12 +6,12 @@ import com.zb.kl.kldtcommons.entity.DigitalTwinEntity;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import javax.annotation.Resource;
 import java.util.List;
 
 /**
@@ -23,7 +23,7 @@ import java.util.List;
 @RequestMapping("/digitalTwinEntity")
 public class DigitalTwinEntityController {
 
-    @Autowired
+    @Resource
     private DigitalTwinEntityService digitalTwinEntityService;
 
     @ApiOperation(value = "根据实体code查询实体名称",notes = "根据实体code查询实体名称")
