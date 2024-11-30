@@ -4,6 +4,7 @@ import cn.hutool.core.util.StrUtil;
 import com.zb.kl.kldtmetadata.metadata.BaseModelDefinition;
 import com.zb.kl.kldtmetadata.metadata.TwinningDefinition;
 import com.zb.kl.kldtskeleton.parser.managers.InternalTwinningManager;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
 import javax.annotation.Resource;
@@ -15,6 +16,7 @@ import java.util.*;
  * @author qianyue
  * @since 2024-01-30
  */
+@Slf4j
 @Component
 public class TwinningManager extends BuilderManager {
 
@@ -110,6 +112,9 @@ public class TwinningManager extends BuilderManager {
             if (parentDefinition == null) {
                 // 获取内置孪生体   TODO 是否递归
                 parentDefinition = internalTwinningManager.get(definition.getParentId());
+                if (parentDefinition == null) {
+                    log.warn("The parent twin[id:{}] of the current twin[id:{}, code:{}] does not exist!", definition.getParentId(), definition.getId(), definition.getCode());
+                }
             }
             return definition.build(parentDefinition);
         }
