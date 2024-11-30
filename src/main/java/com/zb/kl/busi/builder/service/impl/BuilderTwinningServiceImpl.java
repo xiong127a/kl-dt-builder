@@ -239,6 +239,13 @@ public class BuilderTwinningServiceImpl extends ModelServiceImpl<BuilderTwinning
                     && ModelType.DigitalTwin.name().equalsIgnoreCase(relationNode.getModelType().name())) {
 //                TwinningDefinition oldTwinningDefinition = (TwinningDefinition) twinningManager.get(relationNode.getId());
 //                TwinningDefinition copyOldTwinningDefinition = JSON.parseObject(JSON.toJSONString(oldTwinningDefinition), TwinningDefinition.class);
+
+                // 判断当前孪生体的子类是否包含当前孪生体及其父孪生体链
+                List<String> lineages = fullDefinition.getEntityReferences().getLineages();
+                if (lineages.contains(relationNode.getCode())) {
+                    log.error("当前孪生体的子孪生体数据不合法，子是自己或父！当前孪生体血缘链：{}, 当前孪生体的子孪生体Code：{}", lineages.toString(), relationNode.getCode());
+                    continue;
+                }
                 // 取子孪生体模型的原始定义（未构建定义）
                 BuilderTwinning builderTwinning = this.getById(relationNode.getId());
                 if (builderTwinning == null) {
