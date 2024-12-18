@@ -104,3 +104,13 @@ ignite:
     maxSize: 2147483648
     # 设置是否持久化到磁盘
     persistenceEnabled: true
+
+# zk注册中心
+zookeeper:
+  curator:
+    ip: dev-zk1:2181,dev-zk2:2181,dev-zk3:2181
+    sessionTimeOut: 50000
+    sleepMsBetweenRetry: 1000
+    maxRetries: 3
+    namespace: kl-dt-engine
+    connectionTimeoutMs: 50000
