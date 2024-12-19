@@ -38,32 +38,38 @@ public class ZkServiceDiscoveryImpl implements ApplicationRunner {
 
     @Override
     public void run(ApplicationArguments args) throws Exception {
-        serviceDiscovery = ServiceDiscoveryBuilder.builder(ServiceDetail.class)
-                .client(client)
-                .basePath(KL_DT_ENGINE)
-                .build();
-        serviceDiscovery.start();
+        try {
+            serviceDiscovery = ServiceDiscoveryBuilder.builder(ServiceDetail.class)
+                    .client(client)
+                    .basePath(KL_DT_ENGINE)
+                    .build();
+            serviceDiscovery.start();
 
-        // 每隔几秒获取服务列表
-//        while (true) {
-//            try {
-//                engineIpSet.clear();
-//                Collection<ServiceInstance<ServiceDetail>> services = serviceDiscovery.queryForInstances(KL_DT_ENGINE);
-//                for(ServiceInstance<ServiceDetail> service : services) {
-//                    String ip = service.getAddress();
-//                    Integer port = service.getPort();
-//                    engineIpSet.add(ip);
-//                }
-//                if(engineIpSet.size() > 0) {
-//                    //["192.168.6.86","192.168.6.104","192.168.6.87"]
-//                    log.info("注册的执行引擎服务IP地址engineIpSet={}", JSON.toJSON(engineIpSet));
-//                }
-//            }  catch (Exception e) {
-//                log.error("扫描注册的engine服务发生中断,e={}", e);
-//            }
-//            //停顿后继续扫描
-//            Thread.sleep(scanServiceTime);
-//        }
+            // 每隔几秒获取服务列表
+            new Thread(() -> {
+                while (true) {
+                    try {
+                        engineIpSet.clear();
+                        Collection<ServiceInstance<ServiceDetail>> services = serviceDiscovery.queryForInstances(KL_DT_ENGINE);
+                        for(ServiceInstance<ServiceDetail> service : services) {
+                            String ip = service.getAddress();
+                            Integer port = service.getPort();
+                            engineIpSet.add(ip);
+                        }
+                        if(engineIpSet.size() > 0) {
+                            //["192.168.6.86","192.168.6.104","192.168.6.87"]
+                            log.info("注册的执行引擎服务IP地址engineIpSet={}", JSON.toJSON(engineIpSet));
+                        }
+                        //停顿后继续扫描
+                        Thread.sleep(scanServiceTime);
+                    }  catch (Exception e) {
+                        log.error("扫描注册的engine服务发生中断,e={}", e);
+                    }
+                }
+            }).start();
+        } catch (Exception e) {
+            log.error("ZkServiceDiscoveryImpl.run异常,e={}", e);
+        }
 
     }
 
