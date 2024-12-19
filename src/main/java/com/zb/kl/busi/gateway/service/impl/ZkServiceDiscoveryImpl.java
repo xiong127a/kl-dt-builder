@@ -34,7 +34,7 @@ public class ZkServiceDiscoveryImpl implements ApplicationRunner {
     /**
      * 扫描服务间隔,单位:ms
      */
-    private static int scanServiceTime = 3000;
+    private static int scanServiceTime = 5000;
 
     @Override
     public void run(ApplicationArguments args) throws Exception {
