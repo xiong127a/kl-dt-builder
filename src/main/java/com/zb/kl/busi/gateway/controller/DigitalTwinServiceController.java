@@ -22,7 +22,7 @@ import javax.annotation.Resource;
 @Slf4j
 @Api(value = "孪生体服务",tags = "孪生体服务")
 @RestController
-@RequestMapping("/gigitalTwinService")
+@RequestMapping("/digitalTwinService")
 public class DigitalTwinServiceController {
 
     @Resource
