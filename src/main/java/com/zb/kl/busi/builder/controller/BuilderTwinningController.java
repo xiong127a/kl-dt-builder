@@ -3,6 +3,9 @@ package com.zb.kl.busi.builder.controller;
 import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.zb.kl.busi.builder.entity.BuilderTwinning;
 import com.zb.kl.busi.builder.service.IBuilderTwinningService;
 import com.zb.kl.busi.builder.service.impl.BuilderTwinningServiceImpl;
 import com.zb.kl.common.APIResponse;
@@ -188,5 +191,22 @@ public class BuilderTwinningController {
     @GetMapping(value = "/twinningTree")
     public APIResponse<Object> twinningTree(String pid, String center) {
         return APIResponse.success(twinningService.twinningTree(StrUtil.isNotEmpty(pid) ? pid : ModelType.DigitalTwin.name(), center));
+    }
+
+    @ApiOperation(value = "构建列表（Builder数据）", notes = "查询Builder模块所有孪生体数据（非定义数据）")
+    @GetMapping(value = "/list")
+    public APIResponse<List<BuilderTwinning>> list() {
+        return APIResponse.success(twinningService.list());
+    }
+
+    @ApiOperation(value = "构建列表（分页、Builder数据）", notes = "分页查询Builder模块孪生体数据（非定义数据）")
+    @ApiImplicitParams(value = {
+            @ApiImplicitParam(paramType = "query", name = "current", value = "当前页", required = false, dataType = "Integer"),
+            @ApiImplicitParam(paramType = "query", name = "size", value = "页大小", required = false, dataType = "Integer")
+    })
+    @GetMapping(value = "/page")
+    public APIResponse<IPage<BuilderTwinning>> page(@RequestParam(defaultValue = "1") int current,
+                                                    @RequestParam(defaultValue = "20") int size) {
+        return APIResponse.success(twinningService.page(new Page<>(current, size)));
     }
 }

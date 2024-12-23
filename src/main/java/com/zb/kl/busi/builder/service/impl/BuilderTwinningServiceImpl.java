@@ -492,12 +492,34 @@ public class BuilderTwinningServiceImpl extends ModelServiceImpl<BuilderTwinning
     }
 
     @Override
+    public boolean deleteAll() {
+        // TODO ```````````````````````````````````````
+        LambdaQueryWrapper<BuilderTwinning> twinningWrapper = new LambdaQueryWrapper<>();
+        this.remove(twinningWrapper);
+        return super.deleteAll();
+    }
+
+    @Override
     protected APIResponse<Object> mainRelease(BaseModelDefinition definition) {
         APIResponse<Object> response = super.mainRelease(definition);
         // 构建完整模型
         BaseModelDefinition fullDefinition = this.buildFull(definition);
         executorService.collectSend((TwinningDefinition) fullDefinition, fullDefinition.getCode(), null);
         return response;
+    }
+
+    /**
+     * 恢复当前所有孪生体到引擎中（默认引擎没有可执行孪生体实例）
+     * @return 响应
+     */
+    public APIResponse<Object> restoreRelease() {
+        List<BuilderTwinning> list = this.list();
+        for (BuilderTwinning builderTwinning : list) {
+            TwinningDefinition definition = JSON.parseObject(builderTwinning.getData(), TwinningDefinition.class);
+            BaseModelDefinition fullDefinition = this.buildFull(definition);
+            executorService.collectSend((TwinningDefinition) fullDefinition, fullDefinition.getCode(), null);
+        }
+        return APIResponse.success();
     }
 
     @Override

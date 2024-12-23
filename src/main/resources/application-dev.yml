@@ -71,6 +71,8 @@ app:
     preCreateUrl: http://%s:7667/kunlun/digitalTwin/preCreate
     activeUrl: http://%s:7667/kunlun/digitalTwin/active
     rollbackUrl: http://%s:7667/kunlun/digitalTwin/rollback
+    backupUrl: http://${engine.address}/kunlun/backup/createSnapshot
+    restoreUrl: http://${engine.address}/kunlun/backup/restoreSnapshot
 
 minio:
   endpoint: http://192.168.5.224 # http://192.168.1.44
@@ -104,6 +106,9 @@ ignite:
     maxSize: 2147483648
     # 设置是否持久化到磁盘
     persistenceEnabled: true
+
+engine:
+  address: 192.168.6.104:7667
 
 # zk注册中心
 zookeeper:

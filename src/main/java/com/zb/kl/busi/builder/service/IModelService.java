@@ -55,4 +55,6 @@ public interface IModelService<T> {
      * @param isSearch 是否查询数据库
      */
     default void regain(int current, int size, List<T> notBuildList, boolean isSearch) {}
+
+    default boolean deleteAll() { return false; }
 }
