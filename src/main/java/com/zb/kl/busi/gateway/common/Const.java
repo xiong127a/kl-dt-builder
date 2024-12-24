@@ -23,15 +23,19 @@ public class Const {
     public static final String GATEWAY_TWINIP = "gateway:twinIp:";
 
     /**
-     * 直接调用孪生体
-     * key=gateway:twinService:【能力中心id】_【twinCode】
-     * hashKey=IP   value=【线程code】
-     */
-    public static final String GATEWAY_TWINSERVICE = "gateway:twinService:";
-
-    /**
-     * 记录孪生体所在节点IP
+     * 记录孪生体所在节点IP，DIGITAL:TWIN:【twinCode】
+     * key：DIGITAL:TWIN:DT_approachTower
+     * hashKey：192.168.6.104
+     * hashValue：3
      */
     public static final String DIGITAL_TWIN = "DIGITAL:TWIN:";
+
+    /**
+     * 孪生体实例分布信息
+     * key：digitalTwinInstancePlan
+     * hashKey：1 //版本号，从1开始累加
+     * hashValue：{"192.168.6.104":["twinCode_1","twinCode_2"],"192.168.6.87":["twinCode_3","twinCode_4","twinCode_5"],"192.168.6.86":["twinCode_6","twinCode_7"]}
+     */
+    public static final String DIGITAL_TWIN_INSTANCE_PLAN = "digitalTwinInstancePlan";
 
 }

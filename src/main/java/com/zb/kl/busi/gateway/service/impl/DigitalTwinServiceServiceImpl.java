@@ -1,7 +1,9 @@
 package com.zb.kl.busi.gateway.service.impl;
 
+import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.text.CharSequenceUtil;
 import com.alibaba.fastjson.JSON;
+import com.alibaba.fastjson.JSONObject;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.zb.kl.busi.gateway.common.Const;
 import com.zb.kl.busi.gateway.common.StatusConst;
@@ -11,13 +13,13 @@ import com.zb.kl.busi.gateway.service.LoadService;
 import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.ResponseCode;
 import com.zb.kl.kldtcommons.entity.dto.RequestParamDto;
+import com.zb.kl.kldtskeleton.utils.IgniteCacheAble;
 import com.zb.kl.util.OkHttpCli;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
-import java.util.HashMap;
-import java.util.Map;
+import java.util.*;
 import java.util.concurrent.TimeoutException;
 
 /**
@@ -36,6 +38,8 @@ public class DigitalTwinServiceServiceImpl implements IDigitalTwinServiceService
     private  ObjectMapper objectMapper;
     @Resource
     private OkHttpCli okHttpCli;
+    @Resource
+    private IgniteCacheAble igniteCacheAble;
     public static final String PROTOCOL = "http://";
     //接口调用最大次数限制
     private static int maxRetries = 2;
@@ -96,18 +100,73 @@ public class DigitalTwinServiceServiceImpl implements IDigitalTwinServiceService
                 }
             }
 
-            //请求不成功时
+            //调用请求不成功时
             if (!ResponseCode.SUCCESS.getCode().equals(apiResponse.getCode())) {
                 log.error("initTwinServiceByTwinCode-调用engine失败,url={},入参={},结果={}", url, JSON.toJSON(requestParamDto), JSON.toJSON(apiResponse));
                 return APIResponse.failure(1, "engine调用异常,url=" + url + ",入参=" + JSON.toJSON(requestParamDto) + ",结果=" + JSON.toJSON(apiResponse));
             }
             //成功时
-            log.info("initTwinServiceByTwinCode-调用engine成功,url={},入参={},结果={}", url, JSON.toJSON(requestParamDto), JSON.toJSON(apiResponse));
-            return apiResponse;
-
+            log.info("initTwinServiceByTwinCode-调用engine,url={},入参={},结果={}", url, JSON.toJSON(requestParamDto), JSON.toJSON(apiResponse));
+            //判断执行引擎执行结果状态是否成功
+            JSONObject twinResultJsonObj = JSON.parseObject((String) apiResponse.getData());
+            if (twinResultJsonObj.containsKey("code") && twinResultJsonObj.get("code").equals(StatusConst.ENGINE_SUCCESS_CODE)) {
+                JSONObject twinResultDataObj = twinResultJsonObj.getJSONObject("data");
+                //创建孪生体实例计划
+                createTwinInstancePlan(twinCode, serverIP);
+                return APIResponse.success(twinResultDataObj);
+            } else {
+                String message = twinResultJsonObj.getString("message");
+                return APIResponse.failure(-1, message);
+            }
         } catch (Exception e) {
             log.error("initTwinServiceByTwinCode-调用engine异常,e={}", e);
             return APIResponse.failure(-1, "调用engine异常", e);
+        }
+    }
+
+    /**
+     * 创建拓扑计划，用于备份恢复
+     * @param twinCode
+     * @param serverIP
+     *
+     * key：digitalTwinInstancePlan
+     * hashKey：1 //版本号，从1开始累加
+     * hashValue：{"192.168.6.104":["twinCode_1","twinCode_2"],"192.168.6.87":["twinCode_3","twinCode_4","twinCode_5"],"192.168.6.86":["twinCode_6","twinCode_7"]}
+     */
+    private void createTwinInstancePlan(String twinCode, String serverIP) {
+        try {
+            Map<Integer, Map> digitalTwinInstancePlan = igniteCacheAble.getHashEntries(Const.DIGITAL_TWIN_INSTANCE_PLAN);
+            if (CollUtil.isNotEmpty(digitalTwinInstancePlan)){
+                //只保留最新版本，只有一条数据，取0就行
+                Integer versionNum = digitalTwinInstancePlan.keySet().iterator().next();
+                //digitalTwinInstanceMap结构：{"192.168.6.104":["twinCode_1","twinCode_2"],"192.168.6.87":["twinCode_3","twinCode_4","twinCode_5"],"192.168.6.86":["twinCode_6","twinCode_7"]}
+                Map<String, Set<String>> digitalTwinInstanceMap = digitalTwinInstancePlan.get(versionNum);
+                //serverIP相同、twinCode不同时
+                if (digitalTwinInstanceMap.containsKey(serverIP)){
+                    Set<String> twinCodeSet = digitalTwinInstanceMap.get(serverIP);
+                    if (CollUtil.isNotEmpty(twinCodeSet)){
+                        twinCodeSet.add(twinCode);
+                    }else{
+                        twinCodeSet = new HashSet<>();
+                        twinCodeSet.add(twinCode);
+                    }
+                }else{
+                    //serverIP、twinCode都不同时
+                    Set<String> twinCodeSet = new HashSet<>();
+                    twinCodeSet.add(twinCode);
+                    digitalTwinInstanceMap.put(serverIP, twinCodeSet);
+                }
+                igniteCacheAble.addHashValue(Const.DIGITAL_TWIN_INSTANCE_PLAN, versionNum, digitalTwinInstanceMap);
+            }else{
+                //拓扑计划初次生成,版本号为1
+                Map<String, Set> digitalTwinInstanceMap = new HashMap<>();
+                Set<String> twinCodeSet = new HashSet<>();
+                twinCodeSet.add(twinCode);
+                digitalTwinInstanceMap.put(serverIP, twinCodeSet);
+                igniteCacheAble.addHashValue(Const.DIGITAL_TWIN_INSTANCE_PLAN, 1, digitalTwinInstanceMap);
+            }
+        } catch (Exception e) {
+            log.error("createTwinInstancePlan异常,e={}", e);
         }
     }
 
