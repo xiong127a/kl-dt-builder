@@ -48,7 +48,7 @@ public class TwinServiceByTwinCodeRoundRobinService implements LoadService {
      */
     @Override
     public String getServerIP(RequestParamDto requestParamDto) {
-        Set<String> engineIpSet = ZkServiceDiscoveryImpl.engineIpSet;
+        Set<String> engineIpSet = ZkServiceDiscoveryImpl.registeredEngineIpSet;
         //最终要调用的服务器IP
         String serverIP = null;
         try {

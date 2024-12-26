@@ -137,8 +137,8 @@ public class DigitalTwinServiceServiceImpl implements IDigitalTwinServiceService
         try {
             Map<Integer, Map> digitalTwinInstancePlan = igniteCacheAble.getHashEntries(Const.DIGITAL_TWIN_INSTANCE_PLAN);
             if (CollUtil.isNotEmpty(digitalTwinInstancePlan)){
-                //只保留最新版本，只有一条数据，取0就行
-                Integer versionNum = digitalTwinInstancePlan.keySet().iterator().next();
+                //只保留最新版本，为防止出现垃圾数据，此处取数字最大的版本号
+                Integer versionNum = Collections.max(digitalTwinInstancePlan.keySet());
                 //digitalTwinInstanceMap结构：{"192.168.6.104":["twinCode_1","twinCode_2"],"192.168.6.87":["twinCode_3","twinCode_4","twinCode_5"],"192.168.6.86":["twinCode_6","twinCode_7"]}
                 Map<String, Set<String>> digitalTwinInstanceMap = digitalTwinInstancePlan.get(versionNum);
                 //serverIP相同、twinCode不同时
