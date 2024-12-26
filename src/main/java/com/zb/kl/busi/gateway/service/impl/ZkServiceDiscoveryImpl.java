@@ -1,7 +1,6 @@
 package com.zb.kl.busi.gateway.service.impl;
 
 import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson.JSON;
 import com.zb.kl.busi.gateway.common.Const;
 import com.zb.kl.busi.gateway.service.IDigitalTwinServiceService;
@@ -12,13 +11,16 @@ import org.apache.curator.x.discovery.ServiceDiscovery;
 import org.apache.curator.x.discovery.ServiceDiscoveryBuilder;
 import org.apache.curator.x.discovery.ServiceInstance;
 import org.omg.CORBA.ServiceDetail;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.stereotype.Component;
 
 import javax.annotation.Resource;
 import java.util.*;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.TimeUnit;
 
 /**
  * 服务发现 （Springboot 启动成功后 监听服务注册）
@@ -27,6 +29,7 @@ import java.util.*;
 @Component
 public class ZkServiceDiscoveryImpl implements ApplicationRunner {
 
+    //engine往zk注册的命名空间
     public static final String KL_DT_ENGINE = "kl-dt-engine";
     @Resource
     private CuratorFramework client;
@@ -35,18 +38,21 @@ public class ZkServiceDiscoveryImpl implements ApplicationRunner {
     @Resource
     private IDigitalTwinServiceService digitalTwinServiceService;
     private ServiceDiscovery<ServiceDetail> serviceDiscovery;
-    @Value("${engine.allEngineIps}")
-    private String allEngineIps;
-    //注册的engine服务IP列表,使用set去重
+    //全量的在线engine节点,builder启动3分钟后扫描的engine节点,扫描时只新增不移除,只有故障转移时才会移除
+    private Set<String> allEngineIpSet = new HashSet<>();
+    //注册的engine服务IP列表,每5s扫描一次,使用set去重
     public static Set<String> registeredEngineIpSet = new HashSet<>();
 
+    private final ScheduledExecutorService scheduler = Executors.newSingleThreadScheduledExecutor();
+    private final ExecutorService executorService = Executors.newSingleThreadExecutor();
+
     /**
-     * 扫描服务间隔,单位:ms
+     * 扫描服务间隔,单位:s
      */
-    private static int scanServiceTime = 5000;
+    private static int scanServiceTime = 5;
 
     @Override
-    public void run(ApplicationArguments args) throws Exception {
+    public void run(ApplicationArguments args) {
         try {
             serviceDiscovery = ServiceDiscoveryBuilder.builder(ServiceDetail.class)
                     .client(client)
@@ -55,53 +61,80 @@ public class ZkServiceDiscoveryImpl implements ApplicationRunner {
             serviceDiscovery.start();
 
             // 每隔几秒获取服务列表
-            new Thread(() -> {
-                while (true) {
-                    try {
-                        registeredEngineIpSet.clear();
-                        Collection<ServiceInstance<ServiceDetail>> services = serviceDiscovery.queryForInstances(KL_DT_ENGINE);
-                        for(ServiceInstance<ServiceDetail> service : services) {
-                            String ip = service.getAddress();
-                            Integer port = service.getPort();
-                            registeredEngineIpSet.add(ip);
-                        }
-                        if(registeredEngineIpSet.size() > 0) {
-                            //["192.168.6.86","192.168.6.104","192.168.6.87"]
-                            log.info("注册的执行引擎服务IP地址engineIpSet={}", JSON.toJSON(registeredEngineIpSet));
-                        }else{
-                            log.info("没有注册的执行引擎服务,请检查engine服务是否正常");
-                        }
-
-                        if (StrUtil.isNotEmpty(allEngineIps)){
-                            List<String> allEngineIpList = List.of(allEngineIps.split(","));
-                            //engine数量减少：即当前注册的engine服务有下线的
-                            if (registeredEngineIpSet.size() < allEngineIpList.size()){
-                                log.info("等待1分钟再检测是否有下线,减少因导致的的故障迁移,计时开始");
-                                //Thread.sleep(60000);
-                                Thread.sleep(6000);
-                                log.info("等待1分钟再检测是否有下线,减少因导致的的故障迁移,计时结束");
-                                //如果注册的引擎服务节点数小于正常的引擎数,则进行故障迁移,将非正常节点的孪生体服务转移到其它节点
-                                if (registeredEngineIpSet.size() < allEngineIpList.size() && allEngineIpList.containsAll(registeredEngineIpSet)) {
-                                    //找出registeredEngineIpSet中缺少哪些IP,将非正常节点的孪生体服务转移到其它节点
-                                    Set<String> failureEngineIps = new HashSet<>(allEngineIpList);
-                                    failureEngineIps.removeAll(registeredEngineIpSet);
-                                    //进行故障恢复
-                                    this.failureRecovery(failureEngineIps);
-                                }
-                            }
-                        }
-
-                        //停顿后继续扫描
-                        Thread.sleep(scanServiceTime);
-                    }  catch (Exception e) {
-                        log.error("扫描注册的engine服务发生中断,e={}", e);
+            scheduler.scheduleAtFixedRate(() -> {
+                try {
+                    //获取已注册的engine节点
+                    getRegisteredEnginds();
+                    if(CollUtil.isNotEmpty(registeredEngineIpSet)) {
+                        //["192.168.6.86","192.168.6.104","192.168.6.87"]
+                        log.info("注册的执行引擎服务IP地址engineIpSet={}", JSON.toJSON(registeredEngineIpSet));
+                    }else{
+                        log.info("没有注册的执行引擎服务,请检查engine服务是否正常");
+                        //进行下一次循环
+                        return;
                     }
+
+                }  catch (Exception e) {
+                    log.error("扫描注册的engine服务发生中断,e={}", e);
                 }
-            }).start();
+            }, 0, scanServiceTime, TimeUnit.SECONDS);
+
+            /**
+             * 检测是否进行故障转移任务
+             * 服务启动3分钟后开始扫描，每10s扫描一次（启动3分钟后认为所有engine节点都已启动完毕）
+             */
+            scheduler.scheduleAtFixedRate(() -> {
+                try {
+                    if (CollUtil.isEmpty(allEngineIpSet)){
+                        return;
+                    }
+                    //engine数量减少：即当前注册的engine服务有下线时,才判断是否要故障转移
+                    if (registeredEngineIpSet.size() < allEngineIpSet.size()){
+                        //TODO 此处测试，先暂时时间小些，记得放开
+                        long sleepTime = 6000;
+                        //long sleepTime = 180000;
+                        log.info("注册的engine服务节点数小于正常engine服务节点数,等待3分后再进行故障转移,以排除engine重启,注册的engine节点={},所有的engine节点={}", JSON.toJSON(registeredEngineIpSet), JSON.toJSON(allEngineIpSet));
+                        Thread.sleep(sleepTime);
+                        //重新获取已注册的engine节点
+                        getRegisteredEnginds();
+                        if (registeredEngineIpSet.size() < allEngineIpSet.size()) {
+                            log.info("等待{}ms后注册的engine服务节点数小于正常engine服务节点数,进行engine服务转移,注册的engine节点={},所有的engine节点={}", sleepTime, JSON.toJSON(registeredEngineIpSet), JSON.toJSON(allEngineIpSet));
+                            //failureEngineIps:下线的engine节点
+                            Set<String> failureEngineIps = new HashSet<>(allEngineIpSet);
+                            failureEngineIps.removeAll(registeredEngineIpSet);
+                            //进行故障转移
+                            this.failureRecovery(failureEngineIps);
+                            //故障转移完后将下线的engine节点从全量engine节点中移除,下次就不会再进行转移
+                            allEngineIpSet.removeAll(failureEngineIps);
+                        }
+                    }
+                } catch (Exception e) {
+                    log.error("故障转移扫描任务异常,e={}", e);
+                }
+            }, 60, 10, TimeUnit.SECONDS);
         } catch (Exception e) {
             log.error("ZkServiceDiscoveryImpl.run异常,e={}", e);
         }
+    }
 
+    /**
+     * 获取已注册的engine节点
+     */
+    private void getRegisteredEnginds() {
+        try {
+            //每次扫描时都清空,只记录当前注册的engine节点
+            registeredEngineIpSet.clear();
+            Collection<ServiceInstance<ServiceDetail>> services = serviceDiscovery.queryForInstances(KL_DT_ENGINE);
+            for(ServiceInstance<ServiceDetail> service : services) {
+                String ip = service.getAddress();
+                Integer port = service.getPort();
+                registeredEngineIpSet.add(ip);
+                //全量的engine节点,它每次扫描只会新增,只有在故障转移完后才会移除
+                allEngineIpSet.add(ip);
+            }
+        } catch (Exception e) {
+            log.error("getRegisteredEnginds异常,e={}", e);
+        }
     }
 
     /**
