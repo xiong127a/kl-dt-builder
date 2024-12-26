@@ -85,7 +85,8 @@ public class ZkServiceDiscoveryImpl implements ApplicationRunner {
              */
             scheduler.scheduleAtFixedRate(() -> {
                 try {
-                    if (CollUtil.isEmpty(allEngineIpSet)){
+                    //没有engine在线时不进行故障转移
+                    if (CollUtil.isEmpty(registeredEngineIpSet) || CollUtil.isEmpty(allEngineIpSet)){
                         return;
                     }
                     //engine数量减少：即当前注册的engine服务有下线时,才判断是否要故障转移
@@ -97,7 +98,8 @@ public class ZkServiceDiscoveryImpl implements ApplicationRunner {
                         Thread.sleep(sleepTime);
                         //重新获取已注册的engine节点
                         getRegisteredEnginds();
-                        if (registeredEngineIpSet.size() < allEngineIpSet.size()) {
+                        if (CollUtil.isNotEmpty(registeredEngineIpSet) && CollUtil.isNotEmpty(allEngineIpSet)
+                                && registeredEngineIpSet.size() < allEngineIpSet.size()) {
                             log.info("等待{}ms后注册的engine服务节点数小于正常engine服务节点数,进行engine服务转移,注册的engine节点={},所有的engine节点={}", sleepTime, JSON.toJSON(registeredEngineIpSet), JSON.toJSON(allEngineIpSet));
                             //failureEngineIps:下线的engine节点
                             Set<String> failureEngineIps = new HashSet<>(allEngineIpSet);
