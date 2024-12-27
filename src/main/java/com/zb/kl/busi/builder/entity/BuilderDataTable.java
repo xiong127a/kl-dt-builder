@@ -20,7 +20,7 @@ import java.time.LocalDateTime;
  * @since 2024-12-26 16:43:18
  */
 @Data
-@TableName("builder_data_table")
+@TableName(value = "builder_data_table", autoResultMap = true)
 @ApiModel(value = "builder_data_table对象", description = "builder_data_table对象")
 public class BuilderDataTable implements Serializable {
 
