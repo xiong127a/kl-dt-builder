@@ -1,9 +1,9 @@
 package com.zb.kl.runner;
 
-import com.zb.kl.busi.builder.service.IBuilderDataSchemaService;
 import com.zb.kl.busi.builder.service.IBuilderRelationService;
 import com.zb.kl.busi.builder.service.impl.BuilderAspectServiceImpl;
 import com.zb.kl.busi.builder.service.impl.BuilderDataSchemaServiceImpl;
+import com.zb.kl.busi.builder.service.impl.BuilderDataTableServiceImpl;
 import com.zb.kl.busi.builder.service.impl.BuilderTwinningServiceImpl;
 import com.zb.kl.kldtskeleton.parser.managers.InternalAspectManager;
 import com.zb.kl.kldtskeleton.parser.managers.InternalDigitalSystemManager;
@@ -38,6 +38,8 @@ public class MyApplicationRunner implements ApplicationRunner {
     @Resource
     private BuilderDataSchemaServiceImpl dataSchemaService;
     @Resource
+    private BuilderDataTableServiceImpl dataTableService;
+    @Resource
     private IBuilderRelationService relationService;
 
     @Override
@@ -65,8 +67,11 @@ public class MyApplicationRunner implements ApplicationRunner {
         aspectService.regain(current, size, null, true);
         twinningService.regain(current, size, null, true);
         dataSchemaService.regain(current, size, null, true);
+        dataTableService.regain(current, size, null, true);
         log.info("------- Model regain completed! -------");
         relationService.regain();
         log.info("------- Relationship regain completed! -------");
+
+        String s = "{\"code\":\"DT_test1_DT_wl\",\"createTime\":\"2024-12-19T15:39:08.528\",\"description\":\"\",\"entityReferences\":{\"lineages\":[],\"references\":[]},\"events\":[],\"fields\":[],\"id\":\"0c40da1d344146cebcaab922b8667dc5\",\"modelType\":\"DataTable\",\"name\":\"数据表测试1\",\"originType\":\"UserDef\",\"properties\":[{\"code\":\"Attr_test1\",\"createTime\":\"2024-12-19T15:39:08.528\",\"dataType\":\"JSON\",\"description\":\"\",\"extraInfos\":{},\"isEntityKey\":false,\"isLocalOnly\":false,\"isLogged\":false,\"isPersistent\":false,\"isPrivate\":false,\"isReadOnly\":false,\"name\":\"测试1\",\"order\":0,\"updateTime\":\"2024-12-19T15:39:08.528\"},{\"code\":\"Attr_t2\",\"createTime\":\"2024-12-19T15:39:08.528\",\"dataType\":\"Array\",\"description\":\"\",\"extraInfos\":{},\"isEntityKey\":false,\"isLocalOnly\":false,\"isLogged\":false,\"isPersistent\":false,\"isPrivate\":false,\"isReadOnly\":false,\"name\":\"t2\",\"order\":1,\"updateTime\":\"2024-12-19T15:39:08.528\"},{\"code\":\"Attr_test\",\"createTime\":\"2024-12-19T15:39:08.528\",\"dataType\":\"String\",\"description\":\"\",\"extraInfos\":{},\"isEntityKey\":false,\"isLocalOnly\":false,\"isLogged\":false,\"isPersistent\":false,\"isPrivate\":false,\"isReadOnly\":false,\"name\":\"test\",\"order\":2,\"updateTime\":\"2024-12-19T15:39:08.528\"}],\"serviceImplementations\":[],\"services\":[],\"subscriptions\":[],\"updateTime\":\"2024-12-19T15:39:08.528\"}";
     }
 }
