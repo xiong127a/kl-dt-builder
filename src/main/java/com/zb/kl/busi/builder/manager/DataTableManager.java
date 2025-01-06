@@ -1,8 +1,14 @@
 package com.zb.kl.busi.builder.manager;
 
+import cn.hutool.core.util.StrUtil;
+import com.zb.kl.kldtmetadata.metadata.AspectDefinition;
 import com.zb.kl.kldtmetadata.metadata.BaseModelDefinition;
+import com.zb.kl.kldtmetadata.metadata.DataTableDefinition;
 import com.zb.kl.kldtmetadata.metadata.TwinningDefinition;
+import com.zb.kl.kldtskeleton.parser.managers.InternalTwinningManager;
 import org.springframework.stereotype.Component;
+
+import javax.annotation.Resource;
 
 /**
  * .
@@ -12,6 +18,10 @@ import org.springframework.stereotype.Component;
  */
 @Component
 public class DataTableManager extends BuilderManager{
+
+//    @Resource
+//    private InternalDataTableManager internalDataTableManager;
+
     @Override
     public BaseModelDefinition getBuiltModelInAllScopesById(String id) {
         return null;
@@ -29,6 +39,14 @@ public class DataTableManager extends BuilderManager{
 
     @Override
     public BaseModelDefinition build(BaseModelDefinition currDefinition) {
+        if (currDefinition == null) {
+            return null;
+        }
+
+        DataTableDefinition definition = (DataTableDefinition) currDefinition;
+//        DataTableDefinition baseDefinition = internalAspectManager.get("AspectModel");
+        // 获取内置数字模型
+//        return definition.build(baseDefinition);
         return currDefinition;
     }
 }

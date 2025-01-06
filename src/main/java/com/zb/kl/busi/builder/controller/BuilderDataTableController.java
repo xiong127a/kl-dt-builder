@@ -36,7 +36,7 @@ import java.util.List;
 @Slf4j
 @Api(value = "构建-数据表模型",tags = "构建-数据表模型")
 @RestController
-@RequestMapping("/builderDataTable")
+@RequestMapping("/dataTable")
 public class BuilderDataTableController {
 
     @Resource

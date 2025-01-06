@@ -161,7 +161,7 @@ public class BuilderDataTableServiceImpl extends ModelServiceImpl<BuilderDataTab
         if (builderDataSchema == null) {
             return APIResponse.failure(ResponseCode.FAILED.getCode(), "参数错误：对应的数据模型不存在！");
         }
-        AspectDefinition aspectDefinition = DataTableDefinition.from(builderDataSchema.getData());
+        DataTableDefinition aspectDefinition = DataTableDefinition.from(builderDataSchema.getData());
         this.removeById(id);
         dataTableManager.remove(id);
         return APIResponse.success();
