@@ -71,6 +71,8 @@ app:
     preCreateUrl: http://%s:7667/kunlun/digitalTwin/preCreate
     activeUrl: http://%s:7667/kunlun/digitalTwin/active
     rollbackUrl: http://%s:7667/kunlun/digitalTwin/rollback
+    backupUrl: http://${engine.address}/kunlun/backup/createSnapshot
+    restoreUrl: http://${engine.address}/kunlun/backup/restoreSnapshot
 
 minio:
   endpoint: http://192.168.5.224 # http://192.168.1.44
@@ -114,3 +116,6 @@ zookeeper:
     maxRetries: 3
     namespace: kl-dt-engine
     connectionTimeoutMs: 50000
+
+engine:
+  address: 192.168.6.104:7667

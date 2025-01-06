@@ -32,6 +32,10 @@ public interface IModelService<T> {
         return null;
     }
 
+    default BaseModelDefinition getModelByCode(String code) {
+        return null;
+    }
+
     default BaseModelDefinition getAndBuildModelById(String id) {
         return null;
     }
