@@ -92,6 +92,15 @@ public class BuilderAspectController {
         return APIResponse.success(aspectService.getModelById(id));
     }
 
+    @ApiOperation(value = "模型查询（ByCode、自定义）", notes = "根据code查询数字模型定义（ByCode、自定义）")
+    @ApiImplicitParams(value = {
+            @ApiImplicitParam(paramType = "query", name = "code", value = "模型code", required = true, dataType = "String")
+    })
+    @GetMapping(value = "/getModelByCode")
+    public APIResponse<Object> getModelByCode(@RequestParam("code") String code) {
+        return APIResponse.success(aspectService.getModelByCode(code));
+    }
+
     @ApiOperation(value = "模型查询（多，含内置、自定义）", notes = "根据id集合查询数字模型定义集合（含内置、自定义）")
     @ApiImplicitParams(value = {
             @ApiImplicitParam(paramType = "query", name = "ids", value = "模型id集合", required = true, dataType = "String")

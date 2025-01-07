@@ -502,6 +502,9 @@ public class BuilderTwinningServiceImpl extends ModelServiceImpl<BuilderTwinning
     @Override
     protected APIResponse<Object> mainRelease(BaseModelDefinition definition) {
         APIResponse<Object> response = super.mainRelease(definition);
+        if (!ResponseCode.SUCCESS.getCode().equals(response.getCode())) {
+            return response;
+        }
         // 构建完整模型
         BaseModelDefinition fullDefinition = this.buildFull(definition);
         executorService.collectSend((TwinningDefinition) fullDefinition, fullDefinition.getCode(), null);

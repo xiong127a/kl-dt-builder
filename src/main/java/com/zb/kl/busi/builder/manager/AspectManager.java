@@ -1,10 +1,13 @@
 package com.zb.kl.busi.builder.manager;
 
+import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
 import com.zb.kl.kldtmetadata.metadata.AspectDefinition;
 import com.zb.kl.kldtmetadata.metadata.BaseModelDefinition;
+import com.zb.kl.kldtmetadata.types.AspectType;
 import com.zb.kl.kldtskeleton.parser.managers.InternalAspectManager;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
 import javax.annotation.Resource;
@@ -14,6 +17,7 @@ import javax.annotation.Resource;
  * @author qianyue
  * @since 2024-01-31
  */
+@Slf4j
 @Component
 public class AspectManager extends BuilderManager {
 
@@ -62,7 +66,21 @@ public class AspectManager extends BuilderManager {
         }
 
         AspectDefinition definition = (AspectDefinition) currDefinition;
-        AspectDefinition baseDefinition = internalAspectManager.get("AspectModel");
+        String category = definition.getCategory();
+        if (StrUtil.isBlank(category)) {
+            return null;
+        }
+        AspectDefinition baseDefinition;
+        AspectType from = AspectType.from(category);
+        if (AspectType.DATA_TABLE.equals(from)) {
+            baseDefinition = internalAspectManager.get("DataTableModel");
+        } else {
+            baseDefinition = internalAspectManager.get("AspectModel");
+        }
+        if (baseDefinition == null) {
+            log.error("内置数字模型不存在！请检查内置数字模型扫描模块！");
+            return null;
+        }
         // 获取内置数字模型
         return definition.build(baseDefinition);
     }

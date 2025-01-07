@@ -14,6 +14,7 @@ import com.zb.kl.common.ResponseCode;
 import com.zb.kl.kldtmetadata.metadata.AspectDefinition;
 import com.zb.kl.kldtmetadata.metadata.BaseModelDefinition;
 import com.zb.kl.kldtmetadata.metadata.TwinningDefinition;
+import com.zb.kl.kldtmetadata.types.AspectType;
 import com.zb.kl.kldtmetadata.types.ModelType;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -161,16 +162,19 @@ public class BuilderAspectServiceImpl extends ModelServiceImpl<BuilderAspectMapp
 
     @Override
     protected Object saveDefinitionObject(BaseModelDefinition currDefinition) {
-        BuilderAspect entity = this.getById(currDefinition.getId());
+        AspectDefinition aspectDefinition = (AspectDefinition) currDefinition;
+        BuilderAspect entity = this.getById(aspectDefinition.getId());
         if (entity == null) {
             entity = new BuilderAspect();
             entity.setCreateTime(LocalDateTime.now());
         }
-        entity.setId(currDefinition.getId());
-        entity.setCode(currDefinition.getCode());
-        entity.setAbility(currDefinition.getCentre());
+        entity.setId(aspectDefinition.getId());
+        entity.setCode(aspectDefinition.getCode());
+        entity.setName(aspectDefinition.getName());
+        entity.setCategory(Objects.requireNonNull(AspectType.from(aspectDefinition.getCategory())).getName());
+        entity.setAbility(aspectDefinition.getCentre());
         entity.setOwner("");
-        entity.setData(JSONObject.toJSONString(currDefinition));
+        entity.setData(JSONObject.toJSONString(aspectDefinition));
         entity.setUpdateTime(LocalDateTime.now());
         return this.saveOrUpdate(entity);
     }
@@ -229,6 +233,11 @@ public class BuilderAspectServiceImpl extends ModelServiceImpl<BuilderAspectMapp
     @Override
     public BaseModelDefinition getModelById(String id) {
         return aspectManager.get(id);
+    }
+
+    @Override
+    public BaseModelDefinition getModelByCode(String code) {
+        return aspectManager.getByCode(code);
     }
 
     @Override

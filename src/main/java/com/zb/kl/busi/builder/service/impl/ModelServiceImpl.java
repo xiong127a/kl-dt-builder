@@ -89,6 +89,9 @@ public abstract class ModelServiceImpl<M extends BaseMapper<T>, T> extends Servi
     protected APIResponse<Object> mainRelease(BaseModelDefinition definition) {
         // 构建完整模型
         BaseModelDefinition fullDefinition = this.buildFull(definition);
+        if (fullDefinition == null) {
+            return APIResponse.failure(ResponseCode.FAILED.getCode(), "模型发布失败！模型构建后结果为null！");
+        }
         // 存入数据库
         Object result = this.saveDefinitionObject(definition);
         // 缓存管理

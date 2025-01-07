@@ -1,8 +1,10 @@
 -- 下面是ignite创建表的sql
 
 CREATE TABLE BUILDER.builder_aspect (
-    id VARCHAR(50) PRIMARY KEY,
+    id VARCHAR(64) PRIMARY KEY,
     code VARCHAR(200),
+    name VARCHAR(200),
+    category VARCHAR(100),
     create_time TIMESTAMP,
     update_time TIMESTAMP,
     owner VARCHAR(50),
