@@ -66,8 +66,8 @@ public class MyApplicationRunner implements ApplicationRunner {
         int size = 100;
         aspectService.regain(current, size, null, true);
         twinningService.regain(current, size, null, true);
-        dataSchemaService.regain(current, size, null, true);
-        dataTableService.regain(current, size, null, true);
+//        dataSchemaService.regain(current, size, null, true);
+//        dataTableService.regain(current, size, null, true);
         log.info("------- Model regain completed! -------");
         relationService.regain();
         log.info("------- Relationship regain completed! -------");

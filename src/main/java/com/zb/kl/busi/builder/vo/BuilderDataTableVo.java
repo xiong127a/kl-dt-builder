@@ -21,6 +21,7 @@ import java.io.Serializable;
  */
 @ApiModel(value = "builder_data_table请求对象",description = "builder_data_table请求对象")
 @Data
+@Deprecated
 public class BuilderDataTableVo extends BuilderDataTable implements Serializable {
 
     @TableField(exist = false)

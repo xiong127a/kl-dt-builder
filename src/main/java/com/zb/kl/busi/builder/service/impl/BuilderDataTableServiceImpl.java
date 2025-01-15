@@ -39,6 +39,7 @@ import javax.annotation.Resource;
 @Slf4j
 @Service
 @Transactional
+@Deprecated
 public class BuilderDataTableServiceImpl extends ModelServiceImpl<BuilderDataTableMapper, BuilderDataTable> implements IBuilderDataTableService {
 
     @Autowired

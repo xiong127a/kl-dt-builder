@@ -27,9 +27,10 @@ import java.util.List;
  * @since 2024-09-24 18:00:33
  */
 @Slf4j
-@Api(value = "构建-数据模型",tags = "构建-数据模型")
+@Api(value = "构建-数据模型（过期）",tags = "构建-数据模型（过期）")
 @RestController
 @RequestMapping("/dataSchema")
+@Deprecated
 public class BuilderDataSchemaController {
 
     @Resource

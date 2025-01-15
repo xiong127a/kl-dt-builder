@@ -37,6 +37,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Slf4j
 @Service
 @Transactional
+@Deprecated
 public class BuilderDataSchemaServiceImpl extends ModelServiceImpl<BuilderDataSchemaMapper, BuilderDataSchema> implements IBuilderDataSchemaService {
 
     @Autowired

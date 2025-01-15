@@ -23,6 +23,7 @@ import java.util.List;
  * @author qianyue
  * @since 2024-12-26 16:43:18
  */
+@Deprecated
 public interface IBuilderDataTableService extends IService<BuilderDataTable> {
 
 

@@ -10,6 +10,7 @@ import org.springframework.stereotype.Component;
  * @since 2024-09-24
  */
 @Component
+@Deprecated
 public class DataSchemaManager extends BuilderManager{
     @Override
     public BaseModelDefinition getBuiltModelInAllScopesById(String id) {

@@ -34,9 +34,10 @@ import java.util.List;
  * @since 2024-12-26 16:43:18
  */
 @Slf4j
-@Api(value = "构建-数据表模型",tags = "构建-数据表模型")
+@Api(value = "构建-数据表模型（过期）",tags = "构建-数据表模型（过期）")
 @RestController
 @RequestMapping("/dataTable")
+@Deprecated
 public class BuilderDataTableController {
 
     @Resource

@@ -17,6 +17,7 @@ import javax.annotation.Resource;
  * @since 2024-09-24
  */
 @Component
+@Deprecated
 public class DataTableManager extends BuilderManager{
 
 //    @Resource

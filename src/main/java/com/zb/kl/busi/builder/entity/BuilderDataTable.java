@@ -22,6 +22,7 @@ import java.time.LocalDateTime;
 @Data
 @TableName(value = "builder_data_table", autoResultMap = true)
 @ApiModel(value = "builder_data_table对象", description = "builder_data_table对象")
+@Deprecated
 public class BuilderDataTable implements Serializable {
 
     @Serial
