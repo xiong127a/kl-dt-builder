@@ -73,7 +73,7 @@ public class AspectManager extends BuilderManager {
         AspectDefinition baseDefinition;
         AspectType from = AspectType.from(category);
         if (AspectType.DATA_TABLE.equals(from)) {
-            baseDefinition = internalAspectManager.get("DataTableModel");
+            baseDefinition = internalAspectManager.get("DataTable");
         } else {
             baseDefinition = internalAspectManager.get("AspectModel");
         }
