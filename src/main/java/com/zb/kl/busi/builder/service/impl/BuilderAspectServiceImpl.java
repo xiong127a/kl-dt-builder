@@ -88,7 +88,7 @@ public class BuilderAspectServiceImpl extends ModelServiceImpl<BuilderAspectMapp
             // 预更新成功则发送激活指令
             callService.confirmOperation(response.getData());
             // 更新数字模型库表
-            this.saveDefinitionObject(aspectDefinition);
+            this.saveDefinitionObject(definition);
             // 更新数字模型缓存
             this.doManager(aspectDefinition);
         } else {
