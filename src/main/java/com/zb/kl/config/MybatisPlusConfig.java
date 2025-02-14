@@ -19,7 +19,8 @@ public class MybatisPlusConfig {
     public MybatisPlusInterceptor mybatisPlusInterceptor() {
         MybatisPlusInterceptor mybatisPlusInterceptor = new MybatisPlusInterceptor();
         PaginationInnerInterceptor innerInterceptor = new PaginationInnerInterceptor(DbType.H2);
-        innerInterceptor.setOverflow(true);
+        // 设置请求的页面大于最大页后操作， true调回到首页，false 继续请求  默认false
+        //innerInterceptor.setOverflow(true);
         mybatisPlusInterceptor.addInnerInterceptor(innerInterceptor);
         return mybatisPlusInterceptor;
     }

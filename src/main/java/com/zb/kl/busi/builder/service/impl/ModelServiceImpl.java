@@ -257,7 +257,7 @@ public abstract class ModelServiceImpl<M extends BaseMapper<T>, T> extends Servi
 //            wrapper.orderByAsc("create_time");
 //            page = this.page(new Page<>(current, size), wrapper);
             page = this.page(new Page<>(current, size));
-            if (page.getRecords().isEmpty() || page.getRecords().size() < size) {
+            if (page.getRecords().isEmpty() || page.getRecords().size() < size || page.getRecords().size() == page.getTotal()) {
                 isSearch = false;
             }
         }
