@@ -8,9 +8,12 @@ import com.zb.kl.kldtmetadata.metadata.RelationshipDefinition;
 import com.zb.kl.kldtmetadata.metadata.TwinningDefinition;
 import com.zb.kl.kldtmetadata.types.ModelType;
 import com.zb.kl.kldtmetadata.types.RelationshipType;
+import com.zb.kl.kldtmetadata.types.relation.RNode;
+import com.zb.kl.kldtmetadata.types.relation.RelationNode;
 import org.springframework.stereotype.Component;
 
 import javax.annotation.Resource;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
@@ -364,6 +367,17 @@ public class RelationManager {
         retObj.put("refers", refers.get(alias));
         retObj.put("beRefers", beRefers.get(alias));
         return retObj;
+    }
+
+    public Set<String> keySet() {
+        Set<String> set = new HashSet<>();
+        if (!refers.keySet().isEmpty()) {
+            set.addAll(refers.keySet());
+        }
+        if (!beRefers.keySet().isEmpty()) {
+            set.addAll(beRefers.keySet());
+        }
+        return set;
     }
 
     /**

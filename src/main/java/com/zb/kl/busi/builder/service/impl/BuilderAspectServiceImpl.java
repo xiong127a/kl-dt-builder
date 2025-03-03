@@ -5,7 +5,7 @@ import com.alibaba.fastjson.JSONObject;
 import com.zb.kl.busi.builder.entity.BuilderAspect;
 import com.zb.kl.busi.builder.manager.AspectManager;
 import com.zb.kl.busi.builder.manager.RelationManager;
-import com.zb.kl.busi.builder.manager.RelationNode;
+import com.zb.kl.kldtmetadata.types.relation.RelationNode;
 import com.zb.kl.busi.builder.manager.TwinningManager;
 import com.zb.kl.busi.builder.mapper.BuilderAspectMapper;
 import com.zb.kl.busi.builder.service.IBuilderAspectService;

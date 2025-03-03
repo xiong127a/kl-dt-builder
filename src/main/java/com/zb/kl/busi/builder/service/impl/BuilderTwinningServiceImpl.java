@@ -20,6 +20,7 @@ import com.zb.kl.kldtmetadata.metadata.*;
 import com.zb.kl.kldtmetadata.types.ModelType;
 import com.zb.kl.kldtmetadata.types.RelationshipType;
 import com.zb.kl.kldtcommons.utils.response.RC;
+import com.zb.kl.kldtmetadata.types.relation.RelationNode;
 import com.zb.kl.util.DigitalTwinJsonUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
