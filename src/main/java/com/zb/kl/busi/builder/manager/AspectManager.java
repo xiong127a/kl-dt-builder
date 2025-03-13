@@ -5,8 +5,14 @@ import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
 import com.zb.kl.kldtmetadata.metadata.AspectDefinition;
 import com.zb.kl.kldtmetadata.metadata.BaseModelDefinition;
+import com.zb.kl.kldtmetadata.metadata.annotations.KLAspectModel;
 import com.zb.kl.kldtmetadata.types.AspectType;
+import com.zb.kl.kldtmetadata.types.LLMType;
 import com.zb.kl.kldtskeleton.parser.managers.InternalAspectManager;
+import com.zb.kl.kldtskeleton.skeleton.AspectModel;
+import com.zb.kl.kldtskeleton.skeleton.ChatModel;
+import com.zb.kl.kldtskeleton.skeleton.DataTableModel;
+import com.zb.kl.kldtskeleton.skeleton.LLMModel;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
@@ -73,9 +79,18 @@ public class AspectManager extends BuilderManager {
         AspectDefinition baseDefinition;
         AspectType from = AspectType.from(category);
         if (AspectType.DATA_TABLE.equals(from)) {
-            baseDefinition = internalAspectManager.get("DataTable");
+            baseDefinition = internalAspectManager.get(this.getAspectModelName(DataTableModel.class));
+        } else if (AspectType.LLM.equals(from)) {
+            LLMType llmType = definition.getLlmType();
+            if (LLMType.TEXT.equals(llmType)) {
+                baseDefinition = internalAspectManager.get(this.getAspectModelName(LLMModel.class));
+            } else if (LLMType.CHAT.equals(llmType)) {
+                baseDefinition = internalAspectManager.get(this.getAspectModelName(ChatModel.class));
+            } else {
+                return null;
+            }
         } else {
-            baseDefinition = internalAspectManager.get("AspectModel");
+            baseDefinition = internalAspectManager.get(this.getAspectModelName(AspectModel.class));
         }
         if (baseDefinition == null) {
             log.error("内置数字模型不存在！请检查内置数字模型扫描模块！");
@@ -83,6 +98,11 @@ public class AspectManager extends BuilderManager {
         }
         // 获取内置数字模型
         return definition.build(baseDefinition);
+    }
+
+    private String getAspectModelName(Class<?> modelClass) {
+        KLAspectModel annotation = modelClass.getAnnotation(KLAspectModel.class);
+        return annotation != null ? annotation.name() : null;
     }
 
     /**
