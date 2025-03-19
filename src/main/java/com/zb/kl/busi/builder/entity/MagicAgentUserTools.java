@@ -66,6 +66,13 @@ public class MagicAgentUserTools implements Serializable {
     private String toolsDesc;
 
     /**
+     * 状态
+     */
+    @ApiModelProperty("工具状态:0-禁用;1-启用")
+    @TableField("TOOLS_STATE")
+    private String toolsState;
+
+    /**
      * 工具类别
      */
     @ApiModelProperty("工具类别,Word,Excel,Ppt")
