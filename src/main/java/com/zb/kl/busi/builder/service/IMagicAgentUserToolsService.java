@@ -19,4 +19,7 @@ public interface IMagicAgentUserToolsService extends IService<MagicAgentUserTool
     void deleteMagicAgentUserToolsById(String id);
 
     void updateToolState(String id, String toolState);
+
+    List<MagicAgentUserTools> getMagicAgentUserToolsByToolCodesAndUserId(List<String> toolCodes, String userId);
+
 }

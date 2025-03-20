@@ -15,6 +15,8 @@ import java.util.List;
 @RequiredArgsConstructor
 public class MagicAgentUserToolsServiceImpl extends ServiceImpl<MagicAgentUserToolsMapper, MagicAgentUserTools> implements IMagicAgentUserToolsService {
 
+    private final MagicAgentUserToolsMapper magicAgentUserToolsMapper;
+
     @Override
     public void saveMagicAgentUserTools(MagicAgentUserTools magicAgentUserTools) {
         save(magicAgentUserTools);
@@ -38,4 +40,10 @@ public class MagicAgentUserToolsServiceImpl extends ServiceImpl<MagicAgentUserTo
             updateById(magicAgentUserTools);
         }
     }
+
+    @Override
+    public List<MagicAgentUserTools> getMagicAgentUserToolsByToolCodesAndUserId(List<String> toolCodes, String userId) {
+        return magicAgentUserToolsMapper.selectByToolCodesAndUserId(String.join(",", toolCodes), userId);
+    }
+
 }
