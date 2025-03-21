@@ -193,6 +193,18 @@ public class BuilderTwinningController {
         return APIResponse.success(twinningService.twinningTree(StrUtil.isNotEmpty(pid) ? pid : ModelType.DigitalTwin.name(), center));
     }
 
+    @ApiOperation(value = "孪生体树（By条件、内、自、子）", notes = "动态根据条件查询该父模型下孪生体模型树JSON，可内置、自定义、是否含子节点")
+    @ApiImplicitParams(value = {
+            @ApiImplicitParam(paramType = "query", name = "pid", value = "父模型id", required = false, dataType = "String"),
+            @ApiImplicitParam(paramType = "query", name = "originType", value = "来源类型", required = false, dataType = "Integer"),
+            @ApiImplicitParam(paramType = "query", name = "isChild", value = "是否包含子节点", required = false, dataType = "Boolean")
+    })
+    @GetMapping(value = "/twinningTreeBy")
+    public APIResponse<Object> twinningTreeBy(@RequestParam(defaultValue = "") String pid, @RequestParam(defaultValue = "0")Integer originType, @RequestParam(defaultValue = "false")Boolean isChild) {
+//        return APIResponse.success(twinningService.twinningTree(StrUtil.isNotEmpty(pid) ? pid : ModelType.DigitalTwin.name(), originType, isChild));
+        return APIResponse.success(twinningService.twinningTree(pid, originType, isChild));
+    }
+
     @ApiOperation(value = "构建列表（Builder数据）", notes = "查询Builder模块所有孪生体数据（非定义数据）")
     @GetMapping(value = "/list")
     public APIResponse<List<BuilderTwinning>> list() {

@@ -623,6 +623,66 @@ public class BuilderTwinningServiceImpl extends ModelServiceImpl<BuilderTwinning
         return dataArr;
     }
 
+    @Override
+    public JSONArray twinningTree(String pid, int originType, boolean isChild) {
+        JSONArray dataArr = new JSONArray();
+        return twinningTree(dataArr, pid, originType, isChild);
+    }
+
+    public JSONArray twinningTree(JSONArray dataArr, String pid, int originType, boolean isChild) {
+        List<TwinningDefinition> listData = new ArrayList<>();
+        if (originType == 0 || originType >= 2) {
+            // 内置
+            Collection<TwinningDefinition> values = twinningManager.getInternalManager().values();
+            List<String> builtinIds = new ArrayList<>();
+            for (TwinningDefinition def : values) {
+                if (pid.equals(def.getParentId()) || (StrUtil.isEmpty(pid) && StrUtil.isEmpty(def.getParentId()))) {
+                    builtinIds.add(def.getName());
+                }
+            }
+            // 内置
+            for (String tid : builtinIds) {
+                TwinningDefinition twinningDefinition = twinningManager.getInternalManager().get(tid);
+                if (twinningDefinition != null) {
+                    listData.add(twinningDefinition);
+                }
+            }
+        }
+        if (originType == 1 || originType >= 2) {
+            // 自定义
+            LambdaQueryWrapper<BuilderTwinning> wrapper = new LambdaQueryWrapper<>();
+            wrapper.eq(BuilderTwinning::getParentId, pid);
+            List<BuilderTwinning> list = this.list(wrapper);
+            for (BuilderTwinning twinning : list) {
+                TwinningDefinition twinningDefinition = (TwinningDefinition) twinningManager.get(twinning.getId());
+                if (twinningDefinition != null) {
+                    listData.add(twinningDefinition);
+                }
+            }
+        }
+        for (TwinningDefinition twinningDefinition : listData) {
+            JSONObject eleObj = new JSONObject();
+            eleObj.put("label", twinningDefinition.getName());
+            eleObj.put("name", twinningDefinition.getName());
+            eleObj.put("code", twinningDefinition.getCode());
+            eleObj.put("id", twinningDefinition.getId());
+            eleObj.put("originType", twinningDefinition.getOriginType());
+            eleObj.put("description", twinningDefinition.getDescription());
+            eleObj.put("parentId", twinningDefinition.getParentId());
+            // 元定义上没有序号，是否增加
+//            eleObj.put("ordinal", twinningDefinition.get)
+            if (isChild) {
+                JSONArray subDataArr = new JSONArray();
+                twinningTree(subDataArr, twinningDefinition.getId(), originType, true);
+                if (!subDataArr.isEmpty()) {
+                    eleObj.put("children", subDataArr);
+                }
+            }
+            dataArr.add(eleObj);
+        }
+        return dataArr;
+    }
+
     @Deprecated
     public JSONArray twinningTree2(JSONArray dataArr, String pid, String center) {
         LambdaQueryWrapper<BuilderTwinning> wrapper = new LambdaQueryWrapper<>();

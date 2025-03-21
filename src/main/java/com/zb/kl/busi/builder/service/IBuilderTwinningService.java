@@ -31,4 +31,13 @@ public interface IBuilderTwinningService extends IService<BuilderTwinning> {
      * @return 孪生体模型树JSON
      */
     JSONArray twinningTree(String pid, String center);
+
+    /**
+     * 根据父模型id查询该父模型下孪生体模型树JSON
+     * @param pid 父模型id
+     * @param originType 来源类型（0:内置、1:自定义、2:全部）
+     * @param isChild 是否包含子节点
+     * @return 孪生体模型树JSON
+     */
+    JSONArray twinningTree(String pid, int originType, boolean isChild);
 }
