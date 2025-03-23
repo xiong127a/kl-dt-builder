@@ -18,6 +18,7 @@ import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.ResponseCode;
 import com.zb.kl.kldtmetadata.metadata.*;
 import com.zb.kl.kldtmetadata.types.ModelType;
+import com.zb.kl.kldtmetadata.types.OriginType;
 import com.zb.kl.kldtmetadata.types.RelationshipType;
 import com.zb.kl.kldtcommons.utils.response.RC;
 import com.zb.kl.kldtmetadata.types.relation.RelationNode;
@@ -364,12 +365,20 @@ public class BuilderTwinningServiceImpl extends ModelServiceImpl<BuilderTwinning
 
     @Override
     protected void doManager(BaseModelDefinition definition) {
+        // 内置孪生体暂不进行缓存管理
+        if (OriginType.Builtin.equals(definition.getOriginType())) {
+            return;
+        }
         // 缓存管理
         twinningManager.add(definition);
     }
 
     @Override
     protected void doRelationManager(BaseModelDefinition definition) {
+        // 内置孪生体暂不进行关系管理
+        if (OriginType.Builtin.equals(definition.getOriginType())) {
+            return;
+        }
         relationManager.saveOrUpdate(definition);
     }
 

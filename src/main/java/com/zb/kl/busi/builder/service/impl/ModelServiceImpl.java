@@ -15,6 +15,7 @@ import com.zb.kl.common.ResponseCode;
 import com.zb.kl.kldtmetadata.metadata.AspectDefinition;
 import com.zb.kl.kldtmetadata.metadata.BaseModelDefinition;
 import com.zb.kl.kldtmetadata.metadata.TwinningDefinition;
+import com.zb.kl.kldtmetadata.types.OriginType;
 import com.zb.kl.kldtmetadata.utils.ValidUtil;
 import com.zb.kl.kldtcommons.utils.response.R;
 import com.zb.kl.kldtcommons.utils.response.RC;
@@ -282,6 +283,9 @@ public abstract class ModelServiceImpl<M extends BaseMapper<T>, T> extends Servi
             BaseModelDefinition fullDefinition = this.buildFull(definition);
             if (fullDefinition == null) {
                 tempFailList.add(t);
+                continue;
+            }
+            if (OriginType.Builtin.equals(fullDefinition.getOriginType())) {
                 continue;
             }
             this.doManager(fullDefinition);
