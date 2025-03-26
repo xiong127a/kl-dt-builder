@@ -53,9 +53,9 @@ public class MagicAgentUserToolsServiceImpl extends ServiceImpl<MagicAgentUserTo
         if (toolCodes != null && !toolCodes.isEmpty()) {
             wrapper.in(MagicAgentUserTools::getToolCode, toolCodes);
         }
-        if (StrUtil.isNotEmpty(userId)) {
+        /*if (StrUtil.isNotEmpty(userId)) {
             wrapper.eq(MagicAgentUserTools::getUserId, userId);
-        }
+        }*/
         return this.list(wrapper);
     }
 
