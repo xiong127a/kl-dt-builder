@@ -1,18 +1,16 @@
 package com.zb.kl.busi.builder.service.impl;
 
-import cn.hutool.core.util.StrUtil;
+import cn.hutool.core.collection.CollUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.zb.kl.busi.builder.mapper.MagicAgentUserToolsMapper;
 import com.zb.kl.busi.builder.service.IMagicAgentUserToolsService;
-import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.PageInfo;
 import com.zb.kl.kldtcommons.entity.MagicAgentUserTools;
 import com.zb.kl.kldtmetadata.metadata.AiToolsDefinition;
 import com.zb.kl.kldtmetadata.metadata.AiToolsServiceDefinition;
-import com.zb.kl.kldtmetadata.metadata.ServiceDefinition;
 import com.zb.kl.kldtmetadata.types.OriginType;
 import com.zb.kl.kldtskeleton.parser.managers.InternalAiToolsManager;
 import com.zb.kl.util.PageUtils;
@@ -50,9 +48,10 @@ public class MagicAgentUserToolsServiceImpl extends ServiceImpl<MagicAgentUserTo
     public List<MagicAgentUserTools> listTools(List<String> toolCodes, String userId) {
         LambdaQueryWrapper<MagicAgentUserTools> wrapper = new LambdaQueryWrapper<>();
         //通过toolCodes、userId查询
-        if (toolCodes != null && !toolCodes.isEmpty()) {
+        /*if (toolCodes != null && !toolCodes.isEmpty()) {
             wrapper.in(MagicAgentUserTools::getToolCode, toolCodes);
-        }
+        }*/
+        wrapper.in(MagicAgentUserTools::getToolCode, toolCodes);
         /*if (StrUtil.isNotEmpty(userId)) {
             wrapper.eq(MagicAgentUserTools::getUserId, userId);
         }*/
@@ -65,9 +64,12 @@ public class MagicAgentUserToolsServiceImpl extends ServiceImpl<MagicAgentUserTo
                 .flatMap(aiToolsDefinition -> aiToolsDefinition.getAiToolsServices().stream())
                 .toList());
         List<AiToolsServiceDefinition> list = new ArrayList<>(services.stream().filter(e -> (e.getVisibleFlag() == null) || e.getVisibleFlag()).toList());
-        List<MagicAgentUserTools> customTools = this.listTools(toolCodes, userId);
-        List<AiToolsServiceDefinition> transfer = transfer(customTools);
-        list.addAll(transfer);
+        //toolCodes为空时不查自定义的
+        if (CollUtil.isNotEmpty(toolCodes)){
+            List<MagicAgentUserTools> customTools = this.listTools(toolCodes, userId);
+            List<AiToolsServiceDefinition> transfer = transfer(customTools);
+            list.addAll(transfer);
+        }
         return list;
     }
 
