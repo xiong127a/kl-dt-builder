@@ -646,7 +646,7 @@ public class BuilderTwinningServiceImpl extends ModelServiceImpl<BuilderTwinning
             List<String> builtinIds = new ArrayList<>();
             for (TwinningDefinition def : values) {
                 if (pid.equals(def.getParentId()) || (StrUtil.isEmpty(pid) && StrUtil.isEmpty(def.getParentId()))) {
-                    builtinIds.add(def.getName());
+                    builtinIds.add(def.getCode());
                 }
             }
             // 内置
