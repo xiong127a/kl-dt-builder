@@ -122,7 +122,7 @@ public class BuilderAspectServiceImpl extends ModelServiceImpl<BuilderAspectMapp
     protected APIResponse<Object> mainDelete(String id) {
         BuilderAspect builderAspect = this.getById(id);
         if (builderAspect == null) {
-            return APIResponse.failure(ResponseCode.FAILED.getCode(), "参数错误：对应的数字模型不存在！");
+            return APIResponse.success(ResponseCode.SUCCESS.getCode(), "参数错误：对应的数字模型不存在！");
         }
         AspectDefinition aspectDefinition = AspectDefinition.from(builderAspect.getData());
         JSONArray beRefersReferenceArr = relationManager.getBeRefersReferenceByModelType(aspectDefinition.alias(), ModelType.DigitalTwin);
