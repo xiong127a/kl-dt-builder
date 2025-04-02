@@ -90,7 +90,7 @@ public class TwinningManager extends BuilderManager {
         if (ids != null) {
             ids.remove(definition.getId());
         }
-        Set<String> ids2 = parentId2IdCache.get(definition.getCentre());
+        Set<String> ids2 = parentId2IdCache.get(((TwinningDefinition) definition).getParentId());
         if (ids2 != null) {
             ids2.remove(definition.getId());
         }
