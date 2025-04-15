@@ -102,7 +102,7 @@ public class AspectManager extends BuilderManager {
 
     private String getAspectModelName(Class<?> modelClass) {
         KLAspectModel annotation = modelClass.getAnnotation(KLAspectModel.class);
-        return annotation != null ? annotation.name() : null;
+        return annotation != null ? annotation.code() : null;
     }
 
     /**
