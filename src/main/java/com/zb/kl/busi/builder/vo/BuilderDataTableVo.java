@@ -1,10 +1,8 @@
 package com.zb.kl.busi.builder.vo;
 
-import cn.afterturn.easypoi.excel.annotation.ExcelIgnore;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.zb.kl.busi.builder.entity.BuilderDataTable;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
 import java.io.Serializable;
@@ -19,17 +17,17 @@ import java.io.Serializable;
  * @author qianyue
  * @since 2024-12-26 16:43:18
  */
-@ApiModel(value = "builder_data_table请求对象",description = "builder_data_table请求对象")
+@Schema(title = "builder_data_table请求对象",description = "builder_data_table请求对象")
 @Data
 @Deprecated
 public class BuilderDataTableVo extends BuilderDataTable implements Serializable {
 
     @TableField(exist = false)
-    @ApiModelProperty("当前页数")
+    @Schema(description = "当前页数")
     private Long pageNo;
 
     @TableField(exist = false)
-    @ApiModelProperty("每页显示条数")
+    @Schema(description = "每页显示条数")
     private Long pageSize;
 
    

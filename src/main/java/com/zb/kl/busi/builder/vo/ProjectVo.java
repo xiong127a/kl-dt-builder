@@ -1,7 +1,6 @@
 package com.zb.kl.busi.builder.vo;
 
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
 /**
@@ -12,33 +11,33 @@ import lombok.Data;
  * @author gxc
  * @since 2024-01-31 11:16:28
  */
-@ApiModel(value = "项目",description = "项目对象")
+@Schema(title = "项目",description = "项目对象")
 @Data
 public class ProjectVo {
 
-    @ApiModelProperty("项目编码")
+    @Schema(description = "项目编码")
     private String code;
 
 
-    @ApiModelProperty("项目描述")
+    @Schema(description = "项目描述")
     private String description;
 
-    @ApiModelProperty("主键id")
+    @Schema(description = "主键id")
     private String id;
 
-    @ApiModelProperty("项目名称")
+    @Schema(description = "项目名称")
     private String name;
 
-    @ApiModelProperty("创建时间")
+    @Schema(description = "创建时间")
     private String createTime;
 
-    @ApiModelProperty("更新时间")
+    @Schema(description = "更新时间")
     private String updateTime;
 
-    @ApiModelProperty("创建人id")
+    @Schema(description = "创建人id")
     private String userId;
 
-    @ApiModelProperty("创建人名称")
+    @Schema(description = "创建人名称")
     private String userName;
 
     private String fileUrl;

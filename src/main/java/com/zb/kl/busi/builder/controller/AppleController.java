@@ -5,17 +5,17 @@ import com.zb.kl.busi.builder.entity.Apple;
 import com.zb.kl.busi.builder.service.IAppleService;
 import com.zb.kl.busi.builder.service.IAppleTemplateService;
 import com.zb.kl.common.APIResponse;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiImplicitParam;
-import io.swagger.annotations.ApiImplicitParams;
-import io.swagger.annotations.ApiOperation;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.enums.ParameterIn;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 import java.util.List;
 
 /**
@@ -25,7 +25,7 @@ import java.util.List;
  * @since 2024-07-30
  */
 @Slf4j
-@Api(value = "苹果测试",tags = "苹果测试")
+@Tag(name = "苹果测试",description = "苹果测试")
 @RestController
 @RequestMapping("/apple")
 public class AppleController {
@@ -35,42 +35,51 @@ public class AppleController {
     @Resource
     private IAppleTemplateService appleTemplateService;
 
-    @ApiOperation(value = "list", notes = "list")
+    @Operation(summary = "list", description = "list")
     @PostMapping(value = "/list")
     public APIResponse<List<Apple>> list() {
         return APIResponse.success(appleService.list());
     }
 
-    @ApiOperation(value = "save", notes = "save")
-    @ApiImplicitParams(value = {
-            @ApiImplicitParam(paramType = "query", name = "entity", value = "实体json", required = true, dataType = "String")
-    })
+    @Operation(
+            summary = "save",
+            description = "save",
+            parameters = {
+                    @Parameter(name = "entity", description = "实体json", required = true, in = ParameterIn.QUERY)
+            }
+    )
     @PostMapping(value = "/save")
     public APIResponse<Object> save(@RequestBody Apple entity) {
         return APIResponse.success(appleService.saveOrUpdate(entity));
     }
 
-    @ApiOperation(value = "save2", notes = "save2")
-    @ApiImplicitParams(value = {
-            @ApiImplicitParam(paramType = "query", name = "entity", value = "实体json", required = true)
-    })
+    @Operation(
+            summary = "save2",
+            description = "save2",
+            parameters = {
+                    @Parameter(name = "entity", description = "实体json", required = true, in = ParameterIn.QUERY)
+            }
+    )
     @PostMapping(value = "/save2")
     public APIResponse<Object> save2(@RequestBody String entity) {
         System.out.println("save2 -> " + entity);
         return APIResponse.success();
     }
 
-    @ApiOperation(value = "list-template", notes = "list-template")
+    @Operation(summary = "list-template", description = "list-template")
     @PostMapping(value = "/listTemplate")
     public APIResponse<List<Apple>> listTemplate() {
         return APIResponse.success(appleTemplateService.list());
     }
 
-    @ApiOperation(value = "page", notes = "page")
-    @ApiImplicitParams(value = {
-            @ApiImplicitParam(paramType = "query", name = "current", value = "当前页", required = true, dataType = "Integer"),
-            @ApiImplicitParam(paramType = "query", name = "size", value = "页大小", required = true, dataType = "Integer")
-    })
+    @Operation(
+            summary = "page",
+            description = "分页查询接口",
+            parameters = {
+                    @Parameter(name = "current", description = "当前页", required = true, example = "1", in = ParameterIn.QUERY),
+                    @Parameter(name = "size", description = "页大小", required = true, example = "10", in = ParameterIn.QUERY)
+            }
+    )
     @PostMapping(value = "/page")
     public APIResponse<Object> page(int current, int size) {
         return APIResponse.success(appleService.page(new Page<>(current, size)));

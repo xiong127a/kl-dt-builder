@@ -1,9 +1,7 @@
 package com.zb.kl.busi.builder.vo;
 
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
-import org.springframework.web.multipart.MultipartFile;
 
 /**
  * <p>
@@ -13,22 +11,22 @@ import org.springframework.web.multipart.MultipartFile;
  * @author gxc
  * @since 2024-01-31 11:16:28
  */
-@ApiModel(value = "保存项目请求对象",description = "保存项目对象")
+@Schema(title = "保存项目请求对象",description = "保存项目对象")
 @Data
 public class SaveProjectVo {
 
-    @ApiModelProperty("项目Code")
+    @Schema(description = "项目Code")
     private String code;
 
-    @ApiModelProperty("项目名称")
+    @Schema(description = "项目名称")
     private String projectName;
 
-    @ApiModelProperty("项目描述")
+    @Schema(description = "项目描述")
     private String description;
 
-    @ApiModelProperty("所属用户")
+    @Schema(description = "所属用户")
     private String userName;
 
-    @ApiModelProperty("原文件名称")
+    @Schema(description = "原文件名称")
     private String fileName;
 }

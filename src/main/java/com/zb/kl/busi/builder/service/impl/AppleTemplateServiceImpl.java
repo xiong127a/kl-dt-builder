@@ -5,13 +5,12 @@ import com.baomidou.dynamic.datasource.annotation.DS;
 import com.zb.kl.busi.builder.entity.Apple;
 import com.zb.kl.busi.builder.service.IAppleTemplateService;
 import lombok.extern.slf4j.Slf4j;
-import org.checkerframework.checker.units.qual.A;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.LocalDateTime;

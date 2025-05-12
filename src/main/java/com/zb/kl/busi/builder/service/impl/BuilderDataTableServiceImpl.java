@@ -10,7 +10,6 @@ import com.zb.kl.busi.builder.manager.DataTableManager;
 import com.zb.kl.busi.builder.mapper.BuilderDataTableMapper;
 import com.zb.kl.busi.builder.service.IBuilderDataTableService;
 import com.zb.kl.common.ResponseCode;
-import com.zb.kl.kldtmetadata.metadata.AspectDefinition;
 import com.zb.kl.kldtmetadata.metadata.BaseModelDefinition;
 import com.zb.kl.kldtmetadata.metadata.DataSchemaDefinition;
 import com.zb.kl.kldtmetadata.metadata.DataTableDefinition;
@@ -26,7 +25,7 @@ import java.util.stream.Collectors;
 import com.zb.kl.common.APIResponse;
 import org.springframework.transaction.annotation.Transactional;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 
 /**
  * <p>
