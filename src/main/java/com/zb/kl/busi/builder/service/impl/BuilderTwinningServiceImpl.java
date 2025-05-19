@@ -18,6 +18,7 @@ import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.ResponseCode;
 import com.zb.kl.kldtmetadata.metadata.*;
 import com.zb.kl.kldtmetadata.types.ModelType;
+import com.zb.kl.kldtmetadata.types.OriginType;
 import com.zb.kl.kldtmetadata.types.RelationshipType;
 import com.zb.kl.kldtcommons.utils.response.RC;
 import com.zb.kl.kldtmetadata.types.relation.RelationNode;
@@ -27,7 +28,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 import java.time.LocalDateTime;
 import java.util.*;
 
@@ -364,12 +365,20 @@ public class BuilderTwinningServiceImpl extends ModelServiceImpl<BuilderTwinning
 
     @Override
     protected void doManager(BaseModelDefinition definition) {
+        // 内置孪生体暂不进行缓存管理
+        if (OriginType.Builtin.equals(definition.getOriginType())) {
+            return;
+        }
         // 缓存管理
         twinningManager.add(definition);
     }
 
     @Override
     protected void doRelationManager(BaseModelDefinition definition) {
+        // 内置孪生体暂不进行关系管理
+        if (OriginType.Builtin.equals(definition.getOriginType())) {
+            return;
+        }
         relationManager.saveOrUpdate(definition);
     }
 
@@ -617,6 +626,66 @@ public class BuilderTwinningServiceImpl extends ModelServiceImpl<BuilderTwinning
             twinningTree(subDataArr, twinningDefinition.getId(), center);
             if (!subDataArr.isEmpty()) {
                 eleObj.put("children", subDataArr);
+            }
+            dataArr.add(eleObj);
+        }
+        return dataArr;
+    }
+
+    @Override
+    public JSONArray twinningTree(String pid, int originType, boolean isChild) {
+        JSONArray dataArr = new JSONArray();
+        return twinningTree(dataArr, pid, originType, isChild);
+    }
+
+    public JSONArray twinningTree(JSONArray dataArr, String pid, int originType, boolean isChild) {
+        List<TwinningDefinition> listData = new ArrayList<>();
+        if (originType == 0 || originType >= 2) {
+            // 内置
+            Collection<TwinningDefinition> values = twinningManager.getInternalManager().values();
+            List<String> builtinIds = new ArrayList<>();
+            for (TwinningDefinition def : values) {
+                if (pid.equals(def.getParentId()) || (StrUtil.isEmpty(pid) && StrUtil.isEmpty(def.getParentId()))) {
+                    builtinIds.add(def.getCode());
+                }
+            }
+            // 内置
+            for (String tid : builtinIds) {
+                TwinningDefinition twinningDefinition = twinningManager.getInternalManager().get(tid);
+                if (twinningDefinition != null) {
+                    listData.add(twinningDefinition);
+                }
+            }
+        }
+        if (originType == 1 || originType >= 2) {
+            // 自定义
+            LambdaQueryWrapper<BuilderTwinning> wrapper = new LambdaQueryWrapper<>();
+            wrapper.eq(BuilderTwinning::getParentId, pid);
+            List<BuilderTwinning> list = this.list(wrapper);
+            for (BuilderTwinning twinning : list) {
+                TwinningDefinition twinningDefinition = (TwinningDefinition) twinningManager.get(twinning.getId());
+                if (twinningDefinition != null) {
+                    listData.add(twinningDefinition);
+                }
+            }
+        }
+        for (TwinningDefinition twinningDefinition : listData) {
+            JSONObject eleObj = new JSONObject();
+            eleObj.put("label", twinningDefinition.getName());
+            eleObj.put("name", twinningDefinition.getName());
+            eleObj.put("code", twinningDefinition.getCode());
+            eleObj.put("id", twinningDefinition.getId());
+            eleObj.put("originType", twinningDefinition.getOriginType());
+            eleObj.put("description", twinningDefinition.getDescription());
+            eleObj.put("parentId", twinningDefinition.getParentId());
+            // 元定义上没有序号，是否增加
+//            eleObj.put("ordinal", twinningDefinition.get)
+            if (isChild) {
+                JSONArray subDataArr = new JSONArray();
+                twinningTree(subDataArr, twinningDefinition.getId(), originType, true);
+                if (!subDataArr.isEmpty()) {
+                    eleObj.put("children", subDataArr);
+                }
             }
             dataArr.add(eleObj);
         }

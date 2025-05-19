@@ -7,8 +7,9 @@ import com.zb.kl.kldtskeleton.parser.managers.InternalTwinningManager;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * 孪生体模型管理器
@@ -25,6 +26,7 @@ public class TwinningManager extends BuilderManager {
 
     // 能力中心映射到模型定义id
     protected final Map<String, Set<String>> centre2IdCache = new HashMap<>();
+    protected final Map<String, Set<String>> parentId2IdCache = new ConcurrentHashMap<>();
 
     public InternalTwinningManager getInternalManager() {
         return internalTwinningManager;
@@ -35,6 +37,8 @@ public class TwinningManager extends BuilderManager {
         super.add(definition);
         Set<String> ids = centre2IdCache.computeIfAbsent(definition.getCentre(), v -> new HashSet<>());
         ids.add(definition.getId());
+        Set<String> ids2 = parentId2IdCache.computeIfAbsent(((TwinningDefinition) definition).getParentId(), v -> new HashSet<>());
+        ids2.add(definition.getId());
         return definition;
     }
 
@@ -85,6 +89,10 @@ public class TwinningManager extends BuilderManager {
         Set<String> ids = centre2IdCache.get(definition.getCentre());
         if (ids != null) {
             ids.remove(definition.getId());
+        }
+        Set<String> ids2 = parentId2IdCache.get(((TwinningDefinition) definition).getParentId());
+        if (ids2 != null) {
+            ids2.remove(definition.getId());
         }
         return definition;
     }

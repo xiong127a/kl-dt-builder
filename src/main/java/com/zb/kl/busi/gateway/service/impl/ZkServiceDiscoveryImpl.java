@@ -3,6 +3,7 @@ package com.zb.kl.busi.gateway.service.impl;
 import com.alibaba.fastjson.JSON;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.curator.framework.CuratorFramework;
+import org.apache.curator.framework.recipes.cache.*;
 import org.apache.curator.x.discovery.ServiceDiscovery;
 import org.apache.curator.x.discovery.ServiceDiscoveryBuilder;
 import org.apache.curator.x.discovery.ServiceInstance;
@@ -11,7 +12,9 @@ import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.stereotype.Component;
 
+import javax.annotation.PostConstruct;
 import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 import java.util.Collection;
 import java.util.HashSet;
 import java.util.Set;
@@ -23,68 +26,67 @@ import java.util.Set;
 @Component
 public class ZkServiceDiscoveryImpl implements ApplicationRunner {
 
-    public static final String KL_DT_ENGINE = "kl-dt-engine";
+    public static final String KL_DT_ENGINE = "/kl-dt-engine";
     @Resource
     private CuratorFramework client;
     private ServiceDiscovery<ServiceDetail> serviceDiscovery;
 
     //engine所在服务器IP列表,使用set去重
-    public static Set<String> engineIpSet = new HashSet<>();
+    public static Set<String> engineIpSet = null;
 
     /**
-     * 扫描服务间隔,单位:ms
+     * 初始化 ServiceDiscovery 对象
      */
-    private static int scanServiceTime = 5000;
+    @PostConstruct
+    public void initServiceDiscovery() {
+        serviceDiscovery = ServiceDiscoveryBuilder.builder(ServiceDetail.class)
+                .client(client)
+                .basePath(KL_DT_ENGINE)
+                .build();
+        try {
+            serviceDiscovery.start();
+        } catch (Exception e) {
+            log.error("zk-Failed to start ServiceDiscovery", e);
+        }
+    }
 
     @Override
     public void run(ApplicationArguments args) throws Exception {
-        try {
-            serviceDiscovery = ServiceDiscoveryBuilder.builder(ServiceDetail.class)
-                    .client(client)
-                    .basePath(KL_DT_ENGINE)
-                    .build();
-            serviceDiscovery.start();
+        //有engine节点上线、下线、更新时重新扫描引擎IP集合
+        CuratorCache curatorCache = CuratorCache.build(client, KL_DT_ENGINE);
+        curatorCache.listenable().addListener((type, oldData, newData) -> {
+            log.info("zk-注册监听到事件: type={}", type);
+            if (type == CuratorCacheListener.Type.NODE_CREATED ||
+                type == CuratorCacheListener.Type.NODE_CHANGED ||
+                type == CuratorCacheListener.Type.NODE_DELETED) {
+                updateEngineIpSet();
+            }
+        });
 
-            // 每隔几秒获取服务列表
-            new Thread(() -> {
-                while (true) {
-                    try {
-                        engineIpSet.clear();
-                        Collection<ServiceInstance<ServiceDetail>> services = serviceDiscovery.queryForInstances(KL_DT_ENGINE);
-                        for(ServiceInstance<ServiceDetail> service : services) {
-                            String ip = service.getAddress();
-                            Integer port = service.getPort();
-                            engineIpSet.add(ip);
-                        }
-                        if(engineIpSet.size() > 0) {
-                            //["192.168.6.86","192.168.6.104","192.168.6.87"]
-                            log.info("注册的执行引擎服务IP地址engineIpSet={}", JSON.toJSON(engineIpSet));
-                        }
-                        //停顿后继续扫描
-                        Thread.sleep(scanServiceTime);
-                    }  catch (Exception e) {
-                        log.error("扫描注册的engine服务发生中断,e={}", e);
-                    }
-                }
-            }).start();
-        } catch (Exception e) {
-            log.error("ZkServiceDiscoveryImpl.run异常,e={}", e);
-        }
-
+        curatorCache.start();
+        log.info("zk-监听启动,监听路径: {}", KL_DT_ENGINE);
     }
 
     /**
-     * 查询存活的服务
-     * @return
+     * 更新 engineIpSet
      */
-    public Collection<ServiceInstance<ServiceDetail>> queryServices() {
+    private void updateEngineIpSet() {
+        Set<String> newEngineIpSet = new HashSet<>();
         try {
-            return serviceDiscovery.queryForInstances(KL_DT_ENGINE);
+            Collection<ServiceInstance<ServiceDetail>> services = serviceDiscovery.queryForInstances(KL_DT_ENGINE);
+            for (ServiceInstance<ServiceDetail> service : services) {
+                String ip = service.getAddress();
+                newEngineIpSet.add(ip);
+            }
+
+            // 更新全局 set
+            engineIpSet = newEngineIpSet;
+
+            if (engineIpSet.size() > 0) {
+                log.info("zk-注册的引擎服务集合engineIpSet={}", JSON.toJSON(engineIpSet));
+            }
         } catch (Exception e) {
-            log.error("查询存活的服务异常,e={}", e);
+            log.error("zk-Failed to update engineIpSet", e);
         }
-        return null;
     }
-
 }
-

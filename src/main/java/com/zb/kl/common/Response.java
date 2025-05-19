@@ -1,18 +1,17 @@
 package com.zb.kl.common;
 
 import cn.hutool.json.JSONUtil;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 
 
-@ApiModel(value = "接口统一返回值",description = "接口统一返回值")
+@Schema(title = "接口统一返回值",description = "接口统一返回值")
 public class Response<T> {
-    @ApiModelProperty(value = "返回值码0成功 1失败")
+    @Schema(description = "返回值码0成功 1失败")
     private String code;
 
     private T data;
 
-    @ApiModelProperty(value = "code非零时候失败提示消息")
+    @Schema(description = "code非零时候失败提示消息")
     private String msg;
 
     public Response() {

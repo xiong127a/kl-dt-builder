@@ -3,14 +3,13 @@ package com.zb.kl.busi.demo.Entity;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.*;
 
 import java.io.Serializable;
 
 
-@ApiModel(value = "demo_test对象", description = "")
+@Schema(title = "demo_test对象", description = "")
 @Data
 @ToString
 @Builder

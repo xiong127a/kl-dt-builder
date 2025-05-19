@@ -16,7 +16,7 @@ import com.zb.kl.kldtskeleton.skeleton.LLMModel;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 
 /**
  * 数字模型管理器 *
@@ -102,7 +102,7 @@ public class AspectManager extends BuilderManager {
 
     private String getAspectModelName(Class<?> modelClass) {
         KLAspectModel annotation = modelClass.getAnnotation(KLAspectModel.class);
-        return annotation != null ? annotation.name() : null;
+        return annotation != null ? annotation.code() : null;
     }
 
     /**
