@@ -1,7 +1,7 @@
 package com.zb.kl.busi.builder.vo;
 
 import com.baomidou.mybatisplus.annotation.TableField;
-import com.zb.kl.busi.builder.entity.BuilderTwinning;
+import com.zb.kl.kldtcommons.entity.BuilderTwinning;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 

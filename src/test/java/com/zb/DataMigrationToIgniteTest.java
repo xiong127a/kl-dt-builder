@@ -4,20 +4,18 @@ import cn.hutool.core.io.FileUtil;
 import com.alibaba.fastjson.JSON;
 import com.zb.kl.KlDtBuilderApplication;
 import com.zb.kl.busi.builder.entity.BuilderAspect;
-import com.zb.kl.busi.builder.entity.BuilderRelation;
-import com.zb.kl.busi.builder.entity.BuilderTwinning;
 import com.zb.kl.busi.builder.entity.BuilderTwinningVersion;
 import com.zb.kl.busi.builder.service.IBuilderAspectService;
-import com.zb.kl.busi.builder.service.IBuilderRelationService;
 import com.zb.kl.busi.builder.service.IBuilderTwinningService;
 import com.zb.kl.busi.builder.service.IBuilderTwinningVersionService;
+import com.zb.kl.kldtcommons.entity.BuilderTwinning;
 import com.zb.kl.kldtmetadata.metadata.AspectDefinition;
+import jakarta.annotation.Resource;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.junit4.SpringRunner;
 
-import jakarta.annotation.Resource;
 import java.util.List;
 
 /**

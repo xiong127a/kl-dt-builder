@@ -1,10 +1,9 @@
 package com.zb.kl.busi.builder.service;
 
 import com.alibaba.fastjson.JSONArray;
-import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.extension.service.IService;
-import com.zb.kl.busi.builder.entity.BuilderTwinning;
 import com.zb.kl.common.APIResponse;
+import com.zb.kl.kldtcommons.entity.BuilderTwinning;
 
 
 /**
