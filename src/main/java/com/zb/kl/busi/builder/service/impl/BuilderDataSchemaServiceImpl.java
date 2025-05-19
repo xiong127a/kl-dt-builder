@@ -10,14 +10,13 @@ import com.zb.kl.busi.builder.manager.DataSchemaManager;
 import com.zb.kl.busi.builder.mapper.BuilderDataSchemaMapper;
 import com.zb.kl.busi.builder.service.IBuilderDataSchemaService;
 import com.zb.kl.common.ResponseCode;
-import com.zb.kl.kldtmetadata.metadata.AspectDefinition;
 import com.zb.kl.kldtmetadata.metadata.BaseModelDefinition;
 import com.zb.kl.kldtmetadata.metadata.DataSchemaDefinition;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.beans.factory.annotation.Autowired;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;

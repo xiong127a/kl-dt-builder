@@ -21,7 +21,7 @@ import org.springframework.stereotype.Service;
 import com.zb.kl.common.APIResponse;
 import org.springframework.transaction.annotation.Transactional;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 import java.time.LocalDateTime;
 import java.util.*;
 

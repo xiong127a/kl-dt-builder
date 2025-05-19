@@ -2,11 +2,11 @@ package com.zb.kl.busi.builder.controller;
 
 
 import com.zb.kl.busi.builder.service.IBuilderRelationService;
-import io.swagger.annotations.Api;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 
 /**
  * <p>
@@ -17,7 +17,7 @@ import javax.annotation.Resource;
  * @since 2024-04-01 17:49:36
  */
 @Slf4j
-@Api(value = "构建关系管理表控制器",tags = "构建关系管理表控制器")
+@Tag(name = "构建关系管理表控制器",description = "构建关系管理表控制器")
 @RestController
 @RequestMapping("/builderRelation")
 public class BuilderRelationController {

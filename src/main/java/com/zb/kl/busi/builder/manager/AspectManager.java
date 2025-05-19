@@ -16,7 +16,7 @@ import com.zb.kl.kldtskeleton.skeleton.LLMModel;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 
 /**
  * 数字模型管理器 *

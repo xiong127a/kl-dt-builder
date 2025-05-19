@@ -3,11 +3,9 @@ package com.zb.kl.util;
 import com.zb.kl.common.APIResponse;
 import lombok.extern.slf4j.Slf4j;
 import okhttp3.*;
-import org.checkerframework.checker.units.qual.A;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 import java.io.File;
 import java.util.Map;
 
