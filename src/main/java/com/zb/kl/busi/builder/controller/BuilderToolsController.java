@@ -30,7 +30,7 @@ public class BuilderToolsController {
     @Resource
     private InternalAiToolsManager manager;
 
-    @Resource
+    @Resource(name = "magicAgentUserToolsService")
     private IMagicAgentUserToolsService magicAgentUserToolsService;
 
     @Operation(summary = "列表（内置）", description = "工具列表（内置）")
