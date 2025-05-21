@@ -643,7 +643,7 @@ public class BuilderTwinningServiceImpl extends ModelServiceImpl<BuilderTwinning
         if (originType == 0 || originType >= 2) {
             // 内置
             Collection<TwinningDefinition> values = twinningManager.getInternalManager().values();
-            List<String> builtinIds = new ArrayList<>();
+            Set<String> builtinIds = new HashSet<>();
             for (TwinningDefinition def : values) {
                 if (pid.equals(def.getParentId()) || (StrUtil.isEmpty(pid) && StrUtil.isEmpty(def.getParentId()))) {
                     builtinIds.add(def.getCode());
