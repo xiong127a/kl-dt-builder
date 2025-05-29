@@ -3,6 +3,7 @@ package com.zb.kl.busi.builder.manager;
 import cn.hutool.core.util.StrUtil;
 import com.zb.kl.kldtmetadata.metadata.BaseModelDefinition;
 import com.zb.kl.kldtmetadata.metadata.TwinningDefinition;
+import com.zb.kl.kldtmetadata.types.OriginType;
 import com.zb.kl.kldtskeleton.parser.managers.InternalTwinningManager;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -44,28 +45,20 @@ public class TwinningManager extends BuilderManager {
 
     @Override
     public BaseModelDefinition getBuiltModelInAllScopesById(String id) {
-        // 内置模型，需要构建
-        TwinningDefinition builtinDefinition = internalTwinningManager.get(id);
-        if (builtinDefinition != null) {
-//            if (ModelType.DigitalTwin.name().equalsIgnoreCase(builtinDefinition.getId())) {
-//                return builtinDefinition;
-//            }
-//            return this.build(builtinDefinition);
-            return builtinDefinition;
+        BaseModelDefinition definition = this.get(id);
+        if (definition != null) {
+            return definition;
         }
-        // 自定义模型，不需要构建
-//        return this.getAndBuildById(id);
-        return this.get(id);
+        return internalTwinningManager.get(id);
     }
 
     @Override
     public BaseModelDefinition getBuiltModelInAllScopesByCode(String code) {
-        // 内置模型，需要构建
-        TwinningDefinition builtinDefinition = internalTwinningManager.get(code);
-        if (builtinDefinition != null) {
-            return builtinDefinition;
+        BaseModelDefinition definition = this.getByCode(code);
+        if (definition != null) {
+            return definition;
         }
-        return this.getByCode(code);
+        return internalTwinningManager.get(code);
     }
 
     public List<BaseModelDefinition> listByCentre(String centre) {
@@ -86,6 +79,9 @@ public class TwinningManager extends BuilderManager {
     @Override
     public BaseModelDefinition remove(String id) {
         BaseModelDefinition definition = super.remove(id);
+        if (definition == null) {
+            return null;
+        }
         Set<String> ids = centre2IdCache.get(definition.getCentre());
         if (ids != null) {
             ids.remove(definition.getId());
@@ -114,14 +110,24 @@ public class TwinningManager extends BuilderManager {
         }
 
         TwinningDefinition definition = (TwinningDefinition) currDefinition;
-        if (definition != null && StrUtil.isNotEmpty(definition.getParentId())) {
+        if (StrUtil.isNotEmpty(definition.getParentId())) {
+            // 若当前模型是内置的,则需要构建自身
+            if (OriginType.Builtin.equals(definition.getOriginType())) {
+                TwinningDefinition selfInternalDefinition = internalTwinningManager.get(definition.getCode());
+                if (selfInternalDefinition == null) {
+                    log.error("The self internal twin[id:{}] of the current twin[id:{}, code:{}] does not exist!", definition.getCode(), definition.getId(), definition.getCode());
+                    return null;
+                }
+                definition = definition.build(selfInternalDefinition);
+            }
             // 获取缓存孪生体
             TwinningDefinition parentDefinition = (TwinningDefinition) this.get(definition.getParentId());
             if (parentDefinition == null) {
+                log.warn("[CACHE] The parent twin[id:{}] of the current twin[id:{}, code:{}] does not exist!", definition.getParentId(), definition.getId(), definition.getCode());
                 // 获取内置孪生体   TODO 是否递归
                 parentDefinition = internalTwinningManager.get(definition.getParentId());
                 if (parentDefinition == null) {
-                    log.warn("The parent twin[id:{}] of the current twin[id:{}, code:{}] does not exist!", definition.getParentId(), definition.getId(), definition.getCode());
+                    log.warn("[INTERNAL CACHE] The parent twin[id:{}] of the current twin[id:{}, code:{}] does not exist!", definition.getParentId(), definition.getId(), definition.getCode());
                 }
             }
             return definition.build(parentDefinition);

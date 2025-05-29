@@ -2,6 +2,7 @@ package com.zb.kl.busi.builder.manager;
 
 import cn.hutool.core.util.StrUtil;
 import com.zb.kl.kldtmetadata.metadata.BaseModelDefinition;
+import lombok.extern.slf4j.Slf4j;
 
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
@@ -12,6 +13,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * @author qianyue
  * @since 2024-01-24
  */
+@Slf4j
 public abstract class BuilderManager {
     // 根据id存储模型定义
     protected final Map<String, BaseModelDefinition> idDefinitionCache = new HashMap<>();
@@ -134,6 +136,10 @@ public abstract class BuilderManager {
      */
     public BaseModelDefinition remove(String id) {
         BaseModelDefinition definition = idDefinitionCache.remove(id);
+        if (definition == null) {
+            log.warn("BuilderManager.remove:缓存[idDefinitionCache]中模型不存在，id:{}", id);
+            return null;
+        }
         id2CodeCache.remove(id);
         code2IdCache.remove(definition.getCode());
         return definition;
