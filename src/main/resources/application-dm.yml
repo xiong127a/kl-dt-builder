@@ -13,26 +13,27 @@ spring:
           driver-class-name: dm.jdbc.driver.DmDriver
           username: BUILDER
           password: BUILDER
-  redis:
-    host: 192.168.4.120
-    port: 6379
-    database: 2
-    password: zb@123
-    timeout: 3000
-    #    cluster:
-    #      nodes:
-    #        - 192.168.5.160:6379
-    #        - 192.168.5.160:6380
-    #        - 192.168.5.161:6379
-    #        - 192.168.5.161:6380
-    #        - 192.168.5.162:6379
-    #        - 192.168.5.162:6380
-    jedis:
-      pool:
-        max-active: 100
-        max-wait: -1
-        max-idle: 20
-        min-idle: 8
+  data:
+    redis:
+      host: 192.168.4.120
+      port: 6379
+      database: 2
+      password: zb@123
+      timeout: 3000
+      #    cluster:
+      #      nodes:
+      #        - 192.168.5.160:6379
+      #        - 192.168.5.160:6380
+      #        - 192.168.5.161:6379
+      #        - 192.168.5.161:6380
+      #        - 192.168.5.162:6379
+      #        - 192.168.5.162:6380
+      jedis:
+        pool:
+          max-active: 100
+          max-wait: -1
+          max-idle: 20
+          min-idle: 8
 
 #swagger 开关（生产系统请关闭）
 swagger-show: true
