@@ -366,9 +366,9 @@ public class BuilderTwinningServiceImpl extends ModelServiceImpl<BuilderTwinning
     @Override
     protected void doManager(BaseModelDefinition definition) {
         // 内置孪生体暂不进行缓存管理
-        if (OriginType.Builtin.equals(definition.getOriginType())) {
-            return;
-        }
+//        if (OriginType.Builtin.equals(definition.getOriginType())) {
+//            return;
+//        }
         // 缓存管理
         twinningManager.add(definition);
     }
