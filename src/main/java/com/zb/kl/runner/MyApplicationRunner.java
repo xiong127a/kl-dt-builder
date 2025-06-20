@@ -2,14 +2,14 @@ package com.zb.kl.runner;
 
 import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
+import com.zb.kl.busi.builder.manager.TwinningManager;
 import com.zb.kl.busi.builder.service.IBuilderRelationService;
 import com.zb.kl.busi.builder.service.impl.BuilderAspectServiceImpl;
-import com.zb.kl.busi.builder.service.impl.BuilderDataSchemaServiceImpl;
-import com.zb.kl.busi.builder.service.impl.BuilderDataTableServiceImpl;
 import com.zb.kl.busi.builder.service.impl.BuilderTwinningServiceImpl;
 import com.zb.kl.busi.gateway.service.IDigitalTwinServiceService;
 import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.ResponseCode;
+import com.zb.kl.kldtcommons.entity.BuilderTwinning;
 import com.zb.kl.kldtmetadata.metadata.TwinningDefinition;
 import com.zb.kl.kldtmetadata.types.ModelType;
 import com.zb.kl.kldtskeleton.parser.managers.InternalAspectManager;
@@ -33,6 +33,8 @@ import jakarta.annotation.Resource;
 public class MyApplicationRunner implements ApplicationRunner {
 
     @Resource
+    private TwinningManager twinningManager;
+    @Resource
     private InternalTwinningManager internalTwinningManager;
     @Resource
     private InternalAspectManager internalAspectManager;
@@ -42,10 +44,6 @@ public class MyApplicationRunner implements ApplicationRunner {
     private BuilderTwinningServiceImpl twinningService;
     @Resource
     private BuilderAspectServiceImpl aspectService;
-    @Resource
-    private BuilderDataSchemaServiceImpl dataSchemaService;
-    @Resource
-    private BuilderDataTableServiceImpl dataTableService;
     @Resource
     private IBuilderRelationService relationService;
     @Resource
@@ -98,12 +96,15 @@ public class MyApplicationRunner implements ApplicationRunner {
         for (int i = 0; i < array.size(); i++) {
             JSONObject eleObj = array.getJSONObject(i);
             String code = eleObj.getString("code");
-            TwinningDefinition definition = internalTwinningManager.get(code);
-            APIResponse<Object> releaseResp = twinningService.release(JSONArray.toJSONString(definition));
-            if (ResponseCode.SUCCESS.getCode().equals(releaseResp.getCode())) {
-                digitalTwinServiceService.initTwinServiceByTwinCode(definition.getCode());
+            BuilderTwinning twinning = twinningService.getById(code);
+            if (twinning == null) {
+                TwinningDefinition definition = internalTwinningManager.get(code);
+                APIResponse<Object> releaseResp = twinningService.release(JSONArray.toJSONString(definition));
+                if (ResponseCode.SUCCESS.getCode().equals(releaseResp.getCode())) {
+                    digitalTwinServiceService.initTwinServiceByTwinCode(definition.getCode());
+                }
+                log.info("======== 内置孪生体发布 ======== >>>>>> " + definition.getCode());
             }
-            log.info("======== 内置孪生体发布 ======== >>>>>> " + definition.getCode());
             JSONArray childrenArr = eleObj.getJSONArray("children");
             if (childrenArr != null && !childrenArr.isEmpty()) {
                 runBuiltinTwinRelease2(childrenArr);
