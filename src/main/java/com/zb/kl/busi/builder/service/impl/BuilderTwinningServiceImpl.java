@@ -16,6 +16,7 @@ import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.ResponseCode;
 import com.zb.kl.kldtcommons.entity.BuilderTwinning;
 import com.zb.kl.kldtmetadata.metadata.*;
+import com.zb.kl.kldtmetadata.types.BaseObject;
 import com.zb.kl.kldtmetadata.types.ModelType;
 import com.zb.kl.kldtmetadata.types.OriginType;
 import com.zb.kl.kldtmetadata.types.RelationshipType;
@@ -71,6 +72,7 @@ public class BuilderTwinningServiceImpl extends ModelServiceImpl<BuilderTwinning
         // 查找出所有此孪生体变更操作影响到的关联孪生体
         // And 重新构建所有查找出的孪生体
         List<TwinningDefinition> fullDefinitionList = getUpgradeModelList(twinningDefinition);
+
         Object result = null;
         if (!fullDefinitionList.isEmpty()) {
             APIResponse<Map<String, List<TwinningDefinition>>> response = callService.tryOperation(fullDefinitionList, null);

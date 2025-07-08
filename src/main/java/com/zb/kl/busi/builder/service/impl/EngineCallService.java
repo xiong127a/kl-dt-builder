@@ -14,6 +14,7 @@ import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.ResponseCode;
 import com.zb.kl.kldtmetadata.metadata.AspectDefinition;
 import com.zb.kl.kldtmetadata.metadata.TwinningDefinition;
+import com.zb.kl.kldtmetadata.types.BaseObject;
 import com.zb.kl.kldtmetadata.types.ModelType;
 import com.zb.kl.util.IgniteCacheUtil;
 import com.zb.util.http.Httpclient;
@@ -65,7 +66,7 @@ public class EngineCallService implements ICallService {
      * @return 是否成功
      */
     public APIResponse<Map<String, List<TwinningDefinition>>> tryOperation(List<TwinningDefinition> list, AspectDefinition aspectDefinition) {
-        log.info("enter EngineCallService.tryOperation():list:{}", list);
+        log.info("[Parameter] list::[CODE|ID]::{}", list.stream().map(e -> e.getCode() + "|" + e.getId()).toList());
         // key:节点地址  value:属性此节点的当前批次孪生体code集合
         Map<String, List<TwinningDefinition>> dispatchMap = new HashMap<>();
         // 按节点归类
@@ -110,7 +111,11 @@ public class EngineCallService implements ICallService {
     }
 
     public APIResponse<Object> confirmOperation(Map<String, List<TwinningDefinition>> dispatchMap) {
-        log.info("enter EngineCallService.confirmOperation():dispatchMap:{}", dispatchMap);
+        // 打印参数
+        for (String key : dispatchMap.keySet()) {
+            List<TwinningDefinition> list = dispatchMap.get(key);
+            log.info("[Parameter] dispatchMap::{} -> {}", key, list.stream().map(e -> e.getCode() + "|" + e.getId()).toList());
+        }
         for (String node : dispatchMap.keySet()) {
             JSONArray paramArr = new JSONArray();
             List<TwinningDefinition> twinningDefinitionList = dispatchMap.get(node);
