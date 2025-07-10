@@ -66,7 +66,12 @@ public abstract class ModelServiceImpl<M extends BaseMapper<T>, T> extends Servi
         }
         BaseModelDefinition definition = resp.getData();
         // 判断当前模型的操作是更新操作
-        String definitionStr = JSONObject.toJSONString(definition);
+        String definitionStr = null;
+        try {
+            definitionStr = JSONObject.toJSONString(definition);
+        } catch (Exception e) {
+            return APIResponse.failure(ResponseCode.FAILED.getCode(), "[模型错误] 请检查模型定义！");
+        }
         if (checkIfUpgrade(definition.getId())) {
             log.info("当前是更新操作！ -> " + definitionStr);
             return mainUpgrade(definition);
