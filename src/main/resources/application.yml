@@ -110,4 +110,6 @@ springdoc:
     path: /v3/api-docs
   swagger-ui:
     enabled: true
-    path: /doc.html
+    path: /swagger-ui.html
+    tags-sorter: alpha
+    operations-sorter: alpha
