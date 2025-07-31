@@ -18,6 +18,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 
 /**
@@ -296,8 +297,10 @@ public abstract class ModelServiceImpl<M extends BaseMapper<T>, T> extends Servi
 //        if (tempFailList.size() == 0) {
 //            return;
 //        }
-        if (notBuildList.size() == tempFailList.size()) {
-            log.error("部分孪生体定义无法重新载入！");
+
+//        if (notBuildList.size() == tempFailList.size()) {
+        if (notBuildList.size() == tempFailList.size() && new HashSet<>(notBuildList).containsAll(tempFailList)) {
+            log.error("部分孪生体定义无法重新载入！[" + notBuildList.size() + "]");
             return;
         }
         this.regain(++current, size, tempFailList, isSearch);
@@ -309,6 +312,10 @@ public abstract class ModelServiceImpl<M extends BaseMapper<T>, T> extends Servi
      * @return 模型定义
      */
     public abstract BaseModelDefinition toDefinition(T t);
+
+    public void outputModel(T t) {
+
+    }
 
 
 //    public boolean isParentExist(String id) {
