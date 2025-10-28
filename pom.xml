@@ -402,6 +402,10 @@
                             <mainClass>com.zb.kl.KlDtBuilderApplication</mainClass>
                         </manifest>
                     </archive>
+                    <!-- 排除 .yml 文件 -->
+                    <excludes>
+                        <exclude>**/*.yml</exclude>
+                    </excludes>
                 </configuration>
             </plugin>
             <plugin>
